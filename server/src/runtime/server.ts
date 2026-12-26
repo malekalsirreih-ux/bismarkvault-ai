@@ -2,8 +2,8 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import * as schema from "../schema";
-import type { Ctx, InferenceOptions } from "./index";
+import * as schema from "../schema.js";
+import type { Ctx, InferenceOptions } from "./index.js";
 
 const MIGRATIONS = [
   "0001_initial.sql","0002_analyses_and_followups.sql","0003_deadlines_and_letters.sql",

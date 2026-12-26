@@ -1,25 +1,7 @@
-import { Actions as actions } from "../server/src/actions";
-import { ensureDatabase, makeCtx, rateLimit } from "../server/src/runtime/server";
-import m0001 from "../drizzle/0001_initial.sql?raw";
-import m0002 from "../drizzle/0002_analyses_and_followups.sql?raw";
-import m0003 from "../drizzle/0003_deadlines_and_letters.sql?raw";
-import m0004 from "../drizzle/0004_cases_and_negotiation_letters.sql?raw";
-import m0005 from "../drizzle/0005_country_packs_and_feedback.sql?raw";
-import m0006 from "../drizzle/0006_weather_cache.sql?raw";
-import m0007 from "../drizzle/0007_developer_waitlist.sql?raw";
-import m0008 from "../drizzle/0008_control_center_permissions_approvals_audit.sql?raw";
-import m0009 from "../drizzle/0009_phase2_money_legal_family.sql?raw";
-import m0010 from "../drizzle/0010_phase3_business_operations_developers.sql?raw";
-import m0011 from "../drizzle/0011_phase4_sentinel_trust.sql?raw";
+import { Actions as actions } from "../server/src/actions.js";
+import { ensureDatabase, makeCtx, rateLimit } from "../server/src/runtime/server.js";
+import { migrations } from "../server/src/migrations.js";
 
-const migrations = {
-  "0001_initial.sql": m0001, "0002_analyses_and_followups.sql": m0002,
-  "0003_deadlines_and_letters.sql": m0003, "0004_cases_and_negotiation_letters.sql": m0004,
-  "0005_country_packs_and_feedback.sql": m0005, "0006_weather_cache.sql": m0006,
-  "0007_developer_waitlist.sql": m0007, "0008_control_center_permissions_approvals_audit.sql": m0008,
-  "0009_phase2_money_legal_family.sql": m0009, "0010_phase3_business_operations_developers.sql": m0010,
-  "0011_phase4_sentinel_trust.sql": m0011,
-};
 const AI_ACTIONS = new Set(["analyzeDocument","askFollowUp","generateLetter","checkScam","compareDocuments","explainLetter","negotiate","findSubscriptions","conveneCouncil","simulateFuture","clauseXray","checkLink","analyzeBreach","refreshThreatWeather","generateOpsDraft"]);
 
 function json(body: unknown, status = 200) {

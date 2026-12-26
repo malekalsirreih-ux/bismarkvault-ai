@@ -1,4 +1,4 @@
-import { checkOwnerPassword, ensureRuntimeTables, ownerCookie, rateLimit } from "../server/src/runtime/server";
+import { checkOwnerPassword, ensureRuntimeTables, ownerCookie, rateLimit } from "../server/src/runtime/server.js";
 export async function POST(req: Request) {
   try {
     await ensureRuntimeTables();

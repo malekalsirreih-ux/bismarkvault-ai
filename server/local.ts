@@ -1,7 +1,7 @@
 // Local-only preview server (Bun). Production uses Vercel Functions in /api.
-import { POST as actionsPost } from "../api/actions";
-import { POST as ownerLoginPost } from "../api/owner-login";
-import { GET as healthGet } from "../api/health";
+import { POST as actionsPost } from "../api/actions.js";
+import { POST as ownerLoginPost } from "../api/owner-login.js";
+import { GET as healthGet } from "../api/health.js";
 
 const port = Number(process.env.PORT || 4173);
 Bun.serve({
