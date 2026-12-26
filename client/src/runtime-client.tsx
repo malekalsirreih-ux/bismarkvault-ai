@@ -20,7 +20,7 @@ export function createActionClient<A extends ActionsModule>() {
           body: JSON.stringify({ action: prop, args }),
         });
         const payload = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(payload?.error || `Request failed (${res.status})`);
+        if (!res.ok) throw new Error([payload?.error || `Request failed (${res.status})`, payload?.code ? `(${payload.code})` : ""].filter(Boolean).join(" "));
         return payload.result;
       };
     },

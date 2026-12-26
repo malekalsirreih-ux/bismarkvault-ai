@@ -2762,10 +2762,11 @@ export function App() {
 
   // Server limit rejections carry the 10,000-character marker in every
   // language; show the localized limit message instead of a generic error.
-  const limitOrGeneric = (e: unknown) =>
-    e instanceof Error && /10[.,\s]000/.test(e.message)
-      ? documentTooLongMessage(lang)
-      : t.errorGeneric;
+  const limitOrGeneric = (e: unknown) => {
+    if (e instanceof Error && /10[.,\s]000/.test(e.message)) return documentTooLongMessage(lang);
+    const code = e instanceof Error ? e.message.match(/\(([A-Z][A-Z0-9_]+)\)$/)?.[1] : undefined;
+    return code ? `${t.errorGeneric} (${code})` : t.errorGeneric;
+  };
 
   const analyze = useMutation({
     mutationFn: () =>

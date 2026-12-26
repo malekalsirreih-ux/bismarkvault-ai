@@ -84,8 +84,19 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
     await c.execute({ sql: "INSERT INTO _bv_rate_limit(bucket,count,reset_at) VALUES(?,?,?) ON CONFLICT(bucket) DO UPDATE SET count=1, reset_at=excluded.reset_at", args: [key, 1, now + windowMs] });
     return;
   }
-  if (Number(current.count) >= limit) throw new Error("Rate limit reached. Please try again later.");
+  if (Number(current.count) >= limit) throw new SafeActionError("RATE_LIMIT", 429, "Rate limit reached. Please try again later.");
   await c.execute({ sql: "UPDATE _bv_rate_limit SET count=count+1 WHERE bucket=?", args: [key] });
+}
+
+export class SafeActionError extends Error {
+  code: string;
+  status: number;
+  constructor(code: string, status: number, message: string) {
+    super(message);
+    this.name = "SafeActionError";
+    this.code = code;
+    this.status = status;
+  }
 }
 
 const MONTHLY_CAP_EUR = () => Math.min(10, Math.max(0, Number(process.env.AI_MONTHLY_BUDGET_EUR || process.env.AI_MONTHLY_CAP_EUR || "10")));
@@ -100,7 +111,7 @@ async function reserveBudget(estimateEur: number) {
           WHERE month=? AND spent_eur+reserved_eur+?<=?`,
     args: [estimateEur, month, estimateEur, cap],
   });
-  if (!r.rowsAffected) throw new Error("Monthly AI budget cap reached. Free non-AI tools remain available.");
+  if (!r.rowsAffected) throw new SafeActionError("AI_BUDGET_CAP", 429, "Monthly AI budget cap reached. Free non-AI tools remain available.");
 }
 async function settleBudget(reserved: number, actual: number) {
   await getClient().execute({
@@ -113,49 +124,134 @@ function jsonSchema(schemaDef: z.ZodType<any>) {
   try { return (z as any).toJSONSchema(schemaDef); } catch { return undefined; }
 }
 
+function isStringSchema(schemaDef: z.ZodType<any>) {
+  return (schemaDef as any)?._def?.typeName === "ZodString" || (schemaDef as any)?.type === "string";
+}
+
+function providerText(payload: any): string | undefined {
+  const content = payload?.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    const text = content.map((part: any) => typeof part === "string" ? part : part?.text || "").join("");
+    return text || undefined;
+  }
+  return undefined;
+}
+
+function extractJson(text: string): unknown {
+  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  try { return JSON.parse(cleaned); } catch {}
+  const firstObject = cleaned.indexOf("{");
+  const firstArray = cleaned.indexOf("[");
+  const starts = [firstObject, firstArray].filter((n) => n >= 0);
+  if (!starts.length) throw new Error("No JSON value in AI response");
+  const start = Math.min(...starts);
+  const end = Math.max(cleaned.lastIndexOf("}"), cleaned.lastIndexOf("]"));
+  if (end <= start) throw new Error("Incomplete JSON value in AI response");
+  return JSON.parse(cleaned.slice(start, end + 1));
+}
+
+function safeProviderDetail(payload: any, fallback: string) {
+  const raw = payload?.error?.message || payload?.message || fallback;
+  return String(raw).replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 300);
+}
+
 async function inferenceComplete<T>(prompt: string, options: InferenceOptions<T>): Promise<T> {
-  const apiKey = process.env.AI_API_KEY;
-  const model = process.env.AI_MODEL;
-  const baseUrl = (process.env.AI_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/$/, "");
-  if (!apiKey || !model) throw new Error("AI provider is not configured yet.");
-  if (prompt.length > 180_000) throw new Error("Document is too large for one analysis.");
+  const apiKey = process.env.AI_API_KEY?.trim();
+  const model = process.env.AI_MODEL?.trim();
+  const baseUrl = (process.env.AI_BASE_URL?.trim() || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+  if (!apiKey || !model) throw new SafeActionError("AI_NOT_CONFIGURED", 503, "AI provider is not configured yet.");
+  if (prompt.length > 180_000) throw new SafeActionError("DOCUMENT_TOO_LARGE", 400, "Document is too large for one analysis.");
   const inputPrice = Number(process.env.AI_INPUT_EUR_PER_MILLION || "1");
   const outputPrice = Number(process.env.AI_OUTPUT_EUR_PER_MILLION || "4");
   const maxOutput = Math.min(8000, Math.max(1000, Number(process.env.AI_MAX_OUTPUT_TOKENS || "4000")));
-  // Conservative reservation: ~3 chars/token and full output allowance.
-  const estimate = ((prompt.length / 3) * inputPrice + maxOutput * outputPrice) / 1_000_000;
-  await reserveBudget(estimate);
-  let actual = estimate;
+  const schemaJson = isStringSchema(options.schema) ? undefined : jsonSchema(options.schema);
+
+  const callProvider = async (userPrompt: string) => {
+    // Conservative reservation per provider call: ~3 chars/token and full
+    // output allowance. A repair call reserves separately, so the monthly
+    // cap remains a hard ceiling.
+    const estimate = ((userPrompt.length / 3) * inputPrice + maxOutput * outputPrice) / 1_000_000;
+    await reserveBudget(estimate);
+    let actual = estimate;
+    try {
+      const content: any[] = [{ type: "text", text: userPrompt + (schemaJson ? `\n\nReturn ONLY valid JSON matching this JSON Schema:\n${JSON.stringify(schemaJson)}` : "\n\nReturn only the requested content.") }];
+      for (const image of options.images || []) content.push({ type: "image_url", image_url: { url: `data:${image.mediaType || image.mimeType || "image/jpeg"};base64,${image.dataBase64}` } });
+      const formats: any[] = schemaJson ? [
+        { type: "json_schema", json_schema: { name: "bismarkvault_response", strict: false, schema: schemaJson } },
+        { type: "json_object" },
+        undefined,
+      ] : [undefined];
+      let lastError: SafeActionError | undefined;
+      for (const responseFormat of formats) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), Math.min(240, options.timeout_secs || 120) * 1000);
+        let res: Response;
+        try {
+          res = await fetch(`${baseUrl}/chat/completions`, {
+            method: "POST", signal: controller.signal,
+            headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json", "x-title": "BismarkVault AI" },
+            body: JSON.stringify({
+              model, temperature: 0.1, max_tokens: maxOutput,
+              ...(responseFormat ? { response_format: responseFormat } : {}),
+              ...(responseFormat?.type === "json_schema" ? { provider: { require_parameters: true } } : {}),
+              messages: [
+                ...(options.system ? [{ role: "system", content: options.system }] : []),
+                { role: "user", content },
+              ],
+            }),
+          });
+        } catch (error: any) {
+          const timedOut = error?.name === "AbortError";
+          throw new SafeActionError(timedOut ? "AI_TIMEOUT" : "AI_UNREACHABLE", timedOut ? 504 : 502,
+            timedOut ? "AI provider timed out." : "AI provider could not be reached.");
+        } finally { clearTimeout(timer); }
+        const payload: any = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const usage = payload.usage || {};
+          actual = ((usage.prompt_tokens || userPrompt.length / 3) * inputPrice + (usage.completion_tokens || maxOutput) * outputPrice) / 1_000_000;
+          const text = providerText(payload);
+          if (!text) throw new SafeActionError("AI_EMPTY_RESPONSE", 502, "AI provider returned no content.");
+          return text;
+        }
+        const detail = safeProviderDetail(payload, res.statusText || "provider error");
+        console.error("AI provider request failed", { status: res.status, model, detail });
+        lastError = new SafeActionError(`AI_PROVIDER_${res.status}`, res.status === 429 ? 429 : 502,
+          `AI provider error (${res.status}).`);
+        const formatRejected = [400, 404, 422].includes(res.status) &&
+          /response_format|structured|json_schema|require_parameters|provider.*parameter/i.test(detail);
+        if (!formatRejected) throw lastError;
+      }
+      throw lastError || new SafeActionError("AI_PROVIDER_ERROR", 502, "AI provider error.");
+    } finally { await settleBudget(estimate, actual); }
+  };
+
+  const parse = (text: string): T => isStringSchema(options.schema)
+    ? options.schema.parse(text.trim().replace(/^"|"$/g, ""))
+    : options.schema.parse(extractJson(text));
+
+  const first = await callProvider(prompt);
   try {
-    const schemaJson = jsonSchema(options.schema);
-    const content: any[] = [{ type: "text", text: prompt + (schemaJson ? `\n\nReturn ONLY valid JSON matching this JSON Schema:\n${JSON.stringify(schemaJson)}` : "\n\nReturn only the requested content.") }];
-    for (const image of options.images || []) content.push({ type: "image_url", image_url: { url: `data:${image.mediaType || image.mimeType || "image/jpeg"};base64,${image.dataBase64}` } });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), Math.min(240, options.timeout_secs || 120) * 1000);
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST", signal: controller.signal,
-      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json", "x-title": "BismarkVault AI" },
-      body: JSON.stringify({
-        model, temperature: 0.1, max_tokens: maxOutput,
-        response_format: schemaJson ? { type: "json_object" } : undefined,
-        messages: [
-          ...(options.system ? [{ role: "system", content: options.system }] : []),
-          { role: "user", content },
-        ],
-      }),
-    }).finally(() => clearTimeout(timer));
-    if (!res.ok) throw new Error(`AI provider error (${res.status})`);
-    const payload: any = await res.json();
-    const usage = payload.usage || {};
-    actual = ((usage.prompt_tokens || prompt.length / 3) * inputPrice + (usage.completion_tokens || maxOutput) * outputPrice) / 1_000_000;
-    const text = payload.choices?.[0]?.message?.content;
-    if (typeof text !== "string") throw new Error("AI provider returned no content");
-    if ((options.schema as any)?._def?.typeName === "ZodString" || (options.schema as any)?.type === "string") {
-      return options.schema.parse(text.replace(/^"|"$/g, ""));
+    return parse(first);
+  } catch (firstError: any) {
+    if (isStringSchema(options.schema)) throw firstError;
+    console.error("AI response did not match schema; requesting one repair", {
+      issues: Array.isArray(firstError?.issues)
+        ? firstError.issues.slice(0, 10).map((i: any) => ({ path: i.path, code: i.code }))
+        : String(firstError?.message || "parse error").slice(0, 200),
+    });
+    const repairPrompt = [
+      "Repair the following AI response so it is ONLY valid JSON matching the JSON Schema in the system instruction context.",
+      "Do not add facts. Preserve the meaning and fill required fields with empty strings, empty arrays, null, or \"unknown\" only where the schema allows.",
+      `Invalid response:\n${first.slice(0, 12_000)}`,
+    ].join("\n\n");
+    const repaired = await callProvider(repairPrompt);
+    try {
+      return parse(repaired);
+    } catch {
+      throw new SafeActionError("AI_RESPONSE_INVALID", 502, "AI returned an invalid structured response.");
     }
-    const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    return options.schema.parse(JSON.parse(cleaned));
-  } finally { await settleBudget(estimate, actual); }
+  }
 }
 
 async function webSearch(query: string, options?: { since?: string }) {

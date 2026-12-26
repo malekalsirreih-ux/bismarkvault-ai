@@ -1,5 +1,5 @@
 import { Actions as actions } from "../src/actions.js";
-import { ensureDatabase, makeCtx, rateLimit } from "../src/runtime/server.js";
+import { ensureDatabase, makeCtx, rateLimit, SafeActionError } from "../src/runtime/server.js";
 import { migrations } from "../src/migrations.js";
 
 const AI_ACTIONS = new Set(["analyzeDocument","askFollowUp","generateLetter","checkScam","compareDocuments","explainLetter","negotiate","findSubscriptions","conveneCouncil","simulateFuture","clauseXray","checkLink","analyzeBreach","refreshThreatWeather","generateOpsDraft"]);
@@ -7,23 +7,67 @@ const AI_ACTIONS = new Set(["analyzeDocument","askFollowUp","generateLetter","ch
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
+
+function issueDetails(error: any) {
+  return Array.isArray(error?.issues)
+    ? error.issues.slice(0, 10).map((issue: any) => ({ path: issue.path, code: issue.code }))
+    : undefined;
+}
+
+function isDatabaseError(error: any) {
+  return /libsql|sqlite|no such table|database is locked|failed to connect.*database/i.test(
+    `${error?.name || ""} ${error?.message || ""}`,
+  );
+}
+
+function isUserActionError(message: string) {
+  return /10[.,\s]000|too short|قصير جدًا|Emergency stop|الإيقاف الطارئ|switched off|معطّل|Human approval|موافقة بشرية|vault is private|القبو خاص|too large|كبير/i.test(message);
+}
+
 export async function POST(req: Request) {
+  let actionName = "unknown";
+  let stage = "request";
   try {
     const length = Number(req.headers.get("content-length") || 0);
-    if (length > 12_000_000) return json({ error: "Request too large" }, 413);
-    const body: any = await req.json();
+    if (length > 12_000_000) return json({ error: "Request too large", code: "REQUEST_TOO_LARGE" }, 413);
+    const body: any = await req.json().catch(() => null);
+    actionName = typeof body?.action === "string" ? body.action : "unknown";
     const action = (actions as any)[body?.action];
-    if (!action) return json({ error: "Unknown action" }, 404);
+    if (!action) return json({ error: "Unknown action", code: "UNKNOWN_ACTION" }, 404);
+
+    stage = "database";
     await ensureDatabase(migrations);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     await rateLimit(`ip:${ip}:hour`, 300, 60 * 60 * 1000);
     if (AI_ACTIONS.has(body.action)) await rateLimit(`ip:${ip}:ai:day`, Number(process.env.AI_DAILY_LIMIT_PER_IP || process.env.AI_DAILY_IP_LIMIT || "10"), 24 * 60 * 60 * 1000);
+
+    stage = "validation";
     const args = action.request.parse(body.args ?? {});
+    stage = "action";
     const result = await action.handler(makeCtx(req), args);
+    stage = "response";
     return json({ result: action.response.parse(result) });
   } catch (error: any) {
-    const message = error?.issues ? "Invalid request" : String(error?.message || "Server error");
-    return json({ error: message }, /budget|Rate limit/i.test(message) ? 429 : 400);
+    if (error instanceof SafeActionError) {
+      return json({ error: error.message, code: error.code }, error.status);
+    }
+    const message = String(error?.message || "Server error");
+    if (stage === "validation" && error?.issues) {
+      return json({ error: "Invalid request", code: "INVALID_REQUEST", details: issueDetails(error) }, 400);
+    }
+    if (stage === "response" && error?.issues) {
+      console.error("Action response did not match schema", { action: actionName, details: issueDetails(error) });
+      return json({ error: "Server returned an invalid response.", code: "RESPONSE_INVALID" }, 502);
+    }
+    if (stage === "database" || isDatabaseError(error)) {
+      console.error("Database stage failed", { action: actionName, stage, name: error?.name, message: message.slice(0, 300) });
+      return json({ error: "Database is temporarily unavailable.", code: "DATABASE_UNAVAILABLE" }, 503);
+    }
+    if (isUserActionError(message)) {
+      return json({ error: message, code: "ACTION_REJECTED" }, 400);
+    }
+    console.error("Action failed", { action: actionName, stage, name: error?.name, message: message.slice(0, 300) });
+    return json({ error: "Server error.", code: "ACTION_FAILED" }, 500);
   }
 }
 export const config = { maxDuration: 300 };

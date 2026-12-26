@@ -301,9 +301,19 @@ async function rateLimit(key, limit, windowMs) {
     await c.execute({ sql: "INSERT INTO _bv_rate_limit(bucket,count,reset_at) VALUES(?,?,?) ON CONFLICT(bucket) DO UPDATE SET count=1, reset_at=excluded.reset_at", args: [key, 1, now + windowMs] });
     return;
   }
-  if (Number(current.count) >= limit) throw new Error("Rate limit reached. Please try again later.");
+  if (Number(current.count) >= limit) throw new SafeActionError("RATE_LIMIT", 429, "Rate limit reached. Please try again later.");
   await c.execute({ sql: "UPDATE _bv_rate_limit SET count=count+1 WHERE bucket=?", args: [key] });
 }
+var SafeActionError = class extends Error {
+  code;
+  status;
+  constructor(code, status, message) {
+    super(message);
+    this.name = "SafeActionError";
+    this.code = code;
+    this.status = status;
+  }
+};
 
 // server/entries/owner-login.ts
 async function POST(req) {
