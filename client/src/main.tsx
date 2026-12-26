@@ -3,16 +3,16 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import bismarkVaultLogo from "./assets/logo-placeholder.svg";
+import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 import "./theme.css";
 
-// Browser-tab icon: neutral placeholder in this snapshot (brand artwork excluded).
+// Browser-tab icon: owner-approved black transparent Bismarck mark.
 // Set from the bundled asset so it resolves inside the space's own routes.
 const favicon =
   document.querySelector<HTMLLinkElement>('link[rel="icon"]') ??
   document.head.appendChild(document.createElement("link"));
 favicon.rel = "icon";
-favicon.type = "image/svg+xml";
+favicon.type = "image/png";
 favicon.href = bismarkVaultLogo;
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");

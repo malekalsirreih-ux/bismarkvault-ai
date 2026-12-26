@@ -4,7 +4,7 @@ import {
   FileSearch, History, Landmark, Languages, Mail, Menu, PiggyBank,
   Briefcase, Gauge, ListChecks, Network, Radar, Scale, ShieldAlert, ShieldCheck, Users, Wallet, Wrench, X,
 } from "lucide-react";
-import bismarkVaultLogo from "./assets/logo-placeholder.svg";
+import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 
 export type BvView = "analyze" | "history" | "tools" | "shield" | "about" | "developers" | "control" | "money" | "legal" | "family" | "business" | "operations" | "sentinel" | "trust";
 type Lang = "ar" | "en" | "de" | "es" | "fr" | "tr";

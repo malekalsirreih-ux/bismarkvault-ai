@@ -2550,3 +2550,19 @@ h1, h2, h3 { font-family: "Bismark Kufi", system-ui, -apple-system, "Segoe UI", 
 @utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 @utility pl-safe { padding-left: env(safe-area-inset-left); }
 @utility pr-safe { padding-right: env(safe-area-inset-right); }
+
+/* Official header mark: black transparent Bismarck logo, never a tile. */
+.bv-brand { flex: none; gap: 9px; }
+.bv-topbar.is-compact .bv-brand { gap: 9px; }
+.bv-brand-logo {
+  width: 34px; height: 44px; flex: none; overflow: visible;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+.bv-brand-logo img {
+  width: 100%; height: 100%; display: block; object-fit: contain;
+  object-position: center;
+}
+@media (max-width: 380px) {
+  .bv-brand { gap: 7px; }
+  .bv-brand-logo { width: 31px; height: 40px; }
+}

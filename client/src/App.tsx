@@ -26,7 +26,7 @@ import { Family, Legal, Money } from "./Phase2";
 import { Business, Operations } from "./Phase3";
 import { Sentinel, TrustNetwork } from "./Phase4";
 import { GUIDE_STEPS, GUIDE_TEXT, ModuleNote } from "./ModuleExplainer";
-import bismarkVaultLogo from "./assets/logo-placeholder.svg";
+import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 
