@@ -1,4 +1,4 @@
-CREATE TABLE deadlines (
+CREATE TABLE IF NOT EXISTS deadlines (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   analysis_id INTEGER,
   title TEXT NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE deadlines (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE letters (
+CREATE TABLE IF NOT EXISTS letters (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   analysis_id INTEGER NOT NULL,
   kind TEXT NOT NULL,

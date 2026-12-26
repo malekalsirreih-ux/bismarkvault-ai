@@ -1,4 +1,4 @@
-CREATE TABLE money_items (
+CREATE TABLE IF NOT EXISTS money_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   kind TEXT NOT NULL,
   title TEXT NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE money_items (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE budget_settings (
+CREATE TABLE IF NOT EXISTS budget_settings (
   id INTEGER PRIMARY KEY,
   monthly_income_cents INTEGER NOT NULL DEFAULT 0,
   monthly_limit_cents INTEGER NOT NULL DEFAULT 0,
@@ -22,7 +22,7 @@ CREATE TABLE budget_settings (
   updated_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE legal_cases (
+CREATE TABLE IF NOT EXISTS legal_cases (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
   sender TEXT NOT NULL DEFAULT '',
@@ -36,7 +36,7 @@ CREATE TABLE legal_cases (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE legal_steps (
+CREATE TABLE IF NOT EXISTS legal_steps (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   case_id INTEGER NOT NULL,
   title TEXT NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE legal_steps (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE family_members (
+CREATE TABLE IF NOT EXISTS family_members (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   display_name TEXT NOT NULL,
   relation TEXT NOT NULL DEFAULT '',
@@ -55,7 +55,7 @@ CREATE TABLE family_members (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE family_items (
+CREATE TABLE IF NOT EXISTS family_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   member_id INTEGER NOT NULL,
   kind TEXT NOT NULL,

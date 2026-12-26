@@ -1,4 +1,4 @@
-CREATE TABLE business_profile (
+CREATE TABLE IF NOT EXISTS business_profile (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL DEFAULT '',
   sector TEXT NOT NULL DEFAULT '',
@@ -7,7 +7,7 @@ CREATE TABLE business_profile (
   updated_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE business_items (
+CREATE TABLE IF NOT EXISTS business_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   kind TEXT NOT NULL,
   title TEXT NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE business_items (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE ops_tasks (
+CREATE TABLE IF NOT EXISTS ops_tasks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
   client TEXT NOT NULL DEFAULT '',
@@ -34,7 +34,7 @@ CREATE TABLE ops_tasks (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE ops_drafts (
+CREATE TABLE IF NOT EXISTS ops_drafts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   client TEXT NOT NULL DEFAULT '',
   channel TEXT NOT NULL DEFAULT 'email',
@@ -45,7 +45,7 @@ CREATE TABLE ops_drafts (
   decided_at INTEGER
 );
 --> statement-breakpoint
-CREATE TABLE dev_api_keys (
+CREATE TABLE IF NOT EXISTS dev_api_keys (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   label TEXT NOT NULL,
   prefix TEXT NOT NULL UNIQUE,
@@ -59,7 +59,7 @@ CREATE TABLE dev_api_keys (
   expires_at INTEGER
 );
 --> statement-breakpoint
-CREATE TABLE dev_requests (
+CREATE TABLE IF NOT EXISTS dev_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   key_id INTEGER,
   endpoint TEXT NOT NULL,

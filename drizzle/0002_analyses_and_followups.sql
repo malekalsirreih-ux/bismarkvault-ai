@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS entry_details;
 --> statement-breakpoint
 DROP TABLE IF EXISTS entries;
 --> statement-breakpoint
-CREATE TABLE analyses (
+CREATE TABLE IF NOT EXISTS analyses (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
   doc_type TEXT NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE analyses (
   created_at INTEGER NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE followups (
+CREATE TABLE IF NOT EXISTS followups (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   analysis_id INTEGER NOT NULL,
   question TEXT NOT NULL,

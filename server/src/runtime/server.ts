@@ -27,6 +27,26 @@ export function getClient() {
 export function getDb() { if (!db) db = drizzle(getClient(), { schema }); return db; }
 
 export async function ensureRuntimeTables() { const c=getClient(); await c.execute(`CREATE TABLE IF NOT EXISTS _bv_rate_limit (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, reset_at INTEGER NOT NULL)`); }
+// SQLite has no ADD COLUMN IF NOT EXISTS, so check the live schema first.
+// This keeps migrations safely re-runnable after a partial first run
+// (e.g. tables created but _bv_migrations not yet recorded) without
+// touching existing rows.
+async function executeMigrationStatement(c: ReturnType<typeof getClient>, stmt: string) {
+  const alter = stmt.match(/^ALTER\s+TABLE\s+["'`]?(\w+)["'`]?\s+ADD\s+COLUMN\s+["'`]?(\w+)["'`]?/i);
+  if (alter?.[1] && alter[2]) {
+    const cols = await c.execute(`PRAGMA table_info(${alter[1]})`);
+    if (cols.rows.some((row: any) => String(row.name).toLowerCase() === alter[2]!.toLowerCase())) return;
+  }
+  try {
+    await c.execute(stmt);
+  } catch (err: any) {
+    // Belt and braces for races/partial runs: an already-existing
+    // table/index/column is the desired end state, not a failure.
+    if (/already exists|duplicate column/i.test(String(err?.message || err))) return;
+    throw err;
+  }
+}
+
 export async function ensureDatabase(migrations: Record<string, string>) {
   if (!ready) ready = (async () => {
     const c = getClient();
@@ -41,10 +61,12 @@ export async function ensureDatabase(migrations: Record<string, string>) {
       if (seen.rows.length) continue;
       const sql = migrations[name];
       if (!sql) throw new Error(`Missing migration ${name}`);
-      for (const stmt of sql.split(/;\s*(?:\n|$)/).map(s => s.trim()).filter(Boolean)) await c.execute(stmt);
-      await c.execute({ sql: "INSERT INTO _bv_migrations(name, applied_at) VALUES(?,?)", args: [name, new Date().toISOString()] });
+      for (const stmt of sql.split(/;\s*(?:\n|$)/).map(s => s.trim()).filter(Boolean)) {
+        await executeMigrationStatement(c, stmt.replace(/^-->\s*statement-breakpoint\s*/i, ""));
+      }
+      await c.execute({ sql: "INSERT OR IGNORE INTO _bv_migrations(name, applied_at) VALUES(?,?)", args: [name, new Date().toISOString()] });
     }
-  })();
+  })().catch((err) => { ready = undefined; throw err; });
   return ready;
 }
 

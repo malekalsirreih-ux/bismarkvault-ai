@@ -1,4 +1,4 @@
-CREATE TABLE dev_waitlist (
+CREATE TABLE IF NOT EXISTS dev_waitlist (
   id integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   name text DEFAULT '' NOT NULL,
   email text NOT NULL,
@@ -8,4 +8,4 @@ CREATE TABLE dev_waitlist (
   created_at integer NOT NULL
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX dev_waitlist_email_idx ON dev_waitlist (email);
+CREATE UNIQUE INDEX IF NOT EXISTS dev_waitlist_email_idx ON dev_waitlist (email);
