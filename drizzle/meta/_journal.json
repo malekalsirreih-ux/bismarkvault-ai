@@ -1,0 +1,83 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797723583855,
+      "tag": "0001_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797723583855,
+      "tag": "0002_analyses_and_followups",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797724095143,
+      "tag": "0003_deadlines_and_letters",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797724580294,
+      "tag": "0004_cases_and_negotiation_letters",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797765118976,
+      "tag": "0005_country_packs_and_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797765409306,
+      "tag": "0006_weather_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797798783447,
+      "tag": "0007_developer_waitlist",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798280886875,
+      "tag": "0008_control_center_permissions_approvals_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798281393747,
+      "tag": "0009_phase2_money_legal_family",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798281717908,
+      "tag": "0010_phase3_business_operations_developers",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798281964028,
+      "tag": "0011_phase4_sentinel_trust",
+      "breakpoints": true
+    }
+  ]
+}
