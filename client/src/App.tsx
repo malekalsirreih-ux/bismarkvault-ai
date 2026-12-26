@@ -28,6 +28,7 @@ import { Sentinel, TrustNetwork } from "./Phase4";
 import { GUIDE_STEPS, GUIDE_TEXT, ModuleNote } from "./ModuleExplainer";
 import bismarkVaultLogo from "./assets/logo-placeholder.svg";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
+import { LEGAL_TEXTS } from "./legal-texts";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -2635,6 +2636,10 @@ export function App() {
     }
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [view]);
+  function openLegal(id: "impressum" | "privacy" | "terms") {
+    setView("about");
+    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" }), 80);
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   // Glass top bar condenses into an icon rail once the reader scrolls.
   const [barCompact, setBarCompact] = useState(false);
@@ -5093,13 +5098,15 @@ export function App() {
               })}
             </div>
 
-            <h3 className="mt-8 text-lg font-bold">{t.privacyTitle}</h3>
+            <h3 id="privacy" className="mt-8 text-lg font-bold">{t.privacyTitle}</h3>
             <ModuleNote id="privacy" lang={lang} />
-            <p className="mt-2 leading-relaxed text-[var(--dim)]">{t.privacyBody}</p>
+            <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{LEGAL_TEXTS[lang].privacy}</p>
 
-            <h3 className="mt-8 text-lg font-bold">{t.legalTitle}</h3>
+            <h3 id="impressum" className="mt-8 text-lg font-bold">{t.legalTitle}</h3>
             <ModuleNote id="legal" lang={lang} />
-            <p className="mt-2 leading-relaxed text-[var(--dim)]">{t.legalBody}</p>
+            <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{t.legalBody}</p>
+            <h3 id="terms" className="mt-8 text-lg font-bold">{LEGAL_TEXTS[lang].termsTitle}</h3>
+            <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{LEGAL_TEXTS[lang].terms}</p>
             <p className="mt-2 font-semibold">{t.ownerLine}</p>
             <p className="mt-2 font-semibold">{t.addressLabel}</p>
             <address dir="ltr" className="mt-0.5 inline-block text-left not-italic leading-relaxed text-[var(--dim)]">
@@ -5144,6 +5151,9 @@ export function App() {
               <a href="mailto:contact@bismarkvault.org" dir="ltr" aria-label={t.contactTitle} className="bv-footer-mail">
                 <Mail size={14} aria-hidden /> contact@bismarkvault.org
               </a>
+              <button type="button" onClick={() => openLegal("impressum")}>Impressum</button>
+              <button type="button" onClick={() => openLegal("privacy")}>Datenschutz</button>
+              <button type="button" onClick={() => openLegal("terms")}>AGB</button>
               <address dir="ltr" className="not-italic leading-relaxed">
                 {IMPRESSUM_ADDRESS.map((line) => (
                   <span key={line} className="block">{line}</span>
