@@ -4,7 +4,7 @@ import {
 Code2, Globe, KeyRound, Bot, ShieldCheck, Check, Trash2, Send, Rocket,
 Network, Wallet, Clock, Lock,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api } from "./api";
 import { ModuleNote } from "./ModuleExplainer";

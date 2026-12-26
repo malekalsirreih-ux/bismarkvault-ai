@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SafeAreaTopScrim, fileToBase64 } from "@hatch/space-sdk/client";
+import { SafeAreaTopScrim, fileToBase64 } from "./runtime-client";
 import {
 ShieldCheck, FileText, Scale, Wallet, ListChecks, History, Info, Sparkles,
 Upload, Camera, Trash2, Search, Download, Copy, Send, X, AlertTriangle,
@@ -10,7 +10,7 @@ ArrowLeftRight, Languages, EyeOff, PiggyBank, Handshake, Volume2, Square,
 Share2, Wrench, Route, Ban, Users, Crown, Swords, ScanSearch, Hourglass,
 HeartHandshake, Calculator, Gavel, Star, Globe, Compass, FileSearch, Code2
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { Dashboard } from "./Dashboard";
@@ -5127,6 +5127,12 @@ export function App() {
           <div className="bv-footer-bottom">
             <span dir="ltr">© 2026 BismarkVault AI</span>
             <span>{t.freeBadge}</span>
+            <button type="button" className="underline underline-offset-4" onClick={async () => {
+              const password = window.prompt({ ar: "كلمة مرور المالك", en: "Owner password", de: "Inhaber-Passwort", es: "Contraseña del propietario", fr: "Mot de passe du propriétaire", tr: "Sahip parolası" }[lang]);
+              if (!password) return;
+              const res = await fetch("/api/owner-login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) });
+              if (res.ok) window.location.reload(); else window.alert("Login failed");
+            }}>{{ ar: "دخول المالك", en: "Owner login", de: "Inhaber-Login", es: "Acceso del propietario", fr: "Connexion du propriétaire", tr: "Sahip girişi" }[lang]}</button>
           </div>
         </div>
       </footer>

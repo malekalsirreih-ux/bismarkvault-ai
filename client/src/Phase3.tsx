@@ -5,7 +5,7 @@ import {
   Gauge, KeyRound, ListChecks, Mail, Play, Plus, ShieldCheck, Sparkles,
   Trash2, Users,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import type { BvView } from "./MenuSlider";

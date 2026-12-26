@@ -5,7 +5,7 @@ Sun, Moon, Cloud, CloudSun, CloudMoon, CloudRain, CloudDrizzle, CloudSnow,
 CloudLightning, CloudFog, MapPin, Search, LocateFixed, Wind, Droplets,
 Thermometer, ChevronLeft, ChevronRight, CalendarDays, RefreshCw, Umbrella,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { ModuleNote } from "./ModuleExplainer";

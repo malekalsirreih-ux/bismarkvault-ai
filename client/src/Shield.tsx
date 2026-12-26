@@ -6,7 +6,7 @@ Printer, KeyRound, Link2, Atom, Play, Pause, Check, X, AlertTriangle,
 Eye, EyeOff, RotateCcw, Lock, Bug, Radar, Mail, HardDrive, RefreshCw,
 Server, Ban, Activity, ListChecks, Gauge, Router, Globe, Fingerprint,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { ShieldAdvanced } from "./ShieldAdvanced";

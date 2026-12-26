@@ -36,9 +36,19 @@ AI is racing toward more power. BismarkVault builds the brakes:
 - Trust scores are structural checks, not external reputation guarantees
 - AI results can be wrong; verify source lines before acting
 
-## Run locally
+## Run locally (standalone)
 
-This codebase currently targets the Muse web-artifact host runtime (`@hatch/space-sdk`, not published on npm). See `BUILD.md` for the SDK boundary and what a standalone port must replace. Do not expect a plain `npm install` to work until the standalone extraction is complete; the repository will say so plainly until then.
+```sh
+npm install
+cp .env.example .env.local # fill values locally; never commit secrets
+npm run build
+bun server/local.ts       # local preview with /api/actions
+```
+
+Production target: Vercel Functions (`api/`) + Turso/libSQL. AI uses an
+OpenAI-compatible provider configured only through environment variables,
+with a hard monthly budget cap of EUR 10 enforced in the database.
+See `DEPLOYMENT-PLAN-AR.md` before any public deployment.
 
 ## Contributing & security
 

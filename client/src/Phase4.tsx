@@ -4,7 +4,7 @@ import {
   AlertTriangle, Check, Download, FileSearch, Gauge, Link2, MonitorSmartphone,
   Network, Radar, Search, ShieldAlert, ShieldCheck, Trash2, Upload,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import type { BvView } from "./MenuSlider";

@@ -4,7 +4,7 @@ import {
   AlertTriangle, CalendarClock, Check, Copy, FileText, Gauge, Landmark,
   Lock, LockOpen, PiggyBank, Plus, Scale, ShieldCheck, Trash2, Users, Wallet,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import type { BvView } from "./MenuSlider";

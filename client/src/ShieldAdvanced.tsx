@@ -5,7 +5,7 @@ Radar, Fingerprint, Calculator, CloudLightning, Network, ShieldCheck,
 Check, X, AlertTriangle, RefreshCw, ExternalLink, KeyRound,
 Wallet, Wifi, Lock, DatabaseBackup, Users, Cpu, Globe, Info, Smartphone,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { ModuleNote } from "./ModuleExplainer";

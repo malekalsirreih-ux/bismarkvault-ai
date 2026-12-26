@@ -5,7 +5,7 @@ Radar, Smartphone, Landmark, Building2, ShieldAlert, ShieldCheck, Ban,
 Check, Copy, Siren, Search, FileWarning, ListChecks, EyeOff, PhoneCall,
 FlaskConical, Scale, Archive, BellRing, Wrench,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { ModuleNote } from "./ModuleExplainer";

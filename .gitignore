@@ -1,11 +1,9 @@
-.env
-*.pem
-*.key
 node_modules/
 dist/
-build/
-*.db
-*.sqlite
+.env*
+!.env.example
 data/
-uploads/
-.DS_Store
+*.db
+*.db-*
+.vercel/
+.tsbuildinfo*

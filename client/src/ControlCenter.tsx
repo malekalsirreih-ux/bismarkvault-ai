@@ -5,7 +5,7 @@ import {
   History, ListChecks, Mail, Network, PiggyBank, Play, Radar, Scale, Search, ShieldAlert, ShieldCheck,
   Trash2, Users, Wallet, X,
 } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 
