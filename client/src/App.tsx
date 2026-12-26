@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SafeAreaTopScrim, fileToBase64 } from "./runtime-client";
+import { SafeAreaTopScrim } from "./runtime-client";
 import {
 ShieldCheck, FileText, Scale, Wallet, ListChecks, History, Info, Sparkles,
 Upload, Camera, Trash2, Search, Download, Copy, Send, X, AlertTriangle,
@@ -12,6 +12,11 @@ HeartHandshake, Calculator, Gavel, Star, Globe, Compass, FileSearch, Code2
 } from "lucide-react";
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
+import {
+  MAX_FREE_PAGES,
+  MAX_FREE_TEXT_CHARS,
+  documentTooLongMessage,
+} from "../../server/src/document-limits";
 import { api, type ApiResponse } from "./api";
 import { Dashboard } from "./Dashboard";
 import { Shield } from "./Shield";
@@ -2755,6 +2760,13 @@ export function App() {
     enabled: selectedCaseId != null && !vaultBlocked,
   });
 
+  // Server limit rejections carry the 10,000-character marker in every
+  // language; show the localized limit message instead of a generic error.
+  const limitOrGeneric = (e: unknown) =>
+    e instanceof Error && /10[.,\s]000/.test(e.message)
+      ? documentTooLongMessage(lang)
+      : t.errorGeneric;
+
   const analyze = useMutation({
     mutationFn: () =>
       api.analyzeDocument({
@@ -2767,6 +2779,7 @@ export function App() {
         image: image ? { dataBase64: image.dataBase64, mimeType: image.mimeType } : null,
         save,
         sourceKind: image && text.trim().length < 20 ? "image" : sourceKind,
+        pageCount: sourceKind === "pdf" ? pdfInfo?.pages ?? null : null,
       }),
     onSuccess: (data) => {
       setCurrent({
@@ -2782,7 +2795,7 @@ export function App() {
       queryClient.invalidateQueries({ queryKey: ["deadlines"] });
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     },
-    onError: () => setFormError(t.errorGeneric),
+    onError: (e) => setFormError(limitOrGeneric(e)),
   });
 
   const genLetter = useMutation({
@@ -2841,7 +2854,7 @@ export function App() {
   const scamMut = useMutation({
     mutationFn: () => api.checkScam({ text: scamText.trim(), language: lang }),
     onSuccess: (data) => setScamResult(data),
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const compareMut = useMutation({
@@ -2854,19 +2867,19 @@ export function App() {
         language: lang,
       }),
     onSuccess: (data) => setCmpResult(data),
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const explainMut = useMutation({
     mutationFn: () => api.explainLetter({ text: expText.trim(), language: lang }),
     onSuccess: (data) => setExpResult(data),
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const subsMut = useMutation({
     mutationFn: () => api.findSubscriptions({ language: lang }),
     onSuccess: (data) => setSubsResult(data),
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const negMut = useMutation({
@@ -2883,7 +2896,7 @@ export function App() {
       setNegResult(data);
       queryClient.invalidateQueries({ queryKey: ["letters", current?.id] });
     },
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const createCaseMut = useMutation({
@@ -2893,7 +2906,7 @@ export function App() {
       setSelectedCaseId(data.id);
       queryClient.invalidateQueries({ queryKey: ["cases"] });
     },
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const assignMut = useMutation({
@@ -2903,7 +2916,7 @@ export function App() {
       queryClient.invalidateQueries({ queryKey: ["analyses"] });
       queryClient.invalidateQueries({ queryKey: ["timeline", selectedCaseId] });
     },
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const deleteCaseMut = useMutation({
@@ -2913,7 +2926,7 @@ export function App() {
       queryClient.invalidateQueries({ queryKey: ["cases"] });
       queryClient.invalidateQueries({ queryKey: ["analyses"] });
     },
-    onError: () => setToolsError(t.errorGeneric),
+    onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   useEffect(() => {
@@ -2981,7 +2994,11 @@ export function App() {
     e.target.value = "";
     if (!file) return;
     const content = await file.text();
-    setText(content.slice(0, 60000));
+    if (content.trim().length > MAX_FREE_TEXT_CHARS) {
+      setFormError(documentTooLongMessage(lang));
+      return;
+    }
+    setText(content);
     setSourceKind("text");
     setPdfInfo(null);
     if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, ""));
@@ -2995,11 +3012,9 @@ export function App() {
     try {
       let dataBase64: string;
       let mimeType: string;
-      if (file.type === "image/jpeg" || file.type === "image/png") {
-        const converted = await fileToBase64(file);
-        dataBase64 = converted.dataBase64;
-        mimeType = converted.mimeType;
-      } else {
+      {
+        // Every image is downscaled to a 2,000px longest side: one
+        // photographed document within the free two-page limit.
         const url = URL.createObjectURL(file);
         const img = new Image();
         await new Promise<void>((resolve, reject) => {
@@ -3013,6 +3028,8 @@ export function App() {
         canvas.height = Math.round(img.height * scale);
         const ctx2d = canvas.getContext("2d");
         if (!ctx2d) throw new Error("canvas");
+        ctx2d.fillStyle = "#ffffff";
+        ctx2d.fillRect(0, 0, canvas.width, canvas.height);
         ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
         dataBase64 = dataUrl.split(",")[1] ?? "";
@@ -3036,12 +3053,20 @@ export function App() {
       const { extractText } = await import("unpdf");
       const bytes = new Uint8Array(await file.arrayBuffer());
       const { totalPages, text: extracted } = await extractText(bytes, { mergePages: true });
+      if (totalPages > MAX_FREE_PAGES) {
+        setFormError(documentTooLongMessage(lang));
+        return;
+      }
       const cleaned = extracted.replace(/\n{3,}/g, "\n\n").trim();
       if (cleaned.length < 20) {
         setFormError(t.pdfNoText);
         return;
       }
-      setText(cleaned.slice(0, 60000));
+      if (cleaned.length > MAX_FREE_TEXT_CHARS) {
+        setFormError(documentTooLongMessage(lang));
+        return;
+      }
+      setText(cleaned);
       setSourceKind("pdf");
       setPdfInfo({ name: file.name, pages: totalPages });
       setImage(null);
@@ -3057,6 +3082,13 @@ export function App() {
     setFormError("");
     if (text.trim().length < 20 && !image) {
       setFormError(t.tooShort);
+      return;
+    }
+    if (
+      text.trim().length > MAX_FREE_TEXT_CHARS ||
+      (sourceKind === "pdf" && (pdfInfo?.pages ?? 0) > MAX_FREE_PAGES)
+    ) {
+      setFormError(documentTooLongMessage(lang));
       return;
     }
     analyze.mutate();
@@ -4415,7 +4447,7 @@ export function App() {
                         <button
                           type="button"
                           onClick={() => {
-                            setText(redacted.masked.slice(0, 60000));
+                            setText(redacted.masked.slice(0, MAX_FREE_TEXT_CHARS));
                             setSourceKind("text");
                             setPdfInfo(null);
                             setView("analyze");
