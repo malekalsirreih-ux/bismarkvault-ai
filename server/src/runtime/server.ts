@@ -52,7 +52,7 @@ function sign(value: string, secret: string) {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 export function isOwnerRequest(req: Request): boolean {
-  const secret = process.env.OWNER_SESSION_SECRET;
+  const secret = (process.env.OWNER_SESSION_SECRET || process.env.SESSION_SECRET);
   if (!secret) return false;
   const cookie = req.headers.get("cookie") || "";
   const token = cookie.split(";").map(s => s.trim()).find(s => s.startsWith("bv_owner="))?.slice(9);
@@ -63,7 +63,7 @@ export function isOwnerRequest(req: Request): boolean {
   return sig.length === expected.length && timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
 }
 export function ownerCookie(): string {
-  const secret = process.env.OWNER_SESSION_SECRET;
+  const secret = (process.env.OWNER_SESSION_SECRET || process.env.SESSION_SECRET);
   if (!secret) throw new Error("OWNER_SESSION_SECRET is not configured");
   const exp = String(Date.now() + 1000 * 60 * 60 * 12);
   return `bv_owner=${exp}.${sign(exp, secret)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200`;
@@ -88,7 +88,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
   await c.execute({ sql: "UPDATE _bv_rate_limit SET count=count+1 WHERE bucket=?", args: [key] });
 }
 
-const MONTHLY_CAP_EUR = () => Math.min(10, Math.max(0, Number(process.env.AI_MONTHLY_BUDGET_EUR || "10")));
+const MONTHLY_CAP_EUR = () => Math.min(10, Math.max(0, Number(process.env.AI_MONTHLY_BUDGET_EUR || process.env.AI_MONTHLY_CAP_EUR || "10")));
 function monthKey() { return new Date().toISOString().slice(0, 7); }
 
 async function reserveBudget(estimateEur: number) {
