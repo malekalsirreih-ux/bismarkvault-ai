@@ -3163,3 +3163,21 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
 @media (min-width: 1680px) {
   .bv-topbar { width: min(1560px, calc(100% - 24px)); }
 }
+
+
+/* Phone forced-dark guard (27 Dec 2026): mobile browsers may auto-darken
+   pages that only declare light in CSS. Keep the approved white/gold hero
+   and ticker explicitly light at phone widths too. */
+@media (max-width: 900px) {
+  :root { color-scheme: only light !important; }
+  html, body, .bv-app, .bv-main { background: #ffffff !important; color: #111111 !important; forced-color-adjust: none; }
+  .bv-app .bv-hero, .bv-app.bv-anime .bv-hero {
+    background: linear-gradient(180deg, #fffaf0 0%, #ffffff 62%, #fffdf7 100%) !important;
+    color: #111111 !important; forced-color-adjust: none;
+  }
+  .bv-app .bv-hero::before { background: transparent !important; }
+  .bv-app .bv-news-ticker {
+    background: #ffffff !important; color: #111111 !important; forced-color-adjust: none;
+  }
+  .bv-app .bv-ticker-item, .bv-app .bv-ticker-item strong { color: #111111 !important; }
+}

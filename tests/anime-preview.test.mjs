@@ -87,3 +87,11 @@ test("desktop header cannot overlap brand, nav, or language buttons", () => {
   assert.match(css, /@media \(min-width: 1440px\) and \(max-width: 1679px\) \{[\s\S]*\.bv-topbar \.bv-lang button > span:last-child \{ display: none; \}/);
   assert.match(css, /@media \(min-width: 1680px\) \{[\s\S]*\.bv-topbar \{ width: min\(1560px, calc\(100% - 24px\)\); \}/);
 });
+
+test("phone forced-dark guard keeps hero and ticker light", async () => {
+  const html = await readFile(new URL("../client/index.html", import.meta.url), "utf8");
+  assert.match(html, /<meta name="color-scheme" content="only light" \/>/);
+  assert.match(html, /<meta name="theme-color" content="#ffffff" \/>/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.bv-app \.bv-hero, \.bv-app\.bv-anime \.bv-hero \{[\s\S]*background: linear-gradient\(180deg, #fffaf0/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.bv-app \.bv-news-ticker \{[\s\S]*background: #ffffff !important;/);
+});
