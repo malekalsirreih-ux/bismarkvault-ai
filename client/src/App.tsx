@@ -2945,6 +2945,12 @@ export function App() {
   const [text, setText] = useState("");
   const [save, setSave] = useState(false); // Privacy first: saving is opt-in.
   const [aiConsent, setAiConsent] = useState(false);
+  // Language is presentation only: switching it in either direction must
+  // not grant or withdraw analysis consent. Consent resets only when the
+  // document/input itself changes (text, file, image, camera, or sample).
+  function changeLanguage(next: Lang) {
+    setLang(next);
+  }
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
   const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string; resultLanguage: Lang } | null>(null);
@@ -3578,7 +3584,7 @@ export function App() {
                 type="button"
                 aria-label={LANG_NAMES[l]}
                 aria-pressed={lang === l}
-                onClick={() => setLang(l)}
+                onClick={() => changeLanguage(l)}
                 className={lang === l ? "is-active" : ""}
               >
                 <span className="bv-lang-flag" aria-hidden><LangFlag lang={l} /></span>
@@ -3595,7 +3601,7 @@ export function App() {
           historyBadge={openDeadlineCount ? String(openDeadlineCount) : stats.total ? String(stats.total) : ""}
           onClose={() => setMenuOpen(false)}
           onNavigate={setView}
-          onLang={setLang}
+          onLang={changeLanguage}
           onTour={() => setTourStep(0)}
         />
       )}

@@ -80,3 +80,22 @@ test("upload labels do not imply analysis and file selection never sends", () =>
   assert.ok(startBody.indexOf("if (!aiConsent)") < startBody.indexOf("analyze.mutate(lang)"));
   assert.match(app, /capture="environment"[^>]*onChange=\{onImageFile\}/);
 });
+
+test("language switching alone preserves analysis consent in both directions", () => {
+  const start = app.indexOf("function changeLanguage(next: Lang)");
+  const end = app.indexOf("const [image, setImage]", start);
+  assert.ok(start > 0 && end > start, "changeLanguage must exist");
+  const body = app.slice(start, end);
+  assert.match(body, /setLang\(next\);/);
+  assert.doesNotMatch(body, /setAiConsent/);
+  // Both language entry points use the consent-preserving handler:
+  // header buttons cover ar -> en and en -> ar, and the drawer does too.
+  assert.match(app, /onClick=\{\(\) => changeLanguage\(l\)\}/);
+  assert.match(app, /onLang=\{changeLanguage\}/);
+  assert.doesNotMatch(app, /onClick=\{\(\) => setLang\(l\)\}|onLang=\{setLang\}/);
+  // Document/input changes still withdraw consent as intended.
+  assert.match(app, /onChange=\{\(e\) => \{ setText\(e\.target\.value\); setAiConsent\(false\); \}\}/);
+  assert.match(app, /onClick=\{\(\) => \{ setImage\(null\); setAiConsent\(false\); \}\}/);
+  const sample = app.slice(app.indexOf("function loadSample"), app.indexOf("const items = history.data"));
+  assert.match(sample, /setAiConsent\(false\)/);
+});
