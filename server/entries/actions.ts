@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { ensureDatabase, makeCtx, rateLimit, SafeActionError } from "../src/runtime/server.js";
 import { migrations } from "../src/migrations.js";
 
-const AI_ACTIONS = new Set(["analyzeDocument","askFollowUp","generateLetter","checkScam","compareDocuments","explainLetter","negotiate","findSubscriptions","conveneCouncil","simulateFuture","clauseXray","checkLink","analyzeBreach","refreshThreatWeather","generateOpsDraft"]);
+const AI_ACTIONS = new Set(["analyzeDocument","askFollowUp","askDocumentAssistant","generateLetter","checkScam","compareDocuments","explainLetter","negotiate","findSubscriptions","conveneCouncil","simulateFuture","clauseXray","checkLink","analyzeBreach","refreshThreatWeather","generateOpsDraft"]);
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -22,7 +22,7 @@ function isDatabaseError(error: any) {
 }
 
 function isUserActionError(message: string) {
-  return /10[.,\s]000|too short|قصير جدًا|Emergency stop|الإيقاف الطارئ|switched off|معطّل|Human approval|موافقة بشرية|vault is private|القبو خاص|too large|كبير/i.test(message);
+  return /AI_CONSENT_REQUIRED|10[.,\s]000|too short|قصير جدًا|Emergency stop|الإيقاف الطارئ|switched off|معطّل|Human approval|موافقة بشرية|vault is private|القبو خاص|too large|كبير/i.test(message);
 }
 
 export async function POST(req: Request) {

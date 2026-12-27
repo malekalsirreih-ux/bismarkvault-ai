@@ -2835,3 +2835,13 @@ body { font-size: 17px; line-height: 1.65; }
 @media (forced-colors: active) {
   .bv-news-ticker { border: 1px solid CanvasText; box-shadow: none; mask-image: none; -webkit-mask-image: none; }
 }
+
+/* Specialized document assistant */
+.bv-assistant { overflow-wrap: anywhere; }
+.bv-assistant blockquote { margin-inline: 0; }
+.bv-assistant button, .bv-assistant input { min-height: 44px; }
+.bv-assistant input[type="checkbox"] { min-height: 20px; }
+@media (max-width: 520px) {
+  .bv-assistant form > div { flex-direction: column; }
+  .bv-assistant form button[type="submit"] { justify-content: center; width: 100%; }
+}

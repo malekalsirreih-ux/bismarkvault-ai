@@ -345,6 +345,86 @@ const SOURCE_LINK: Record<Lang, { show: string; hide: string; title: string; not
   fr: { show: "Afficher la source dans le texte", hide: "Masquer la source", title: "Extrait du texte original", notFound: "Introuvable mot pour mot dans le texte original (calculé ou issu d’une image) — vérifiez l’original." },
   tr: { show: "Kaynağı metinde göster", hide: "Kaynağı gizle", title: "Orijinal metinden", notFound: "Orijinal metinde birebir bulunamadı (hesaplanmış veya görüntüden olabilir) — aslı kendiniz kontrol edin." },
 };
+/* Specialized assistant: document/result/deadlines/risks only, explicit
+   consent for every question, no execution. */
+const ASSISTANT_TEXT: Record<Lang, {
+  title: string; scope: string; consent: string; consentRequired: string;
+  placeholder: string; ask: string; asking: string; source: string;
+  noSource: string; savedNote: string; currentNote: string; suggestions: [string, string, string];
+}> = {
+  ar: {
+    title: "مساعد المستند المتخصص",
+    scope: "يجيب فقط عن هذا المستند ونتيجة تحليله ومواعيده ومخاطره، مع اقتباس من المصدر عند الإمكان. لا ينفذ إجراءات ولا يرسل أو يدفع أو يوقّع نيابة عنك.",
+    consent: "أوافق على إرسال سؤالي ومحتوى هذا المستند/نتيجة تحليله إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) للإجابة فقط.",
+    consentRequired: "يلزم تأكيد الموافقة قبل إرسال السؤال ومحتوى المستند.",
+    placeholder: "مثال: ما آخر موعد؟ ما أكبر خطر؟ كم سأدفع إجمالًا؟",
+    ask: "اسأل المساعد", asking: "يجيب من المستند…", source: "المصدر داخل المستند",
+    noSource: "لا يوجد اقتباس حرفي مؤكد لهذه الإجابة — راجع الأصل بنفسك.",
+    savedNote: "هذا تحليل محفوظ؛ ستُحفظ الأسئلة والأجوبة معه في القبو.",
+    currentNote: "هذا تحليل حالي غير محفوظ؛ تبقى المحادثة في هذه الصفحة فقط.",
+    suggestions: ["ما أهم موعد؟", "ما أكبر خطر؟", "كم سأدفع إجمالًا؟"],
+  },
+  en: {
+    title: "Specialized document assistant",
+    scope: "Answers only about this document, its analysis, deadlines and risks, with a source quote when possible. It executes nothing and does not send, pay or sign for you.",
+    consent: "I agree that my question and this document/analysis content are sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) only to answer.",
+    consentRequired: "Please confirm consent before the question and document content are sent.",
+    placeholder: "e.g. What is the deadline? What is the biggest risk? What do I pay in total?",
+    ask: "Ask the assistant", asking: "Answering from the document…", source: "Source in the document",
+    noSource: "No verified verbatim quote for this answer — check the original yourself.",
+    savedNote: "Saved analysis: questions and answers will be stored with it in the Vault.",
+    currentNote: "Current unsaved analysis: this conversation stays on this page only.",
+    suggestions: ["What is the most important deadline?", "What is the biggest risk?", "What do I pay in total?"],
+  },
+  de: {
+    title: "Spezialisierter Dokumentenassistent",
+    scope: "Antwortet nur zu diesem Dokument, seiner Analyse, Fristen und Risiken, wenn möglich mit Quellen-Zitat. Er führt nichts aus und sendet, zahlt oder unterschreibt nicht für Sie.",
+    consent: "Ich stimme zu, dass meine Frage und der Inhalt dieses Dokuments/dieser Analyse nur zur Antwort an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet werden.",
+    consentRequired: "Bitte bestätigen Sie die Einwilligung, bevor Frage und Dokumentinhalt gesendet werden.",
+    placeholder: "z. B. Welche Frist gilt? Was ist das größte Risiko? Was zahle ich insgesamt?",
+    ask: "Assistent fragen", asking: "Antwortet aus dem Dokument…", source: "Quelle im Dokument",
+    noSource: "Kein geprüftes wörtliches Zitat zu dieser Antwort — bitte Original selbst prüfen.",
+    savedNote: "Gespeicherte Analyse: Fragen und Antworten werden mit ihr im Tresor gespeichert.",
+    currentNote: "Aktuelle, nicht gespeicherte Analyse: Diese Unterhaltung bleibt nur auf dieser Seite.",
+    suggestions: ["Welche Frist ist am wichtigsten?", "Was ist das größte Risiko?", "Was zahle ich insgesamt?"],
+  },
+  es: {
+    title: "Asistente especializado del documento",
+    scope: "Responde solo sobre este documento, su análisis, plazos y riesgos, con cita de la fuente cuando sea posible. No ejecuta nada ni envía, paga o firma por ti.",
+    consent: "Acepto que mi pregunta y el contenido de este documento/análisis se envíen a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para responder.",
+    consentRequired: "Confirma el consentimiento antes de enviar la pregunta y el contenido del documento.",
+    placeholder: "p. ej. ¿Cuál es el plazo? ¿Cuál es el mayor riesgo? ¿Cuánto pago en total?",
+    ask: "Preguntar al asistente", asking: "Respondiendo desde el documento…", source: "Fuente en el documento",
+    noSource: "Sin cita literal verificada para esta respuesta: revisa el original.",
+    savedNote: "Análisis guardado: las preguntas y respuestas se guardarán con él en la Bóveda.",
+    currentNote: "Análisis actual no guardado: esta conversación queda solo en esta página.",
+    suggestions: ["¿Cuál es el plazo más importante?", "¿Cuál es el mayor riesgo?", "¿Cuánto pago en total?"],
+  },
+  fr: {
+    title: "Assistant spécialisé du document",
+    scope: "Répond uniquement sur ce document, son analyse, ses échéances et ses risques, avec une citation source si possible. Il n’exécute rien et n’envoie, ne paie ni ne signe à votre place.",
+    consent: "J’accepte que ma question et le contenu de ce document/cette analyse soient envoyés à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour répondre.",
+    consentRequired: "Veuillez confirmer le consentement avant l’envoi de la question et du contenu du document.",
+    placeholder: "ex. : Quelle est l’échéance ? Quel est le plus grand risque ? Combien paierai-je au total ?",
+    ask: "Demander à l’assistant", asking: "Répond depuis le document…", source: "Source dans le document",
+    noSource: "Aucune citation mot pour mot vérifiée pour cette réponse — vérifiez l’original.",
+    savedNote: "Analyse enregistrée : questions et réponses seront conservées avec elle dans le Coffre.",
+    currentNote: "Analyse actuelle non enregistrée : cette conversation reste sur cette page uniquement.",
+    suggestions: ["Quelle échéance est la plus importante ?", "Quel est le plus grand risque ?", "Combien paierai-je au total ?"],
+  },
+  tr: {
+    title: "Uzman belge asistanı",
+    scope: "Yalnızca bu belge, analizi, son tarihleri ve riskleri hakkında, mümkünse kaynak alıntısıyla cevap verir. Hiçbir işlem yapmaz; sizin yerinize göndermez, ödemez veya imzalamaz.",
+    consent: "Sorumun ve bu belge/analiz içeriğinin yalnızca cevap için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum.",
+    consentRequired: "Soru ve belge içeriği gönderilmeden önce onayı işaretleyin.",
+    placeholder: "örn. Son tarih ne? En büyük risk ne? Toplam ne ödeyeceğim?",
+    ask: "Asistana sor", asking: "Belgeden cevap veriyor…", source: "Belgedeki kaynak",
+    noSource: "Bu cevap için doğrulanmış birebir alıntı yok — aslı kendiniz kontrol edin.",
+    savedNote: "Kayıtlı analiz: sorular ve cevaplar Kasada onunla saklanacak.",
+    currentNote: "Geçerli kayıtlı olmayan analiz: bu konuşma yalnızca bu sayfada kalır.",
+    suggestions: ["En önemli son tarih ne?", "En büyük risk ne?", "Toplam ne ödeyeceğim?"],
+  },
+};
 const DEADLINE_ALERT: Record<Lang, { title: string; in7: string; tomorrow: string; today: string; honest: string; open: string }> = {
   ar: { title: "تنبيه مواعيد قريبة", in7: "يستحق خلال 7 أيام", tomorrow: "يستحق غدًا", today: "يستحق اليوم", honest: "تنبيه داخل الموقع فقط — لا إشعارات بريد أو هاتف منا. نزّل ملف التقويم (.ics) ليذكّرك هاتفك قبل 7 أيام ويوم واحد.", open: "افتح القبو" },
   en: { title: "Upcoming deadline alert", in7: "due within 7 days", tomorrow: "due tomorrow", today: "due today", honest: "In-site alert only — we send no email or phone notifications. Download the calendar file (.ics) so your phone reminds you 7 days and 1 day before.", open: "Open the Vault" },
@@ -2726,6 +2806,15 @@ export function App() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [question, setQuestion] = useState("");
+  const [assistantConsent, setAssistantConsent] = useState(false);
+  const [assistantError, setAssistantError] = useState("");
+  const [assistantMessages, setAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
+  useEffect(() => {
+    setAssistantConsent(false);
+    setAssistantError("");
+    setAssistantMessages([]);
+    setQuestion("");
+  }, [current?.id, current?.title, current?.sourceText]);
   const [sourceKind, setSourceKind] = useState<"text" | "pdf">("text");
   const [pdfInfo, setPdfInfo] = useState<{ name: string; pages: number } | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -3007,13 +3096,34 @@ export function App() {
   }, [analyze.isPending, t.pipeline.length]);
 
   const ask = useMutation({
-    mutationFn: () =>
-      api.askFollowUp({ analysisId: current?.id ?? 0, question: question.trim(), language: lang }),
-    onSuccess: () => {
+    mutationFn: () => {
+      const sendCurrent = current?.id == null || vaultBlocked;
+      const history = [
+        ...(currentDetail.data?.analysis?.followups ?? []).map((f) => ({ question: f.question.slice(0, 500), answer: f.answer.slice(0, 1500) })),
+        ...assistantMessages.map((m) => ({ question: m.question.slice(0, 500), answer: m.answer.slice(0, 1500) })),
+      ].slice(-6);
+      return api.askDocumentAssistant({
+        analysisId: current?.id ?? null,
+        question: question.trim(),
+        language: lang,
+        country,
+        aiConsent: assistantConsent,
+        currentText: sendCurrent ? (current?.sourceText ?? "").slice(0, MAX_FREE_TEXT_CHARS) : "",
+        currentResult: sendCurrent ? current?.result ?? null : null,
+        history,
+      });
+    },
+    onSuccess: (data) => {
+      const asked = question.trim();
       setQuestion("");
+      setAssistantConsent(false);
+      setAssistantError("");
+      if (!data.saved) {
+        setAssistantMessages((prev) => [...prev, { question: asked, answer: data.answer, sourceQuote: data.sourceQuote }].slice(-12));
+      }
       queryClient.invalidateQueries({ queryKey: ["analysis", current?.id] });
     },
-    onError: () => setFormError(t.errorGeneric),
+    onError: (e) => setAssistantError(limitOrGeneric(e)),
   });
 
   const del = useMutation({
@@ -3791,50 +3901,91 @@ export function App() {
                   )}
                 </section>
 
-                <section aria-label={t.followTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
+                <section aria-label={ASSISTANT_TEXT[lang].title} className="bv-assistant mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
                   <h3 className="flex items-center gap-2 text-base font-bold">
-                    <MessageCircleQuestion size={19} color="var(--accent)" aria-hidden /> {t.followTitle}
+                    <MessageCircleQuestion size={19} color="var(--accent)" aria-hidden /> {ASSISTANT_TEXT[lang].title}
                   </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{ASSISTANT_TEXT[lang].scope}</p>
+                  <p className="mt-1 text-xs font-semibold text-[var(--dim)]">
+                    {current.id != null && !vaultBlocked ? ASSISTANT_TEXT[lang].savedNote : ASSISTANT_TEXT[lang].currentNote}
+                  </p>
                   <ModuleNote id="followup" lang={lang} />
-                  {current.id == null ? (
-                    <p className="mt-2 text-sm text-[var(--dim)]">{t.followNeedSave}</p>
-                  ) : (
-                    <>
-                      {followups.length > 0 && (
-                        <div className="mt-3 space-y-3">
-                          {followups.map((f) => (
-                            <div key={f.id}>
-                              <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold">{f.question}</p>
-                              <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed">{f.answer}</p>
-                            </div>
-                          ))}
+                  {(followups.length > 0 || assistantMessages.length > 0) && (
+                    <div className="mt-3 space-y-3" aria-live="polite">
+                      {followups.map((f) => (
+                        <div key={f.id}>
+                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold">{f.question}</p>
+                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed">{f.answer}</p>
                         </div>
-                      )}
-                      <form
-                        className="mt-3 flex gap-2"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (question.trim().length >= 2 && !ask.isPending) ask.mutate();
-                        }}
-                      >
-                        <input
-                          aria-label={t.followTitle}
-                          value={question}
-                          {...FIELDS.askFollowUp.question}
-                          onChange={(e) => setQuestion(e.target.value)}
-                          placeholder={t.followPh}
-                          className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5"
-                        />
-                        <button
-                          type="submit"
-                          disabled={ask.isPending || question.trim().length < 2}
-                          className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-50"
-                        >
-                          <Send size={16} aria-hidden /> {ask.isPending ? t.asking : t.ask}
-                        </button>
-                      </form>
-                    </>
+                      ))}
+                      {assistantMessages.map((m, i) => (
+                        <div key={`${m.question}-${i}`}>
+                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold">{m.question}</p>
+                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed">{m.answer}</p>
+                          {m.sourceQuote ? (
+                            <blockquote className="mt-2 rounded-lg border-s-4 border-[var(--accent)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
+                              <span className="mb-1 block text-xs font-bold text-[var(--dim)]">{ASSISTANT_TEXT[lang].source}</span>
+                              “{m.sourceQuote}”
+                            </blockquote>
+                          ) : (
+                            <p className="mt-2 text-xs font-semibold text-[var(--warn)]">{ASSISTANT_TEXT[lang].noSource}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {ASSISTANT_TEXT[lang].suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => { setQuestion(suggestion); setAssistantError(""); }}
+                        className="min-h-11 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                  <form
+                    className="mt-3"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (question.trim().length < 2 || ask.isPending) return;
+                      if (!assistantConsent) { setAssistantError(ASSISTANT_TEXT[lang].consentRequired); return; }
+                      setAssistantError("");
+                      ask.mutate();
+                    }}
+                  >
+                    <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
+                      <input
+                        type="checkbox"
+                        checked={assistantConsent}
+                        onChange={(e) => { setAssistantConsent(e.target.checked); setAssistantError(""); }}
+                        className="mt-0.5 h-5 w-5 shrink-0"
+                      />
+                      <span>{ASSISTANT_TEXT[lang].consent}</span>
+                    </label>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        aria-label={ASSISTANT_TEXT[lang].title}
+                        value={question}
+                        maxLength={500}
+                        {...FIELDS.askDocumentAssistant.question}
+                        onChange={(e) => setQuestion(e.target.value)}
+                        placeholder={ASSISTANT_TEXT[lang].placeholder}
+                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5"
+                      />
+                      <button
+                        type="submit"
+                        disabled={ask.isPending || question.trim().length < 2}
+                        className="flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-50"
+                      >
+                        <Send size={16} aria-hidden /> {ask.isPending ? ASSISTANT_TEXT[lang].asking : ASSISTANT_TEXT[lang].ask}
+                      </button>
+                    </div>
+                    <p className="mt-1 text-end text-xs text-[var(--dim)]">{question.length} / 500</p>
+                    {assistantError && <p role="alert" className="mt-2 text-sm font-semibold text-[var(--danger)]">{assistantError}</p>}
+                  </form>
                 </section>
 
                 <section aria-label={t.letterTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
