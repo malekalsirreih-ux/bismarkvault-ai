@@ -29,3 +29,15 @@ test("anime CSS keeps touch targets and reduced motion", () => {
   assert.match(css, /\.bv-anime \.bv-hero-stage \{ display: none; \}/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.bv-anime-guardian/);
 });
+
+test("header is one opaque compact row without a black compact block", () => {
+  assert.match(css, /\.bv-topbar \{[\s\S]*background: rgba\(255,255,255,\.97\);[\s\S]*backdrop-filter: none;/);
+  assert.match(css, /\.bv-topbar-inner,\s*\.bv-topbar\.is-compact \.bv-topbar-inner \{[\s\S]*flex-wrap: nowrap;[\s\S]*min-height: 60px;/);
+  assert.match(css, /\.bv-topbar\.is-compact \.bv-nav-link\.is-active \{[\s\S]*background: rgba\(212,160,23,\.18\);/);
+  assert.match(css, /@media \(max-width: 1439px\) \{[\s\S]*\.bv-topbar \.bv-nav \{ display: none; \}/);
+});
+
+test("anime guardian is shorter, clearer, and first-screen sized", () => {
+  assert.match(css, /\.bv-anime-guardian img \{[\s\S]*height: clamp\(320px, 52svh, 430px\);[\s\S]*aspect-ratio: 4 \/ 5;[\s\S]*filter: contrast\(1\.10\) saturate\(1\.14\)/);
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.bv-anime-guardian img \{ height: min\(340px, 46svh\);/);
+});

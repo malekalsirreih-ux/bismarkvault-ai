@@ -2921,3 +2921,102 @@ body { font-size: 17px; line-height: 1.65; }
 @media (forced-colors: active) {
   .bv-mode-toggle button, .bv-anime-guardian, .bv-anime-stop { border: 1px solid CanvasText; box-shadow: none; }
 }
+
+/* Header + anime strength pass (27 Dec 2026, Preview feedback).
+   One opaque compact row; no transparent tall bar, no black compact block. */
+.bv-topbar {
+  top: calc(var(--bv-space-2) + env(safe-area-inset-top, 0px));
+  width: min(1400px, calc(100% - 20px));
+  border-radius: 20px;
+  background: rgba(255,255,255,.97);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 10px 30px rgba(20,16,6,.10), inset 0 1px 0 #ffffff;
+}
+.bv-topbar.is-compact {
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 8px 24px rgba(20,16,6,.12), inset 0 1px 0 #ffffff;
+}
+.bv-topbar-inner,
+.bv-topbar.is-compact .bv-topbar-inner {
+  flex-wrap: nowrap;
+  min-height: 60px;
+  padding: var(--bv-space-2) clamp(12px, 2vw, 20px);
+  gap: var(--bv-space-2);
+}
+.bv-topbar.is-compact .bv-topbar-inner { min-height: 56px; padding-block: 6px; }
+.bv-brand, .bv-menu-btn, .bv-lang { flex: none; }
+.bv-nav { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
+.bv-nav-link { flex: none; }
+.bv-topbar .bv-nav-label,
+.bv-topbar.is-compact .bv-nav-label,
+.bv-topbar .bv-wordmark,
+.bv-topbar.is-compact .bv-wordmark {
+  max-width: 16ch;
+  opacity: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bv-topbar .bv-nav-link.is-active,
+.bv-topbar.is-compact .bv-nav-link.is-active {
+  background: rgba(212,160,23,.18);
+  color: #0a0a0a;
+  box-shadow: inset 0 0 0 1px rgba(124,92,6,.28);
+}
+.bv-topbar .bv-nav-link.is-active .bv-nav-icon { color: #7c5c06; }
+.bv-main [data-guide],
+.bv-main section[aria-label][class*="border"],
+.bv-main .bv-module,
+.bv-hero, .bv-composer { scroll-margin-top: 84px; }
+@media (max-width: 1439px) {
+  /* Navigation remains one tap away in the drawer; languages stay visible. */
+  .bv-topbar .bv-nav { display: none; }
+  .bv-topbar .bv-lang { margin-inline-start: auto; }
+}
+@media (max-width: 640px) {
+  .bv-topbar { width: calc(100% - 16px); border-radius: 18px; }
+  .bv-topbar-inner,
+  .bv-topbar.is-compact .bv-topbar-inner { min-height: 56px; padding-inline: 10px; }
+  .bv-wordmark { font-size: 16px; }
+}
+
+/* Stronger, shorter Bismarck: clear artwork inside the first screen. */
+.bv-anime .bv-hero {
+  padding-block: clamp(28px, 4vw, 48px) clamp(36px, 5vw, 56px);
+  background:
+    radial-gradient(620px 420px at 82% 16%, rgba(243,210,122,.46), transparent 64%),
+    radial-gradient(420px 300px at 8% 92%, rgba(212,160,23,.20), transparent 62%),
+    linear-gradient(180deg, #fffaf0, #ffffff);
+}
+.bv-anime .bv-hero-grid { gap: clamp(28px, 4vw, 48px); align-items: center; }
+.bv-anime .bv-hero h1 { font-size: clamp(48px, 6.8vw, 88px); }
+[dir="rtl"] .bv-anime .bv-hero h1 { font-size: clamp(44px, 6.2vw, 80px); }
+.bv-anime .bv-hero-sub { margin-top: 20px; }
+.bv-anime .bv-hero-actions { margin-top: 30px; }
+.bv-anime-guardian {
+  width: min(380px, 86vw);
+  max-width: min(380px, 86vw);
+  border: 2px solid rgba(184,134,11,.72);
+  box-shadow: 0 30px 70px rgba(122,92,6,.30), 0 8px 24px rgba(10,10,10,.14);
+  background: linear-gradient(180deg, #fff3cf, #ffffff);
+}
+.bv-anime-guardian img {
+  width: 100%;
+  height: clamp(320px, 52svh, 430px);
+  max-height: 430px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 16%;
+  filter: contrast(1.10) saturate(1.14) brightness(1.02);
+}
+.bv-anime-guardian figcaption { inset-inline: 10px; bottom: 10px; }
+.bv-anime-chip { background: rgba(255,255,255,.97); box-shadow: 0 6px 18px rgba(10,10,10,.14); }
+.bv-anime-name { background: rgba(10,10,10,.94); box-shadow: 0 6px 18px rgba(10,10,10,.20); }
+@media (max-width: 640px) {
+  .bv-anime .bv-hero { padding-block: 24px 36px; }
+  .bv-anime .bv-hero-grid { gap: 24px; }
+  .bv-anime .bv-hero h1 { font-size: clamp(44px, 13vw, 58px); }
+  [dir="rtl"] .bv-anime .bv-hero h1 { font-size: clamp(42px, 12.4vw, 54px); }
+  .bv-anime-guardian { width: min(330px, 88vw); max-width: min(330px, 88vw); }
+  .bv-anime-guardian img { height: min(340px, 46svh); max-height: 340px; }
+}
