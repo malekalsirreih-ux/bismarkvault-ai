@@ -41,3 +41,13 @@ test("menu button label can never be squeezed or clipped", () => {
   assert.match(layer, /\.bv-topbar\.is-compact \.bv-menu-btn > span \{[\s\S]*max-width: none;[\s\S]*opacity: 1;[\s\S]*overflow: visible;/);
   assert.match(layer, /\.bv-topbar-inner \{ flex-wrap: wrap; \}/);
 });
+
+
+test("clock is white, gold, clear, and reduced-motion aware", async () => {
+  const dashboard = await readFile(new URL("../client/src/Dashboard.tsx", import.meta.url), "utf8");
+  assert.match(dashboard, /bv-analog-clock/);
+  assert.match(dashboard, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.bv-clock-face \{ fill: #ffffff; \}/);
+  assert.match(css, /\.bv-clock-ring \{[^}]*stroke: var\(--bv-gold\)/);
+  assert.match(css, /\.bv-clock-digital \{[^}]*tabular-nums/);
+});

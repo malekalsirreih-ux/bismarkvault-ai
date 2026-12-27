@@ -2735,3 +2735,48 @@ body { font-size: 17px; line-height: 1.65; }
   font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
 }
 .bv-source-excerpt mark { background: transparent; color: inherit; font-weight: 600; }
+
+
+/* Elegant local clock: white face, restrained gold, little black. */
+.bv-clock-wrap {
+  display: flex; align-items: center; gap: var(--bv-space-5);
+  margin-top: var(--bv-space-4); min-width: 0;
+}
+.bv-analog-clock {
+  width: clamp(104px, 28vw, 128px); height: auto; flex: 0 0 auto;
+  filter: drop-shadow(0 12px 24px rgba(10,10,10,.08));
+}
+.bv-clock-face { fill: #ffffff; }
+.bv-clock-ring { fill: none; stroke: var(--bv-gold); stroke-width: 1.15; }
+.bv-clock-inner-ring { fill: none; stroke: rgba(212,160,23,.22); stroke-width: .65; }
+.bv-clock-tick { stroke: #c7c7cc; stroke-width: .55; stroke-linecap: round; }
+.bv-clock-tick.is-major { stroke: var(--bv-gold-text); stroke-width: 1.35; }
+.bv-clock-numeral {
+  fill: var(--bv-text); font-size: 7.2px; font-weight: 700;
+  text-anchor: middle; dominant-baseline: middle; font-variant-numeric: tabular-nums;
+}
+.bv-clock-hand { stroke-linecap: round; }
+.bv-clock-hand.is-hour { stroke: var(--bv-text); stroke-width: 3.6; }
+.bv-clock-hand.is-minute { stroke: var(--bv-text); stroke-width: 2.35; }
+.bv-clock-hand.is-second { stroke: var(--bv-gold); stroke-width: 1; }
+.bv-clock-center { fill: #ffffff; stroke: var(--bv-gold); stroke-width: 1.2; }
+.bv-clock-center-dot { fill: var(--bv-text); }
+.bv-clock-copy { text-align: start; }
+.bv-clock-digital {
+  font-size: clamp(32px, 4vw, 40px); line-height: 1; font-weight: 750;
+  letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--bv-text);
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .bv-clock-wrap { gap: var(--bv-space-4); }
+  .bv-analog-clock { width: 96px; }
+  .bv-clock-digital { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-analog-clock { filter: none; }
+}
+@media (forced-colors: active) {
+  .bv-clock-face { fill: Canvas; }
+  .bv-clock-ring, .bv-clock-inner-ring, .bv-clock-tick, .bv-clock-hand { stroke: CanvasText; }
+  .bv-clock-numeral { fill: CanvasText; }
+}

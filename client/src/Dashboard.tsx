@@ -151,35 +151,38 @@ function useNow(): Date {
 }
 
 function AnalogClock({ now }: { now: Date }) {
-  const s = now.getSeconds() + now.getMilliseconds() / 1000;
+  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const s = reduced ? now.getSeconds() : now.getSeconds() + now.getMilliseconds() / 1000;
   const m = now.getMinutes() + s / 60;
   const h = (now.getHours() % 12) + m / 60;
-  const hand = (angle: number, len: number) => {
+  const point = (angle: number, len: number) => {
     const rad = ((angle - 90) * Math.PI) / 180;
     return { x: 50 + len * Math.cos(rad), y: 50 + len * Math.sin(rad) };
   };
-  const hp = hand(h * 30, 24);
-  const mp = hand(m * 6, 34);
-  const sp = hand(s * 6, 40);
+  const hp = point(h * 30, 23);
+  const mp = point(m * 6, 33);
+  const sp = point(s * 6, 38);
+  const tail = point(s * 6 + 180, 10);
   return (
-    <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0" role="img" aria-label={now.toLocaleTimeString()}>
-      <circle cx="50" cy="50" r="47" fill="none" stroke="var(--accent)" strokeWidth="1.6" />
-      <circle cx="50" cy="50" r="43" fill="none" stroke="var(--border)" strokeWidth="0.7" />
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = ((i * 30 - 90) * Math.PI) / 180;
-        const major = i % 3 === 0;
-        const r1 = major ? 37 : 40;
-        return (
-          <line key={i}
-            x1={50 + r1 * Math.cos(a)} y1={50 + r1 * Math.sin(a)}
-            x2={50 + 43 * Math.cos(a)} y2={50 + 43 * Math.sin(a)}
-            stroke={major ? "var(--accent)" : "var(--dim)"} strokeWidth={major ? 2 : 1} />
-        );
+    <svg viewBox="0 0 100 100" className="bv-analog-clock" role="img" aria-label={now.toLocaleTimeString()}>
+      <circle className="bv-clock-face" cx="50" cy="50" r="47" />
+      <circle className="bv-clock-ring" cx="50" cy="50" r="46.2" />
+      <circle className="bv-clock-inner-ring" cx="50" cy="50" r="41.5" />
+      {Array.from({ length: 60 }, (_, i) => {
+        const major = i % 5 === 0;
+        const a = point(i * 6, major ? 37.5 : 39.5);
+        const b = point(i * 6, 41.5);
+        return <line key={i} className={major ? "bv-clock-tick is-major" : "bv-clock-tick"} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
       })}
-      <line x1="50" y1="50" x2={hp.x} y2={hp.y} stroke="var(--text)" strokeWidth="3.4" strokeLinecap="round" />
-      <line x1="50" y1="50" x2={mp.x} y2={mp.y} stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="50" y1="50" x2={sp.x} y2={sp.y} stroke="var(--accent)" strokeWidth="1.1" strokeLinecap="round" />
-      <circle cx="50" cy="50" r="2.6" fill="var(--accent)" />
+      <text className="bv-clock-numeral" x="50" y="18.5">12</text>
+      <text className="bv-clock-numeral" x="83" y="53">3</text>
+      <text className="bv-clock-numeral" x="50" y="88">6</text>
+      <text className="bv-clock-numeral" x="17" y="53">9</text>
+      <line className="bv-clock-hand is-hour" x1="50" y1="50" x2={hp.x} y2={hp.y} />
+      <line className="bv-clock-hand is-minute" x1="50" y1="50" x2={mp.x} y2={mp.y} />
+      {!reduced && <line className="bv-clock-hand is-second" x1={tail.x} y1={tail.y} x2={sp.x} y2={sp.y} />}
+      <circle className="bv-clock-center" cx="50" cy="50" r="2.7" />
+      <circle className="bv-clock-center-dot" cx="50" cy="50" r="1" />
     </svg>
   );
 }
@@ -338,10 +341,10 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
         <div className="bv-dash-cell">
           <p className={sectionTitle}>{d.clockLabel}</p>
           <ModuleNote id="clock" lang={lang} />
-          <div className="mt-3 flex items-center gap-4">
+          <div className="bv-clock-wrap">
             <AnalogClock now={now} />
-            <div className="min-w-0">
-              <p dir="ltr" className="font-display text-[34px] font-bold leading-none tabular-nums text-[var(--text)] sm:text-4xl">
+            <div className="bv-clock-copy min-w-0">
+              <p dir="ltr" className="bv-clock-digital font-display">
                 {timeText}
               </p>
               <p className="mt-2 text-sm font-semibold capitalize leading-snug">{dateText}</p>
