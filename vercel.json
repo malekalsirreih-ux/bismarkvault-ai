@@ -40,5 +40,10 @@
       ]
     }
   ],
-  "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm ci"
+  "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm ci",
+  "build": {
+    "env": {
+      "npm_config_cache_dir": ""
+    }
+  }
 }
