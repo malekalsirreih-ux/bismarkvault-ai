@@ -18,7 +18,7 @@ import {
   documentTooLongMessage,
 } from "../../server/src/document-limits";
 import { api, type ApiResponse } from "./api";
-import { Dashboard } from "./Dashboard";
+import { Dashboard, NewsTicker } from "./Dashboard";
 import { Shield } from "./Shield";
 import { Developers } from "./Developers";
 import { ControlCenter } from "./ControlCenter";
@@ -3349,6 +3349,7 @@ export function App() {
         )}
         {view === "analyze" && (
           <>
+            <NewsTicker />
             <section data-guide="hero" aria-label={t.heroTitle} className="bv-hero bv-scene">
               <img className="bv-hero-watermark" src={bismarkVaultLogo} alt="" aria-hidden width={172} height={254} decoding="async" />
               <div className="bv-hero-grid">

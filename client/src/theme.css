@@ -2784,3 +2784,49 @@ body { font-size: 17px; line-height: 1.65; }
   .bv-clock-ring, .bv-clock-inner-ring, .bv-clock-tick, .bv-clock-hand { stroke: CanvasText; }
   .bv-clock-numeral { fill: CanvasText; }
 }
+
+
+/* English-only news ticker: time, date and saved-city weather. */
+.bv-news-ticker {
+  direction: ltr; unicode-bidi: isolate;
+  margin: var(--bv-space-4) auto 0; max-width: 72rem; min-height: 44px;
+  overflow: hidden; border: 1px solid rgba(212,160,23,.38);
+  border-radius: 999px; background: rgba(255,255,255,.9);
+  box-shadow: 0 10px 28px rgba(10,10,10,.06);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.bv-ticker-track {
+  display: flex; width: max-content; min-height: 44px; align-items: center;
+  animation: bv-ticker-scroll 38s linear infinite; will-change: transform;
+}
+.bv-news-ticker:hover .bv-ticker-track,
+.bv-news-ticker:focus-within .bv-ticker-track,
+.bv-news-ticker:active .bv-ticker-track { animation-play-state: paused; }
+.bv-ticker-group { display: flex; align-items: center; flex: none; }
+.bv-ticker-item {
+  display: inline-flex; align-items: center; gap: var(--bv-space-2);
+  padding-inline: var(--bv-space-5); white-space: nowrap;
+  font-size: 14px; line-height: 20px; color: var(--bv-text);
+}
+.bv-ticker-item strong { color: var(--bv-gold-text); font-weight: 750; }
+.bv-ticker-icon { display: inline-flex; color: var(--bv-gold-text); flex: none; }
+.bv-ticker-value { font-variant-numeric: tabular-nums; }
+.bv-ticker-dot { width: 5px; height: 5px; margin-inline-start: var(--bv-space-3); border-radius: 50%; background: var(--bv-gold); flex: none; }
+@keyframes bv-ticker-scroll { to { transform: translateX(-50%); } }
+@media (max-width: 640px) {
+  .bv-news-ticker { margin-top: var(--bv-space-3); border-radius: 22px; }
+  .bv-ticker-item { padding-inline: var(--bv-space-4); font-size: 13px; }
+  .bv-ticker-track { animation-duration: 30s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-news-ticker { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
+  .bv-ticker-track { animation: none !important; transform: none !important; }
+  .bv-ticker-group[aria-hidden="true"] { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bv-news-ticker { background: #ffffff; }
+}
+@media (forced-colors: active) {
+  .bv-news-ticker { border: 1px solid CanvasText; box-shadow: none; mask-image: none; -webkit-mask-image: none; }
+}

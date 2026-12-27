@@ -201,6 +201,68 @@ function loadSavedLoc(): SavedLoc | null {
   } catch { return null; }
 }
 
+
+export function NewsTicker() {
+  const now = useNow();
+  const [loc] = useState<SavedLoc | null>(() => loadSavedLoc());
+  const tz = useMemo(() => {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return "UTC"; }
+  }, []);
+  const weatherQuery = useQuery({
+    queryKey: ["weather", loc?.lat, loc?.lon, "en"],
+    queryFn: () => api.getWeather({
+      lat: loc?.lat ?? 0, lon: loc?.lon ?? 0, language: "en",
+      timezone: tz, cityName: loc?.city ?? null,
+    }),
+    enabled: loc !== null,
+    staleTime: 30 * 60 * 1000,
+  });
+  const weather = weatherQuery.data?.weather ?? null;
+  const time = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+  }).format(now);
+  const date = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(now);
+  const weatherText = !loc
+    ? "Weather · Choose a city in the Vault"
+    : weather
+      ? `Weather · ${weather.city ?? loc.city ?? "Your location"} · ${weather.current.temp}° · ${DASH.en.conditions[weather.current.condition]}`
+      : weatherQuery.isPending
+        ? "Weather · Loading…"
+        : "Weather · Unavailable right now";
+  const items = [
+    { icon: <ClockIcon />, label: "Local time", value: time },
+    { icon: <CalendarDays size={16} aria-hidden />, label: "Date", value: date },
+    { icon: <CloudSun size={16} aria-hidden />, label: "", value: weatherText },
+  ];
+  const group = (hidden: boolean) => (
+    <div className="bv-ticker-group" aria-hidden={hidden || undefined}>
+      {items.map((item) => (
+        <span className="bv-ticker-item" key={`${item.label}-${item.value}`}>
+          <span className="bv-ticker-icon">{item.icon}</span>
+          {item.label && <strong>{item.label}</strong>}
+          <span className="bv-ticker-value">{item.value}</span>
+          <span className="bv-ticker-dot" aria-hidden />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="bv-news-ticker" dir="ltr" lang="en" aria-label={`Local time ${time}. ${date}. ${weatherText}.`}>
+      <div className="bv-ticker-track">{group(false)}{group(true)}</div>
+    </div>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: DashDeadline[] }) {
   const d = DASH[lang];
   const locale = LOCALE[lang];

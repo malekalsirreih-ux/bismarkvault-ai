@@ -63,3 +63,16 @@ test("clock is white, gold, clear, and reduced-motion aware", async () => {
   assert.match(dashboard, /api\.getWeather\(\{[^}]*language: "en"/s);
   assert.match(dashboard, /api\.searchCity\(\{ query, language: "en" \}\)/);
 });
+
+test("homepage news ticker is English-only, honest about weather, and pausable", async () => {
+  const dashboard = await readFile(new URL("../client/src/Dashboard.tsx", import.meta.url), "utf8");
+  const app = await readFile(new URL("../client/src/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /<NewsTicker \/>[\s\S]*data-guide="hero"/);
+  assert.match(dashboard, /export function NewsTicker/);
+  assert.match(dashboard, /className="bv-news-ticker" dir="ltr" lang="en"/);
+  assert.match(dashboard, /Choose a city in the Vault/);
+  assert.doesNotMatch(dashboard.slice(dashboard.indexOf("export function NewsTicker"), dashboard.indexOf("export function Dashboard")), /geolocation/);
+  assert.match(css, /\.bv-news-ticker:hover \.bv-ticker-track[\s\S]*animation-play-state: paused/);
+  assert.match(css, /\.bv-news-ticker:active \.bv-ticker-track/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.bv-ticker-track \{ animation: none !important/);
+});
