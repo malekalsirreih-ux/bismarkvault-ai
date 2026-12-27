@@ -2139,6 +2139,10 @@ h1, h2, h3 { font-family: "Bismark Kufi", system-ui, -apple-system, "Segoe UI", 
   background: radial-gradient(circle at 35% 35%, #ffe9a8, var(--gold-bright) 65%, #a87b0a);
   box-shadow: 0 0 0 4px rgba(212,160,23,.16), 0 0 14px rgba(212,160,23,.65);
 }
+.bv-free-note {
+  margin: -14px 0 24px; max-width: 54ch;
+  font-size: 14.5px; line-height: 1.65; font-weight: 600; color: var(--dim);
+}
 .bv-hero h1 {
   margin: 0; max-width: 12ch; text-wrap: balance;
   font-size: clamp(54px, 8.4vw, 118px); line-height: 1.04; font-weight: 800;
@@ -2477,6 +2481,7 @@ h1, h2, h3 { font-family: "Bismark Kufi", system-ui, -apple-system, "Segoe UI", 
   .bv-hero { padding-block: 30px 64px; }
   .bv-hero-grid { gap: 30px; }
   .bv-hero-eyebrow { margin-bottom: 18px; padding: 7px 14px; font-size: 13px; }
+  .bv-free-note { margin: -8px 0 18px; font-size: 13.5px; line-height: 1.6; }
   .bv-hero h1 { font-size: clamp(44px,12.6vw,54px); }
   [dir="rtl"] .bv-hero h1 { font-size: clamp(43px,12.2vw,52px); line-height: 1.32; }
   .bv-hero-sub { margin-top: 18px; font-size: 15.5px; line-height: 1.65; max-width: 34ch; }

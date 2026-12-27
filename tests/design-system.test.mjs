@@ -76,3 +76,16 @@ test("homepage news ticker is English-only, honest about weather, and pausable",
   assert.match(css, /\.bv-news-ticker:active \.bv-ticker-track/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.bv-ticker-track \{ animation: none !important/);
 });
+
+test("free note explains no data sale, no ads, and owner-covered costs in six languages", async () => {
+  const app = await readFile(new URL("../client/src/App.tsx", import.meta.url), "utf8");
+  for (const text of [
+    "لا نبيع بياناتك ولا نعرض إعلانات. تكاليف التشغيل نتحملها نحن.",
+    "We do not sell your data and show no ads. We cover the operating costs ourselves.",
+    "BismarkVault ist kostenlos. Wir verkaufen keine Daten und zeigen keine Werbung. Die Betriebskosten tragen wir selbst.",
+    "No vendemos tus datos ni mostramos publicidad.",
+    "Nous ne vendons pas vos données et n’affichons aucune publicité.",
+    "Verilerinizi satmıyoruz ve reklam göstermiyoruz.",
+  ]) assert.ok(app.includes(text), text);
+  assert.match(app, /t\.freeBadge\}[\s\S]*bv-free-note[\s\S]*FREE_NOTE\[lang\]/);
+});

@@ -300,6 +300,14 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
   );
 }
 
+const FREE_NOTE: Record<Lang, string> = {
+  ar: "BismarkVault مجاني. لا نبيع بياناتك ولا نعرض إعلانات. تكاليف التشغيل نتحملها نحن.",
+  en: "BismarkVault is free. We do not sell your data and show no ads. We cover the operating costs ourselves.",
+  de: "BismarkVault ist kostenlos. Wir verkaufen keine Daten und zeigen keine Werbung. Die Betriebskosten tragen wir selbst.",
+  es: "BismarkVault es gratuito. No vendemos tus datos ni mostramos publicidad. Nosotros asumimos los costes de funcionamiento.",
+  fr: "BismarkVault est gratuit. Nous ne vendons pas vos données et n’affichons aucune publicité. Nous prenons en charge les coûts de fonctionnement.",
+  tr: "BismarkVault ücretsizdir. Verilerinizi satmıyoruz ve reklam göstermiyoruz. İşletme maliyetlerini biz karşılıyoruz.",
+};
 const HERO_LIMIT: Record<Lang, string> = {
   ar: "شرح مساعد — راجع الأصل قبل القرار", en: "Helpful explanation — check the original before deciding",
   de: "Hilfreiche Erklärung — Original vor der Entscheidung prüfen", es: "Explicación de ayuda: revisa el original antes de decidir",
@@ -3355,6 +3363,7 @@ export function App() {
               <div className="bv-hero-grid">
                 <div className="bv-hero-copy">
                   <p className="bv-hero-eyebrow"><span className="bv-hero-eyebrow-dot" aria-hidden /> {t.freeBadge}</p>
+                  <p className="bv-free-note">{FREE_NOTE[lang]}</p>
                   <h1>{t.heroTitle}<span className="bv-hero-dot" aria-hidden>.</span></h1>
                   <p className="bv-hero-sub">{t.heroSub}</p>
                   <div className="bv-hero-actions">
