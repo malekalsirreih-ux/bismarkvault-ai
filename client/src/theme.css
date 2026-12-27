@@ -2845,3 +2845,79 @@ body { font-size: 17px; line-height: 1.65; }
   .bv-assistant form > div { flex-direction: column; }
   .bv-assistant form button[type="submit"] { justify-content: center; width: 100%; }
 }
+
+/* Anime guardian preview prototype (opt-in; formal design stays default).
+   White, restrained gold, little black; same numeric design system. */
+.bv-mode-toggle {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2);
+  max-width: 72rem; margin: var(--bv-space-3) auto 0; padding-inline: var(--bv-space-4);
+}
+.bv-mode-label { font-size: 13px; font-weight: 700; color: var(--bv-muted, #6b6250); }
+.bv-mode-toggle button {
+  min-height: var(--bv-touch); min-width: var(--bv-touch);
+  padding: 8px 18px; border-radius: 999px; font-weight: 750; font-size: 14px;
+  border: 1px solid rgba(212,160,23,.55); background: #ffffff; color: var(--bv-text);
+}
+.bv-mode-toggle button.is-active { background: #141414; color: #f3d27a; border-color: #141414; }
+.bv-mode-note { font-size: 12.5px; color: var(--bv-muted, #6b6250); }
+.bv-anime .bv-hero {
+  background:
+    radial-gradient(560px 380px at 82% 18%, rgba(243,210,122,.34), transparent 62%),
+    radial-gradient(420px 300px at 8% 90%, rgba(212,160,23,.16), transparent 60%),
+    linear-gradient(180deg, #fffdf6, #ffffff);
+}
+.bv-anime .bv-hero-stage { display: none; }
+.bv-anime-guardian {
+  margin: 0; justify-self: center; max-width: min(340px, 82vw);
+  border-radius: 28px; overflow: hidden; position: relative;
+  border: 1px solid rgba(212,160,23,.65);
+  box-shadow: 0 24px 60px rgba(122,92,6,.22), 0 4px 16px rgba(10,10,10,.08);
+  background: #fff8e6;
+}
+.bv-anime-guardian img { display: block; width: 100%; height: auto; aspect-ratio: 340 / 870; object-fit: cover; object-position: top; max-height: 560px; }
+.bv-anime-guardian figcaption {
+  position: absolute; inset-inline: 12px; bottom: 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+}
+.bv-anime-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.92); color: #7c5c06; font-weight: 800; font-size: 13px;
+  border: 1px solid rgba(212,160,23,.6); border-radius: 999px; padding: 7px 12px;
+}
+.bv-anime-name {
+  background: rgba(20,20,20,.88); color: #f3d27a; font-weight: 800; font-size: 13px;
+  border-radius: 999px; padding: 7px 12px;
+}
+.bv-anime-stop {
+  display: flex; align-items: center; gap: var(--bv-space-4);
+  max-width: 72rem; margin: var(--bv-space-5) auto 0;
+  background: #141414; color: #ffffff; border-radius: 24px;
+  padding: var(--bv-space-4) var(--bv-space-5);
+  box-shadow: 0 18px 44px rgba(10,10,10,.28);
+}
+.bv-anime-stop-icon {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; color: #ffffff;
+  background: radial-gradient(circle at 35% 30%, #ff7a6b, #c81e1e 68%);
+  box-shadow: 0 0 0 4px rgba(200,30,30,.28), 0 8px 20px rgba(200,30,30,.4);
+}
+.bv-anime-stop-title { font-weight: 850; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; }
+[dir="rtl"] .bv-anime-stop-title { letter-spacing: 0; }
+.bv-anime-stop-sub { font-size: 13.5px; color: rgba(255,255,255,.78); margin-top: 2px; }
+.bv-anime-stop button {
+  flex: none; min-height: var(--bv-touch); padding: 10px 18px; border-radius: 999px;
+  border: 1px solid rgba(243,210,122,.75); background: transparent; color: #f3d27a; font-weight: 800; font-size: 14px;
+}
+.bv-anime-stop button:hover { background: rgba(243,210,122,.14); }
+@media (max-width: 640px) {
+  .bv-anime-guardian { max-width: min(300px, 86vw); }
+  .bv-anime-guardian img { max-height: 480px; }
+  .bv-anime-stop { flex-wrap: wrap; margin-inline: var(--bv-space-3); }
+  .bv-anime-stop button { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-anime-guardian, .bv-anime-stop { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .bv-mode-toggle button, .bv-anime-guardian, .bv-anime-stop { border: 1px solid CanvasText; box-shadow: none; }
+}

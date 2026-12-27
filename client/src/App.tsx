@@ -27,6 +27,7 @@ import { Business, Operations } from "./Phase3";
 import { Sentinel, TrustNetwork } from "./Phase4";
 import { GUIDE_STEPS, GUIDE_TEXT, ModuleNote } from "./ModuleExplainer";
 import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
+import { animeGuardian } from "./assets/anime-guardian";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 import { findSourceExcerpt } from "./source-links";
@@ -299,6 +300,17 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
     </section>
   );
 }
+
+
+/* Anime guardian preview: opt-in only, formal design stays the default. */
+const ANIME_TEXT: Record<Lang, { label: string; formal: string; anime: string; note: string; guardian: string; protectedDoc: string; emergency: string; emergencySub: string; stop: string }> = {
+  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "أنمي", note: "نموذج معاينة — التصميم الرسمي هو الافتراضي", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة" },
+  en: { label: "Page style", formal: "Formal", anime: "Anime", note: "Preview prototype — the formal design stays default", guardian: "Bismarck, the guardian", protectedDoc: "Protected document", emergency: "Emergency stop", emergencySub: "Pause AI actions instantly. You hold the brake.", stop: "Open Control Center" },
+  de: { label: "Seitenstil", formal: "Formell", anime: "Anime", note: "Vorschau-Prototyp — das formelle Design bleibt Standard", guardian: "Bismarck, der Wächter", protectedDoc: "Geschütztes Dokument", emergency: "Notstopp", emergencySub: "KI-Aktionen sofort pausieren. Sie halten die Bremse.", stop: "Kontrollzentrum öffnen" },
+  es: { label: "Estilo de página", formal: "Formal", anime: "Anime", note: "Prototipo de vista previa — el diseño formal sigue siendo el predeterminado", guardian: "Bismarck, el guardián", protectedDoc: "Documento protegido", emergency: "Parada de emergencia", emergencySub: "Pausa las acciones de IA al instante. Tú tienes el freno.", stop: "Abrir centro de control" },
+  fr: { label: "Style de page", formal: "Formel", anime: "Anime", note: "Prototype d'aperçu — le design formel reste par défaut", guardian: "Bismarck, le gardien", protectedDoc: "Document protégé", emergency: "Arrêt d'urgence", emergencySub: "Mettez les actions IA en pause instantanément. Vous tenez le frein.", stop: "Ouvrir le centre de contrôle" },
+  tr: { label: "Sayfa stili", formal: "Resmi", anime: "Anime", note: "Önizleme prototipi — resmi tasarım varsayılan kalır", guardian: "Bismarck, koruyucu", protectedDoc: "Korunan belge", emergency: "Acil durdurma", emergencySub: "AI eylemlerini anında duraklatın. Fren sizde.", stop: "Kontrol merkezini aç" },
+};
 
 const FREE_NOTE: Record<Lang, string> = {
   ar: "BismarkVault مجاني. لا نبيع بياناتك ولا نعرض إعلانات. تكاليف التشغيل نتحملها نحن.",
@@ -2742,6 +2754,17 @@ export function App() {
   });
   useEffect(() => { try { window.localStorage.setItem("bv-lang", lang); } catch { /* private mode */ } }, [lang]);
   useEffect(() => { try { window.localStorage.setItem("bv-country", country); } catch { /* private mode */ } }, [country]);
+  // Anime guardian is a preview prototype: formal design is the default,
+  // anime only via the toggle, ?anime=1, or a saved preview choice.
+  const [animeMode, setAnimeMode] = useState<boolean>(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("anime");
+      if (q === "1") return true;
+      if (q === "0") return false;
+      return window.localStorage.getItem("bv-anime-preview") === "1";
+    } catch { return false; }
+  });
+  useEffect(() => { try { window.localStorage.setItem("bv-anime-preview", animeMode ? "1" : "0"); } catch { /* private mode */ } }, [animeMode]);
   // The guided tour never opens on its own; it starts only from its button.
   const [tourStep, setTourStep] = useState<number | null>(null);
   function closeTour() {
@@ -3376,7 +3399,7 @@ export function App() {
   }, [tourStep, view]);
 
   return (
-    <div dir={t.dir} className="bv-app min-h-screen text-[var(--text)]">
+    <div dir={t.dir} className={`bv-app min-h-screen text-[var(--text)]${animeMode ? " bv-anime" : ""}`}>
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
 
       <header className={`bv-topbar${barCompact ? " is-compact" : ""}`}>
@@ -3468,6 +3491,12 @@ export function App() {
         {view === "analyze" && (
           <>
             <NewsTicker />
+            <div className="bv-mode-toggle" role="group" aria-label={ANIME_TEXT[lang].label}>
+              <span className="bv-mode-label">{ANIME_TEXT[lang].label}</span>
+              <button type="button" aria-pressed={!animeMode} className={!animeMode ? "is-active" : ""} onClick={() => setAnimeMode(false)}>{ANIME_TEXT[lang].formal}</button>
+              <button type="button" aria-pressed={animeMode} className={animeMode ? "is-active" : ""} onClick={() => setAnimeMode(true)}>{ANIME_TEXT[lang].anime}</button>
+              {animeMode && <span className="bv-mode-note">{ANIME_TEXT[lang].note}</span>}
+            </div>
             <section data-guide="hero" aria-label={t.heroTitle} className="bv-hero bv-scene">
               <img className="bv-hero-watermark" src={bismarkVaultLogo} alt="" aria-hidden width={172} height={254} decoding="async" />
               <div className="bv-hero-grid">
@@ -3497,6 +3526,15 @@ export function App() {
                   </div>
                   <p className="bv-hero-limit"><Info size={15} aria-hidden /> {HERO_LIMIT[lang]}</p>
                 </div>
+                {animeMode && (
+                  <figure className="bv-anime-guardian">
+                    <img src={animeGuardian} alt={ANIME_TEXT[lang].guardian} width={340} height={870} decoding="async" />
+                    <figcaption>
+                      <span className="bv-anime-chip"><ShieldCheck size={15} aria-hidden /> {ANIME_TEXT[lang].protectedDoc}</span>
+                      <span className="bv-anime-name">{ANIME_TEXT[lang].guardian}</span>
+                    </figcaption>
+                  </figure>
+                )}
                 <div
                   className="bv-hero-stage"
                   aria-hidden
@@ -3541,6 +3579,16 @@ export function App() {
               </div>
               <div className="bv-scene-index" aria-hidden><span>01</span><i /><span>04</span></div>
             </section>
+            {animeMode && (
+              <div className="bv-anime-stop">
+                <span className="bv-anime-stop-icon" aria-hidden><Ban size={22} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="bv-anime-stop-title">{ANIME_TEXT[lang].emergency}</p>
+                  <p className="bv-anime-stop-sub">{ANIME_TEXT[lang].emergencySub}</p>
+                </div>
+                <button type="button" onClick={() => setView("control")}>{ANIME_TEXT[lang].stop}</button>
+              </div>
+            )}
             <div data-guide="proof" className="bv-scene bv-scene-proof">
               <div className="bv-scene-index" aria-hidden><span>02</span><i /><span>04</span></div>
               <ProofExample lang={lang} onUse={() => {
