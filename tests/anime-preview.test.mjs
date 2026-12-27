@@ -80,3 +80,10 @@ test("preview light-surface lock keeps hero and ticker white", () => {
   assert.match(css, /\.bv-app \.bv-hero, \.bv-app\.bv-anime \.bv-hero \{[\s\S]*background-color: #fffaf0 !important;/);
   assert.match(css, /\.bv-app \.bv-news-ticker \{[\s\S]*background-color: #ffffff !important; background-image: none !important; color: #111111 !important;/);
 });
+
+test("desktop header cannot overlap brand, nav, or language buttons", () => {
+  assert.match(css, /\.bv-topbar-inner \{ max-width: none; width: 100%; box-sizing: border-box; \}/);
+  assert.match(css, /\.bv-topbar \.bv-nav \{ justify-content: center; overflow: hidden; \}/);
+  assert.match(css, /@media \(min-width: 1440px\) and \(max-width: 1679px\) \{[\s\S]*\.bv-topbar \.bv-lang button > span:last-child \{ display: none; \}/);
+  assert.match(css, /@media \(min-width: 1680px\) \{[\s\S]*\.bv-topbar \{ width: min\(1560px, calc\(100% - 24px\)\); \}/);
+});

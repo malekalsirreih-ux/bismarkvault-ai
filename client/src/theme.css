@@ -3144,3 +3144,22 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
 .bv-app .bv-topbar, .bv-app .bv-topbar.is-compact, .bv-app .bv-drawer {
   background-color: #ffffff !important; background-image: none !important; color: #111111 !important;
 }
+
+/* Header overlap fix (27 Dec 2026): the inner row was capped at 1240px
+   while menu + brand + six nav labels + six full language names need more,
+   so Analyze overflowed onto the logo and Trust onto the Arabic button
+   (mirrored in RTL). Use the full bar width and, until there is room for
+   full language names, keep languages flag-only like on phones. */
+.bv-topbar-inner { max-width: none; width: 100%; box-sizing: border-box; }
+.bv-topbar .bv-nav { justify-content: center; overflow: hidden; }
+.bv-topbar .bv-nav-link { min-width: 0; }
+@media (min-width: 1440px) and (max-width: 1679px) {
+  .bv-topbar-inner, .bv-topbar.is-compact .bv-topbar-inner { gap: 8px; }
+  .bv-topbar .bv-nav-link { padding-inline: 8px; }
+  .bv-topbar .bv-lang { gap: 2px; }
+  .bv-topbar .bv-lang button { min-width: 44px; padding-inline: 6px; }
+  .bv-topbar .bv-lang button > span:last-child { display: none; }
+}
+@media (min-width: 1680px) {
+  .bv-topbar { width: min(1560px, calc(100% - 24px)); }
+}
