@@ -468,7 +468,7 @@ const T = {
     chars: "حرف", uploadTxt: "رفع ملف نصي", uploadImg: "رفع صورة مستند", cameraDoc: "صوّر ورقة أو ملفًا بالكاميرا", retakePhoto: "إعادة التصوير",
     removeImg: "إزالة الصورة", sample: "جرّب نموذجًا جاهزًا",
     samples: { invoice: "فاتورة برسوم تأخير", contract: "عقد ببنود خطرة", letter: "خطاب رسمي بمهلة" },
-    saveLabel: "حفظ في القبو", saveHint: "يمكنك إيقاف الحفظ للمستندات الحساسة؛ عندها لا يُخزَّن شيء.",
+    saveLabel: "حفظ في القبو", saveHint: "غير مفعّل افتراضيًا للخصوصية. فعّله فقط إن أردت حفظ التحليل في القبو.",
     analyze: "حلّل المستند", analyzing: "الوكلاء يعملون…",
     pipeline: ["قراءة المستند واستخراج النص", "الوكيل المالي: المبالغ والرسوم والتواريخ", "رادار المخاطر القانونية والبنود الحساسة", "محرك الإجراءات: المهل والخطوات التالية", "صياغة الملخص بلغة بسيطة"],
     tooShort: "النص قصير جدًا. الصق نص المستند كاملًا أو ارفع صورة واضحة له.",
@@ -634,7 +634,7 @@ const T = {
     countryNote: "إرشاد عام وليس استشارة قانونية. تحقق من المهل المهمة لدى مختص محلي.",
     tourBtn: "جولة إرشادية", tourSkip: "تخطَّ الجولة", tourNext: "التالي", tourBack: "السابق", tourDone: "ابدأ الاستخدام",
     tourSteps: [
-      ["١ · حلّل أي مستند", "الصق نصًا أو ارفع PDF أو صوّر عقدًا أو فاتورة أو خطابًا رسميًا. اختر لغتك وحزمة الدولة أولًا — فالتحليل يتبعهما. أوقف الحفظ للمستندات الحساسة."],
+      ["١ · حلّل أي مستند", "الصق نصًا أو ارفع PDF أو صوّر عقدًا أو فاتورة أو خطابًا رسميًا. اختر لغتك وحزمة الدولة أولًا — فالتحليل يتبعهما. الحفظ غير مفعّل افتراضيًا للخصوصية."],
       ["٢ · مجلس الوكلاء وفريق الخصم", "بعد التحليل يحاكم خمسة وكلاء متخصصين المستند — ومنهم فريق خصم عدائي يدافع عن الطرف الآخر. ومحاكاة المستقبل تُريك ما قد يكلفك بعد سنة و٣ و٥ سنوات."],
       ["٣ · مهل تحميك", "المهل المكتشفة تصل إلى القبو مع الأيام المتبقية والتأجيل وتنزيل تقويم (.ics) لينبّهك هاتفك قبل انتهاء الوقت."],
       ["٤ · رسائل جاهزة للإرسال", "ولّد رسالة إلغاء أو اعتراض أو تمديد أو استفسار بصيغة حزمة دولتك، راجع ما بين [القوسين]، وقّع، وأرسل مع إثبات إرسال."],
@@ -645,7 +645,7 @@ const T = {
     feedbackSend: "أرسل الملاحظات", feedbackSending: "جارٍ الإرسال…", feedbackThanks: "شكرًا! حُفظت ملاحظاتك للمالك.",
     feedbackNeedRating: "اختر تقييمًا بالنجوم أولًا.", starsLabel: "قيّم هذا التحليل من نجمة إلى خمس نجوم",
     feedbackInboxTitle: "صندوق الملاحظات (للمالك فقط)", feedbackEmpty: "لا ملاحظات بعد. التقييمات التي يرسلها المستخدمون بعد التحليل ستظهر هنا.",
-    feedbackAverage: "متوسط التقييم", feedbackCountLabel: "تقييم حقيقي", feedbackAlready: "قيّمت هذا التحليل من قبل. شكرًا!",
+    feedbackAverage: "متوسط التقييم", feedbackCountOne: "تقييم حقيقي واحد", feedbackCountLabel: "تقييمات حقيقية", feedbackAlready: "قيّمت هذا التحليل من قبل. شكرًا!",
     trustTitle: "الثقة والشفافية",
     trustIntro: "BismarkVault AI مشروع مجاني غير ربحي من Malek Alsirreih وله رسالة عالمية واحدة. هذه الصفحة تقول بوضوح كيف تُعامل بياناتك — دون ألعاب حروف صغيرة.",
     trustDataTitle: "كيف تُعامل بياناتك",
@@ -679,7 +679,7 @@ const T = {
     chars: "chars", uploadTxt: "Upload text file", uploadImg: "Upload document image", cameraDoc: "Photograph a paper or file", retakePhoto: "Retake photo",
     removeImg: "Remove image", sample: "Try a ready-made sample",
     samples: { invoice: "Invoice with late fees", contract: "Contract with risky clauses", letter: "Official letter with deadline" },
-    saveLabel: "Save to vault", saveHint: "Turn saving off for sensitive documents; then nothing is stored.",
+    saveLabel: "Save to vault", saveHint: "Off by default for privacy. Turn it on only if you want this analysis saved in the Vault.",
     analyze: "Analyze document", analyzing: "Agents working…",
     pipeline: ["Reading the document and extracting text", "Finance agent: amounts, fees, dates", "Legal risk radar and sensitive clauses", "Action engine: deadlines and next steps", "Writing the plain-language summary"],
     tooShort: "Text too short. Paste the full document or upload a clear image of it.",
@@ -845,7 +845,7 @@ const T = {
     countryNote: "Country packs are orientation, not legal advice: local law varies and changes. Verify important deadlines with a qualified local professional or official consumer body.",
     tourBtn: "Guided tour", tourSkip: "Skip tour", tourNext: "Next", tourBack: "Back", tourDone: "Start using it",
     tourSteps: [
-      ["1 · Analyze any document", "Paste text, upload a PDF, or photograph a contract, invoice, or official letter. Choose your language and country pack first — the analysis follows both. Turn off saving for sensitive documents."],
+      ["1 · Analyze any document", "Paste text, upload a PDF, or photograph a contract, invoice, or official letter. Choose your language and country pack first — the analysis follows both. Saving is off by default for privacy."],
       ["2 · Agent Council & Red Team", "After an analysis, five specialist agents put the document on trial — including a hostile Red Team arguing the other side. The Future Simulator shows what it may cost you over 1, 3, and 5 years."],
       ["3 · Deadlines that protect you", "Detected deadlines land in the Vault with days remaining, snooze, and a calendar (.ics) download so your phone warns you before time runs out."],
       ["4 · Letters ready to send", "Generate a formal cancellation, objection, extension, or inquiry letter in your country pack format, review the [placeholders], sign, and send with proof of posting."],
@@ -856,7 +856,7 @@ const T = {
     feedbackSend: "Send feedback", feedbackSending: "Sending…", feedbackThanks: "Thank you! Your feedback was saved for the owner.",
     feedbackNeedRating: "Please choose a star rating first.", starsLabel: "Rate this analysis from 1 to 5 stars",
     feedbackInboxTitle: "Feedback inbox (owner only)", feedbackEmpty: "No feedback yet. Ratings users send after an analysis will appear here.",
-    feedbackAverage: "Average rating", feedbackCountLabel: "real ratings", feedbackAlready: "You already rated this analysis. Thank you!",
+    feedbackAverage: "Average rating", feedbackCountOne: "real rating", feedbackCountLabel: "real ratings", feedbackAlready: "You already rated this analysis. Thank you!",
     trustTitle: "Trust & transparency",
     trustIntro: "BismarkVault AI is a free, non-profit project by Malek Alsirreih with one global mission. This page says plainly how your data is handled — no fine print games.",
     trustDataTitle: "How your data is handled",
@@ -890,7 +890,7 @@ const T = {
     chars: "Zeichen", uploadTxt: "Textdatei hochladen", uploadImg: "Dokumentbild hochladen", cameraDoc: "Blatt oder Akte fotografieren", retakePhoto: "Foto erneut aufnehmen",
     removeImg: "Bild entfernen", sample: "Fertiges Beispiel testen",
     samples: { invoice: "Rechnung mit Verzugsgebühren", contract: "Vertrag mit riskanten Klauseln", letter: "Behördenbrief mit Frist" },
-    saveLabel: "Im Tresor speichern", saveHint: "Für sensible Dokumente Speicherung ausschalten; dann wird nichts gespeichert.",
+    saveLabel: "Im Tresor speichern", saveHint: "Aus Datenschutzgründen standardmäßig aus. Nur einschalten, wenn diese Analyse im Tresor gespeichert werden soll.",
     analyze: "Dokument analysieren", analyzing: "Agenten arbeiten…",
     pipeline: ["Dokument lesen und Text extrahieren", "Finanz-Agent: Beträge, Gebühren, Daten", "Rechtliches Risiko-Radar und sensible Klauseln", "Aktions-Engine: Fristen und nächste Schritte", "Zusammenfassung in einfacher Sprache"],
     tooShort: "Text zu kurz. Fügen Sie das vollständige Dokument ein oder laden Sie ein klares Bild hoch.",
@@ -1056,7 +1056,7 @@ const T = {
     countryNote: "Länderpakete sind Orientierung, keine Rechtsberatung: Lokales Recht unterscheidet sich und ändert sich. Wichtige Fristen bei qualifizierten Fachleuten oder offiziellen Verbraucher Stellen prüfen.",
     tourBtn: "Geführte Tour", tourSkip: "Tour überspringen", tourNext: "Weiter", tourBack: "Zurück", tourDone: "Loslegen",
     tourSteps: [
-      ["1 · Jedes Dokument analysieren", "Text einfügen, PDF hochladen oder Vertrag, Rechnung oder Behördenbrief fotografieren. Zuerst Sprache und Länderpaket wählen — die Analyse folgt beiden. Für sensible Dokumente Speicherung ausschalten."],
+      ["1 · Jedes Dokument analysieren", "Text einfügen, PDF hochladen oder Vertrag, Rechnung oder Behördenbrief fotografieren. Zuerst Sprache und Länderpaket wählen — die Analyse folgt beiden. Speicherung ist aus Datenschutzgründen standardmäßig aus."],
       ["2 · Agentenrat & Red Team", "Nach der Analyse stellen fünf spezialisierte Agenten das Dokument vor Gericht — darunter ein feindliches Red Team für die Gegenseite. Die Zukunftssimulation zeigt die Kosten nach 1, 3 und 5 Jahren."],
       ["3 · Fristen, die Sie schützen", "Erkannte Fristen landen im Tresor mit Resttagen, Verschieben und Kalender-Download (.ics), damit Ihr Handy Sie rechtzeitig warnt."],
       ["4 · Briefe, bereit zum Versand", "Formelle Kündigung, Widerspruch, Fristverlängerung oder Anfrage im Format Ihres Länderpakets erstellen, [Platzhalter] prüfen, unterschreiben und mit Versandnachweis senden."],
@@ -1067,7 +1067,7 @@ const T = {
     feedbackSend: "Feedback senden", feedbackSending: "Wird gesendet…", feedbackThanks: "Danke! Ihr Feedback wurde für den Eigentümer gespeichert.",
     feedbackNeedRating: "Bitte zuerst Sterne wählen.", starsLabel: "Diese Analyse mit 1 bis 5 Sternen bewerten",
     feedbackInboxTitle: "Feedback-Postfach (nur Eigentümer)", feedbackEmpty: "Noch kein Feedback. Bewertungen nach einer Analyse erscheinen hier.",
-    feedbackAverage: "Durchschnittsbewertung", feedbackCountLabel: "echte Bewertungen", feedbackAlready: "Sie haben diese Analyse bereits bewertet. Danke!",
+    feedbackAverage: "Durchschnittsbewertung", feedbackCountOne: "echte Bewertung", feedbackCountLabel: "echte Bewertungen", feedbackAlready: "Sie haben diese Analyse bereits bewertet. Danke!",
     trustTitle: "Vertrauen & Transparenz",
     trustIntro: "BismarkVault AI ist ein kostenloses Non-Profit-Projekt von Malek Alsirreih mit einer globalen Mission. Diese Seite sagt klar, wie Ihre Daten behandelt werden — ohne Kleingedrucktes-Spiele.",
     trustDataTitle: "Wie Ihre Daten behandelt werden",
@@ -1126,7 +1126,7 @@ const T = {
       letter: "Carta oficial con plazo",
     },
     saveLabel: "Guardar en la bóveda",
-    saveHint: "Desactiva el guardado para documentos sensibles; así no se guardará nada.",
+    saveHint: "Desactivado por defecto por privacidad. Actívalo solo si quieres guardar este análisis en la bóveda.",
     analyze: "Analizar documento",
     analyzing: "Agentes trabajando…",
     pipeline: [
@@ -1510,7 +1510,7 @@ const T = {
     tourSteps: [
       [
         "1 · Analiza cualquier documento",
-        "Pega texto, sube un PDF o fotografía un contrato, una factura o una carta oficial. Elige primero tu idioma y tu paquete de país: el análisis seguirá ambos. Desactiva el guardado para documentos sensibles.",
+        "Pega texto, sube un PDF o fotografía un contrato, una factura o una carta oficial. Elige primero tu idioma y tu paquete de país: el análisis seguirá ambos. El guardado está desactivado por defecto por privacidad.",
       ],
       [
         "2 · Consejo de agentes y Equipo Rojo",
@@ -1535,7 +1535,7 @@ const T = {
     starsLabel: "Califica este análisis de 1 a 5 estrellas",
     feedbackInboxTitle: "Bandeja de comentarios (solo propietario)",
     feedbackEmpty: "Aún no hay comentarios. Aquí aparecerán las calificaciones que envíen los usuarios después de un análisis.",
-    feedbackAverage: "Calificación promedio", feedbackCountLabel: "calificaciones reales", feedbackAlready: "Ya calificaste este análisis. ¡Gracias!",
+    feedbackAverage: "Calificación promedio", feedbackCountOne: "calificación real", feedbackCountLabel: "calificaciones reales", feedbackAlready: "Ya calificaste este análisis. ¡Gracias!",
     trustTitle: "Confianza y transparencia",
     trustIntro: "BismarkVault AI es un proyecto gratuito y sin fines de lucro de Malek Alsirreih con una misión global. Esta página explica con claridad cómo se tratan tus datos, sin trucos en la letra pequeña.",
     trustDataTitle: "Cómo se tratan tus datos",
@@ -1594,7 +1594,7 @@ const T = {
       letter: "Courrier officiel avec échéance",
     },
     saveLabel: "Enregistrer dans le coffre-fort",
-    saveHint: "Désactivez l’enregistrement pour les documents sensibles ; rien ne sera alors conservé.",
+    saveHint: "Désactivé par défaut pour la vie privée. Activez-le seulement si vous voulez enregistrer cette analyse dans le coffre-fort.",
     analyze: "Analyser le document",
     analyzing: "Les agents travaillent…",
     pipeline: [
@@ -2003,7 +2003,7 @@ const T = {
     starsLabel: "Évaluez cette analyse de 1 à 5 étoiles",
     feedbackInboxTitle: "Boîte de réception des avis (propriétaire uniquement)",
     feedbackEmpty: "Aucun avis pour le moment. Les notes envoyées par les utilisateurs après une analyse apparaîtront ici.",
-    feedbackAverage: "Note moyenne", feedbackCountLabel: "avis réels", feedbackAlready: "Vous avez déjà évalué cette analyse. Merci !",
+    feedbackAverage: "Note moyenne", feedbackCountOne: "avis réel", feedbackCountLabel: "avis réels", feedbackAlready: "Vous avez déjà évalué cette analyse. Merci !",
     trustTitle: "Confiance & transparence",
     trustIntro: "BismarkVault AI est un projet gratuit et à but non lucratif de Malek Alsirreih, avec une mission mondiale unique. Cette page explique clairement comment vos données sont traitées — sans pièges dans les petites lignes.",
     trustDataTitle: "Comment vos données sont traitées",
@@ -2062,7 +2062,7 @@ const T = {
       letter: "Son tarihli resmî yazı",
     },
     saveLabel: "Kasaya kaydedin",
-    saveHint: "Hassas belgeler için kaydetmeyi kapatın; o zaman hiçbir şey saklanmaz.",
+    saveHint: "Gizlilik için varsayılan olarak kapalı. Bu analizi kasada saklamak isterseniz açın.",
     analyze: "Belgeyi analiz edin",
     analyzing: "Aracılar çalışıyor…",
     pipeline: [
@@ -2443,7 +2443,7 @@ const T = {
     tourSteps: [
       [
         "1 · Herhangi bir belgeyi analiz edin",
-        "Metni yapıştırın, bir PDF yükleyin veya bir sözleşmenin, faturanın ya da resmi yazının fotoğrafını çekin. Önce dilinizi ve ülke paketinizi seçin — analiz ikisine de uyar. Hassas belgeler için kaydetmeyi kapatın.",
+        "Metni yapıştırın, bir PDF yükleyin veya bir sözleşmenin, faturanın ya da resmi yazının fotoğrafını çekin. Önce dilinizi ve ülke paketinizi seçin — analiz ikisine de uyar. Kaydetme gizlilik için varsayılan olarak kapalıdır.",
       ],
       [
         "2 · Ajan Konseyi ve Kırmızı Ekip",
@@ -2468,7 +2468,7 @@ const T = {
     starsLabel: "Bu analizi 1 ile 5 yıldız arasında değerlendirin",
     feedbackInboxTitle: "Geri bildirim gelen kutusu (yalnızca sahip)",
     feedbackEmpty: "Henüz geri bildirim yok. Kullanıcıların bir analizden sonra gönderdiği puanlar burada görünecek.",
-    feedbackAverage: "Ortalama puan", feedbackCountLabel: "gerçek puan", feedbackAlready: "Bu analizi zaten puanladınız. Teşekkürler!",
+    feedbackAverage: "Ortalama puan", feedbackCountOne: "gerçek puan", feedbackCountLabel: "gerçek puan", feedbackAlready: "Bu analizi zaten puanladınız. Teşekkürler!",
     trustTitle: "Güven ve şeffaflık",
     trustIntro: "BismarkVault AI, Malek Alsirreih tarafından yürütülen, tek bir küresel misyona sahip, ücretsiz ve kâr amacı gütmeyen bir projedir. Bu sayfa verilerinizin nasıl işlendiğini açıkça anlatır — küçük puntolu yazı oyunları yok.",
     trustDataTitle: "Verileriniz nasıl işlenir",
@@ -2603,9 +2603,66 @@ function redactText(input: string): { masked: string; counts: Record<RedactKind,
   return { masked: out, counts, total };
 }
 
-function shareCardText(t: (typeof T)[Lang], title: string, r: Result): string {
+
+/* Result content is generated in the analysis language. When the UI
+   language changes afterwards, known document types and fact labels are
+   relabelled locally (no new AI call, no data loss); free text such as
+   the summary is preserved exactly as generated. */
+const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
+  { aliases: ["فاتورة", "invoice", "rechnung", "factura", "facture", "fatura"], labels: { ar: "فاتورة", en: "Invoice", de: "Rechnung", es: "Factura", fr: "Facture", tr: "Fatura" } },
+  { aliases: ["عقد إيجار", "rental contract", "lease", "mietvertrag", "contrato de alquiler", "contrat de location", "kira sözleşmesi"], labels: { ar: "عقد إيجار", en: "Rental contract", de: "Mietvertrag", es: "Contrato de alquiler", fr: "Contrat de location", tr: "Kira sözleşmesi" } },
+  { aliases: ["عقد عمل", "employment contract", "arbeitsvertrag", "contrato de trabajo", "contrat de travail", "iş sözleşmesi"], labels: { ar: "عقد عمل", en: "Employment contract", de: "Arbeitsvertrag", es: "Contrato de trabajo", fr: "Contrat de travail", tr: "İş sözleşmesi" } },
+  { aliases: ["عقد", "contract", "vertrag", "contrato", "contrat", "sözleşme"], labels: { ar: "عقد", en: "Contract", de: "Vertrag", es: "Contrato", fr: "Contrat", tr: "Sözleşme" } },
+  { aliases: ["خطاب رسمي", "official letter", "behördenbrief", "amtliches schreiben", "carta oficial", "lettre officielle", "resmi yazı"], labels: { ar: "خطاب رسمي", en: "Official letter", de: "Behördenbrief", es: "Carta oficial", fr: "Lettre officielle", tr: "Resmi yazı" } },
+  { aliases: ["خطاب", "letter", "brief", "schreiben", "carta", "lettre", "mektup", "yazı"], labels: { ar: "خطاب", en: "Letter", de: "Brief", es: "Carta", fr: "Lettre", tr: "Mektup" } },
+  { aliases: ["كشف حساب", "bank statement", "kontoauszug", "extracto bancario", "relevé bancaire", "hesap özeti"], labels: { ar: "كشف حساب", en: "Bank statement", de: "Kontoauszug", es: "Extracto bancario", fr: "Relevé bancaire", tr: "Hesap özeti" } },
+  { aliases: ["قسيمة راتب", "payslip", "gehaltsabrechnung", "nómina", "fiche de paie", "maaş bordrosu"], labels: { ar: "قسيمة راتب", en: "Payslip", de: "Gehaltsabrechnung", es: "Nómina", fr: "Fiche de paie", tr: "Maaş bordrosu" } },
+  { aliases: ["تأمين", "insurance", "versicherung", "seguro", "assurance", "sigorta"], labels: { ar: "تأمين", en: "Insurance", de: "Versicherung", es: "Seguro", fr: "Assurance", tr: "Sigorta" } },
+  { aliases: ["إشعار ضريبي", "tax notice", "steuerbescheid", "notificación fiscal", "avis d’imposition", "vergi bildirimi"], labels: { ar: "إشعار ضريبي", en: "Tax notice", de: "Steuerbescheid", es: "Notificación fiscal", fr: "Avis d’imposition", tr: "Vergi bildirimi" } },
+  { aliases: ["تذكير بالدفع", "payment reminder", "mahnung", "recordatorio de pago", "rappel de paiement", "ödeme hatırlatması"], labels: { ar: "تذكير بالدفع", en: "Payment reminder", de: "Mahnung", es: "Recordatorio de pago", fr: "Rappel de paiement", tr: "Ödeme hatırlatması" } },
+  { aliases: ["عرض", "offer", "angebot", "oferta", "offre", "teklif"], labels: { ar: "عرض", en: "Offer", de: "Angebot", es: "Oferta", fr: "Offre", tr: "Teklif" } },
+  { aliases: ["إيصال", "receipt", "quittung", "recibo", "reçu", "makbuz"], labels: { ar: "إيصال", en: "Receipt", de: "Quittung", es: "Recibo", fr: "Reçu", tr: "Makbuz" } },
+  { aliases: ["المبلغ الإجمالي", "total amount", "gesamtbetrag", "importe total", "montant total", "toplam tutar"], labels: { ar: "المبلغ الإجمالي", en: "Total amount", de: "Gesamtbetrag", es: "Importe total", fr: "Montant total", tr: "Toplam tutar" } },
+  { aliases: ["المبلغ المطلوب", "amount due", "fälliger betrag", "importe a pagar", "montant dû", "ödenecek tutar"], labels: { ar: "المبلغ المطلوب", en: "Amount due", de: "Fälliger Betrag", es: "Importe a pagar", fr: "Montant dû", tr: "Ödenecek tutar" } },
+  { aliases: ["آخر موعد للدفع", "payment deadline", "zahlungsfrist", "fecha límite de pago", "date limite de paiement", "ödeme son tarihi"], labels: { ar: "آخر موعد للدفع", en: "Payment deadline", de: "Zahlungsfrist", es: "Fecha límite de pago", fr: "Date limite de paiement", tr: "Ödeme son tarihi" } },
+  { aliases: ["رقم الفاتورة", "invoice number", "rechnungsnummer", "número de factura", "numéro de facture", "fatura numarası"], labels: { ar: "رقم الفاتورة", en: "Invoice number", de: "Rechnungsnummer", es: "Número de factura", fr: "Numéro de facture", tr: "Fatura numarası" } },
+  { aliases: ["رسوم التأخير", "late fee", "late fees", "verzugskosten", "cargo por retraso", "frais de retard", "gecikme ücreti"], labels: { ar: "رسوم التأخير", en: "Late fee", de: "Verzugskosten", es: "Cargo por retraso", fr: "Frais de retard", tr: "Gecikme ücreti" } },
+  { aliases: ["المرسل", "sender", "absender", "remitente", "expéditeur", "gönderen"], labels: { ar: "المرسل", en: "Sender", de: "Absender", es: "Remitente", fr: "Expéditeur", tr: "Gönderen" } },
+  { aliases: ["المستلم", "recipient", "empfänger", "destinatario", "destinataire", "alıcı"], labels: { ar: "المستلم", en: "Recipient", de: "Empfänger", es: "Destinatario", fr: "Destinataire", tr: "Alıcı" } },
+  { aliases: ["رقم مرجعي", "reference number", "aktenzeichen", "número de referencia", "numéro de référence", "referans numarası"], labels: { ar: "رقم مرجعي", en: "Reference number", de: "Aktenzeichen", es: "Número de referencia", fr: "Numéro de référence", tr: "Referans numarası" } },
+  { aliases: ["مهلة الإلغاء", "notice period", "kündigungsfrist", "plazo de preaviso", "délai de préavis", "ihbar süresi"], labels: { ar: "مهلة الإلغاء", en: "Notice period", de: "Kündigungsfrist", es: "Plazo de preaviso", fr: "Délai de préavis", tr: "İhbar süresi" } },
+  { aliases: ["مستند", "document", "dokument", "documento", "belge"], labels: { ar: "مستند", en: "Document", de: "Dokument", es: "Documento", fr: "Document", tr: "Belge" } },
+];
+
+function normalizeResultLabel(value: string): string {
+  return value.toLocaleLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function localizeResultLabel(value: string, lang: Lang): string {
+  const normalized = normalizeResultLabel(value);
+  if (!normalized) return value;
+  const exact = RESULT_LABELS.find((entry) =>
+    entry.aliases.some((alias) => normalizeResultLabel(alias) === normalized),
+  );
+  if (exact) return exact.labels[lang];
+  const contained = RESULT_LABELS.find((entry) =>
+    entry.aliases.some((alias) => {
+      const a = normalizeResultLabel(alias);
+      return a.length >= 4 && normalized.includes(a);
+    }),
+  );
+  return contained ? contained.labels[lang] : value.trim();
+}
+
+function ratingSummaryText(t: (typeof T)[Lang], average: number, count: number): string {
+  const label = count === 1 ? t.feedbackCountOne : t.feedbackCountLabel;
+  return `${t.feedbackAverage}: ${average.toFixed(1)} / 5 · ${count} ${label}`;
+}
+
+function shareCardText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = "en"): string {
   const lines = [
     `BismarkVault AI — ${title}`,
+    `${t.detected}: ${localizeResultLabel(r.detectedType, lang)}`,
     `${t.riskScore}: ${t.riskLevels[r.overallRisk]}`,
     "",
     r.summary,
@@ -2692,17 +2749,17 @@ function downloadText(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-function reportText(t: (typeof T)[Lang], title: string, r: Result): string {
+function reportText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = "en"): string {
   const lines: string[] = [
     `BismarkVault AI — ${t.resultTitle}`,
     title,
-    `${t.detected}: ${r.detectedType} | ${t.riskScore}: ${t.riskLevels[r.overallRisk]}`,
+    `${t.detected}: ${localizeResultLabel(r.detectedType, lang)} | ${t.riskScore}: ${t.riskLevels[r.overallRisk]}`,
     "",
     `## ${t.summary}`,
     r.summary,
     "",
     `## ${t.keyFacts}`,
-    ...r.keyFacts.map((f) => `- ${f.label}: ${f.value}`),
+    ...r.keyFacts.map((f) => `- ${localizeResultLabel(f.label, lang)}: ${f.value}`),
     "",
     `## ${t.finance}`,
     ...r.financialFindings.map((f) => `- ${f.title}${f.amount ? ` (${f.amount})` : ""}: ${f.detail}`),
@@ -2843,7 +2900,7 @@ export function App() {
   const [docType, setDocType] = useState<DocType>("auto");
   const [focus, setFocus] = useState<Focus>("full");
   const [text, setText] = useState("");
-  const [save, setSave] = useState(true);
+  const [save, setSave] = useState(false); // Privacy first: saving is opt-in.
   const [aiConsent, setAiConsent] = useState(false);
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
@@ -3910,7 +3967,7 @@ export function App() {
                   copied={copied}
                   onCopy={async () => {
                     try {
-                      await navigator.clipboard.writeText(reportText(t, current.title, current.result));
+                      await navigator.clipboard.writeText(reportText(t, current.title, current.result, lang));
                       setCopied(true);
                       setTimeout(() => setCopied(false), 2000);
                     } catch {
@@ -3918,7 +3975,7 @@ export function App() {
                     }
                   }}
                   onDownload={() => {
-                    const blob = new Blob([reportText(t, current.title, current.result)], {
+                    const blob = new Blob([reportText(t, current.title, current.result, lang)], {
                       type: "text/plain;charset=utf-8",
                     });
                     const url = URL.createObjectURL(blob);
@@ -3950,7 +4007,7 @@ export function App() {
                   {ratingSummaryQuery.data && ratingSummaryQuery.data.count > 0 && ratingSummaryQuery.data.average !== null && (
                     <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-[var(--accent)]">
                       <Star size={16} fill="var(--accent)" color="var(--accent)" aria-hidden />
-                      {t.feedbackAverage}: {ratingSummaryQuery.data.average.toFixed(1)} / 5 · {ratingSummaryQuery.data.count} {t.feedbackCountLabel}
+                      <span>{ratingSummaryText(t, ratingSummaryQuery.data.average, ratingSummaryQuery.data.count)}</span>
                     </p>
                   )}
               <ModuleNote id="feedback" lang={lang} />
@@ -5437,7 +5494,7 @@ export function App() {
                   <Star size={20} color="var(--accent)" aria-hidden /> {t.feedbackInboxTitle}
                   {feedbackQuery.data.average !== null && (
                     <span className="text-sm font-semibold text-[var(--accent)]">
-                      {t.feedbackAverage}: {feedbackQuery.data.average.toFixed(1)} / 5 ({feedbackQuery.data.items.length})
+                      <span>{ratingSummaryText(t, feedbackQuery.data.average, feedbackQuery.data.items.length)}</span>
                     </span>
                   )}
                 </h3>
@@ -5719,7 +5776,7 @@ function ResultView({
           <ModuleNote id="result" lang={lang} />
           {r.detectedType && (
             <p className="mt-1 text-sm text-[var(--dim)]">
-              {t.detected}: <span className="font-semibold text-[var(--text)]">{r.detectedType}</span>
+              {t.detected}:{" "}<bdi className="font-semibold text-[var(--text)]">{localizeResultLabel(r.detectedType, lang)}</bdi>
             </p>
           )}
         </div>
@@ -5753,8 +5810,8 @@ function ResultView({
                 <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
                   {t.factKinds[f.kind]}
                 </span>
-                <span className="text-sm font-semibold">{f.label}</span>
-                <span className="ms-auto text-sm font-bold tabular-nums">{f.value}</span>
+                <bdi className="text-sm font-semibold">{localizeResultLabel(f.label, lang)}</bdi>
+                <bdi className="ms-auto text-sm font-bold tabular-nums">{f.value}</bdi>
                 <span className="w-full">
                   <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.value]} />
                 </span>
@@ -5988,7 +6045,7 @@ function ResultView({
           type="button"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(shareCardText(t, title, r));
+              await navigator.clipboard.writeText(shareCardText(t, title, r, lang));
               setShareCopied(true);
               setTimeout(() => setShareCopied(false), 2000);
             } catch {
@@ -6004,7 +6061,7 @@ function ResultView({
           <button
             type="button"
             onClick={() => {
-              navigator.share({ title, text: shareCardText(t, title, r) }).catch(() => undefined);
+              navigator.share({ title, text: shareCardText(t, title, r, lang) }).catch(() => undefined);
             }}
             className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-3.5 py-2 text-sm font-bold text-[var(--on-accent)]"
           >
