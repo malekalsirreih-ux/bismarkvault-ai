@@ -373,7 +373,7 @@ const ASSISTANT_TEXT: Record<Lang, {
     scope: "يجيب فقط عن هذا المستند ونتيجة تحليله ومواعيده ومخاطره، مع اقتباس من المصدر عند الإمكان. لا ينفذ إجراءات ولا يرسل أو يدفع أو يوقّع نيابة عنك.",
     consent: "أوافق على إرسال سؤالي ومحتوى هذا المستند/نتيجة تحليله إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) للإجابة عن أسئلتي حول هذا المستند خلال هذه الجلسة فقط، حتى ألغي الموافقة.",
     consentRequired: "يلزم تأكيد الموافقة قبل إرسال السؤال ومحتوى المستند.", revokeConsent: "إلغاء الموافقة",
-    placeholder: "مثال: ما آخر موعد؟ ما أكبر خطر؟ كم سأدفع إجمالًا؟",
+    placeholder: "مثال: ما آخر موعد؟",
     ask: "اسأل المساعد", asking: "يجيب من المستند…", source: "المصدر داخل المستند",
     noSource: "لا يوجد اقتباس حرفي مؤكد لهذه الإجابة — راجع الأصل بنفسك.",
     savedNote: "هذا تحليل محفوظ؛ ستُحفظ الأسئلة والأجوبة معه في القبو.",
@@ -385,7 +385,7 @@ const ASSISTANT_TEXT: Record<Lang, {
     scope: "Answers only about this document, its analysis, deadlines and risks, with a source quote when possible. It executes nothing and does not send, pay or sign for you.",
     consent: "I agree that my question and this document/analysis content are sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) only to answer my questions about this document during this session, until I withdraw consent.",
     consentRequired: "Please confirm consent before the question and document content are sent.", revokeConsent: "Withdraw consent",
-    placeholder: "e.g. What is the deadline? What is the biggest risk? What do I pay in total?",
+    placeholder: "e.g. What is the deadline?",
     ask: "Ask the assistant", asking: "Answering from the document…", source: "Source in the document",
     noSource: "No verified verbatim quote for this answer — check the original yourself.",
     savedNote: "Saved analysis: questions and answers will be stored with it in the Vault.",
@@ -397,7 +397,7 @@ const ASSISTANT_TEXT: Record<Lang, {
     scope: "Antwortet nur zu diesem Dokument, seiner Analyse, Fristen und Risiken, wenn möglich mit Quellen-Zitat. Er führt nichts aus und sendet, zahlt oder unterschreibt nicht für Sie.",
     consent: "Ich stimme zu, dass meine Frage und der Inhalt dieses Dokuments/dieser Analyse nur zur Beantwortung meiner Fragen zu diesem Dokument in dieser Sitzung an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet werden, bis ich die Einwilligung widerrufe.",
     consentRequired: "Bitte bestätigen Sie die Einwilligung, bevor Frage und Dokumentinhalt gesendet werden.", revokeConsent: "Einwilligung widerrufen",
-    placeholder: "z. B. Welche Frist gilt? Was ist das größte Risiko? Was zahle ich insgesamt?",
+    placeholder: "z. B. Welche Frist gilt?",
     ask: "Assistent fragen", asking: "Antwortet aus dem Dokument…", source: "Quelle im Dokument",
     noSource: "Kein geprüftes wörtliches Zitat zu dieser Antwort — bitte Original selbst prüfen.",
     savedNote: "Gespeicherte Analyse: Fragen und Antworten werden mit ihr im Tresor gespeichert.",
@@ -409,7 +409,7 @@ const ASSISTANT_TEXT: Record<Lang, {
     scope: "Responde solo sobre este documento, su análisis, plazos y riesgos, con cita de la fuente cuando sea posible. No ejecuta nada ni envía, paga o firma por ti.",
     consent: "Acepto que mi pregunta y el contenido de este documento/análisis se envíen a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para responder a mis preguntas sobre este documento durante esta sesión, hasta que retire el consentimiento.",
     consentRequired: "Confirma el consentimiento antes de enviar la pregunta y el contenido del documento.", revokeConsent: "Retirar el consentimiento",
-    placeholder: "p. ej. ¿Cuál es el plazo? ¿Cuál es el mayor riesgo? ¿Cuánto pago en total?",
+    placeholder: "p. ej. ¿Cuál es el plazo?",
     ask: "Preguntar al asistente", asking: "Respondiendo desde el documento…", source: "Fuente en el documento",
     noSource: "Sin cita literal verificada para esta respuesta: revisa el original.",
     savedNote: "Análisis guardado: las preguntas y respuestas se guardarán con él en la Bóveda.",
@@ -421,7 +421,7 @@ const ASSISTANT_TEXT: Record<Lang, {
     scope: "Répond uniquement sur ce document, son analyse, ses échéances et ses risques, avec une citation source si possible. Il n’exécute rien et n’envoie, ne paie ni ne signe à votre place.",
     consent: "J’accepte que ma question et le contenu de ce document/cette analyse soient envoyés à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour répondre à mes questions sur ce document pendant cette session, jusqu’à ce que je retire mon consentement.",
     consentRequired: "Veuillez confirmer le consentement avant l’envoi de la question et du contenu du document.", revokeConsent: "Retirer le consentement",
-    placeholder: "ex. : Quelle est l’échéance ? Quel est le plus grand risque ? Combien paierai-je au total ?",
+    placeholder: "ex. : Quelle est l’échéance ?",
     ask: "Demander à l’assistant", asking: "Répond depuis le document…", source: "Source dans le document",
     noSource: "Aucune citation mot pour mot vérifiée pour cette réponse — vérifiez l’original.",
     savedNote: "Analyse enregistrée : questions et réponses seront conservées avec elle dans le Coffre.",
@@ -433,7 +433,7 @@ const ASSISTANT_TEXT: Record<Lang, {
     scope: "Yalnızca bu belge, analizi, son tarihleri ve riskleri hakkında, mümkünse kaynak alıntısıyla cevap verir. Hiçbir işlem yapmaz; sizin yerinize göndermez, ödemez veya imzalamaz.",
     consent: "Sorumun ve bu belge/analiz içeriğinin yalnızca bu oturumda bu belge hakkındaki sorularımı cevaplamak için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini, onayımı geri çekene kadar kabul ediyorum.",
     consentRequired: "Soru ve belge içeriği gönderilmeden önce onayı işaretleyin.", revokeConsent: "Onayı geri çek",
-    placeholder: "örn. Son tarih ne? En büyük risk ne? Toplam ne ödeyeceğim?",
+    placeholder: "örn. Son tarih ne?",
     ask: "Asistana sor", asking: "Belgeden cevap veriyor…", source: "Belgedeki kaynak",
     noSource: "Bu cevap için doğrulanmış birebir alıntı yok — aslı kendiniz kontrol edin.",
     savedNote: "Kayıtlı analiz: sorular ve cevaplar Kasada onunla saklanacak.",
@@ -641,7 +641,7 @@ const T = {
     ] as [string, string][],
     feedbackTitle: "هل كان هذا التحليل مفيدًا؟",
     feedbackSub: "قيّمه بلا اسم أو بريد. يُحفظ فقط عدد النجوم وتعليقك الاختياري ولغتك — دون نص مستندك. التعليقات للمالك فقط، ويظهر علنًا المتوسط والعدد فقط.",
-    feedbackPh: "ما الذي كان غير واضح أو خاطئًا أو ناقصًا؟ (اختياري)",
+    feedbackComment: "تعليق اختياري", feedbackPh: "ما الذي كان غير واضح أو خاطئًا أو ناقصًا؟ (اختياري)",
     feedbackSend: "أرسل الملاحظات", feedbackSending: "جارٍ الإرسال…", feedbackThanks: "شكرًا! حُفظت ملاحظاتك للمالك.",
     feedbackNeedRating: "اختر تقييمًا بالنجوم أولًا.", starsLabel: "قيّم هذا التحليل من نجمة إلى خمس نجوم",
     feedbackInboxTitle: "صندوق الملاحظات (للمالك فقط)", feedbackEmpty: "لا ملاحظات بعد. التقييمات التي يرسلها المستخدمون بعد التحليل ستظهر هنا.",
@@ -852,7 +852,7 @@ const T = {
     ] as [string, string][],
     feedbackTitle: "Was this analysis helpful?",
     feedbackSub: "Rate it with no name or email. Only your stars, optional comment and language are stored — never your document text. Comments stay owner-only; publicly only the average and count are shown.",
-    feedbackPh: "What was unclear, wrong, or missing? (optional)",
+    feedbackComment: "Optional comment", feedbackPh: "What was unclear, wrong, or missing? (optional)",
     feedbackSend: "Send feedback", feedbackSending: "Sending…", feedbackThanks: "Thank you! Your feedback was saved for the owner.",
     feedbackNeedRating: "Please choose a star rating first.", starsLabel: "Rate this analysis from 1 to 5 stars",
     feedbackInboxTitle: "Feedback inbox (owner only)", feedbackEmpty: "No feedback yet. Ratings users send after an analysis will appear here.",
@@ -1063,7 +1063,7 @@ const T = {
     ] as [string, string][],
     feedbackTitle: "War diese Analyse hilfreich?",
     feedbackSub: "Bewerten Sie ohne Name oder E-Mail. Gespeichert werden nur Sterne, optionaler Kommentar und Sprache — nie Ihr Dokumenttext. Kommentare bleiben nur für den Eigentümer; öffentlich erscheinen nur Durchschnitt und Anzahl.",
-    feedbackPh: "Was war unklar, falsch oder fehlte? (optional)",
+    feedbackComment: "Optionaler Kommentar", feedbackPh: "Was war unklar, falsch oder fehlte? (optional)",
     feedbackSend: "Feedback senden", feedbackSending: "Wird gesendet…", feedbackThanks: "Danke! Ihr Feedback wurde für den Eigentümer gespeichert.",
     feedbackNeedRating: "Bitte zuerst Sterne wählen.", starsLabel: "Diese Analyse mit 1 bis 5 Sternen bewerten",
     feedbackInboxTitle: "Feedback-Postfach (nur Eigentümer)", feedbackEmpty: "Noch kein Feedback. Bewertungen nach einer Analyse erscheinen hier.",
@@ -1527,7 +1527,7 @@ const T = {
     ] as [string, string][],
     feedbackTitle: "¿Te resultó útil este análisis?",
     feedbackSub: "Califícalo sin nombre ni correo. Solo se guardan tus estrellas, tu comentario opcional y tu idioma, nunca el texto de tu documento. Los comentarios son solo para el propietario; en público solo se muestran el promedio y el total.",
-    feedbackPh: "¿Qué fue poco claro, incorrecto o faltó? (opcional)",
+    feedbackComment: "Comentario opcional", feedbackPh: "¿Qué fue poco claro, incorrecto o faltó? (opcional)",
     feedbackSend: "Enviar comentarios",
     feedbackSending: "Enviando…",
     feedbackThanks: "¡Gracias! Tus comentarios se guardaron para el propietario.",
@@ -1995,7 +1995,7 @@ const T = {
     ] as [string, string][],
     feedbackTitle: "Cette analyse vous a-t-elle été utile ?",
     feedbackSub: "Évaluez sans nom ni e-mail. Seules vos étoiles, votre commentaire facultatif et votre langue sont conservés — jamais le texte de votre document. Les commentaires restent réservés au propriétaire ; en public, seuls la moyenne et le nombre s'affichent.",
-    feedbackPh: "Qu'est-ce qui n'était pas clair, était incorrect ou manquait ? (facultatif)",
+    feedbackComment: "Commentaire facultatif", feedbackPh: "Qu'est-ce qui n'était pas clair, était incorrect ou manquait ? (facultatif)",
     feedbackSend: "Envoyer votre avis",
     feedbackSending: "Envoi…",
     feedbackThanks: "Merci ! Votre avis a été enregistré pour le propriétaire.",
@@ -2460,7 +2460,7 @@ const T = {
     ] as [string, string][],
     feedbackTitle: "Bu analiz yardımcı oldu mu?",
     feedbackSub: "Ad veya e-posta olmadan puanlayın. Yalnızca yıldızlarınız, isteğe bağlı yorumunuz ve diliniz saklanır — belge metniniz asla. Yorumlar yalnızca sahibe görünür; herkese yalnızca ortalama ve sayı gösterilir.",
-    feedbackPh: "Ne belirsiz, yanlış veya eksikti? (isteğe bağlı)",
+    feedbackComment: "İsteğe bağlı yorum", feedbackPh: "Ne belirsiz, yanlış veya eksikti? (isteğe bağlı)",
     feedbackSend: "Geri bildirim gönderin",
     feedbackSending: "Gönderiliyor…",
     feedbackThanks: "Teşekkür ederiz! Geri bildiriminiz sahip için kaydedildi.",
@@ -2725,7 +2725,7 @@ function dotJoinedText(parts: (string | number | null | undefined)[]): string {
 }
 
 function deadlineChipText(t: (typeof T)[Lang], lang: Lang, iso: string): string {
-  return dotJoinedText([fmtDate(lang, iso), dueLabel(t, iso)]);
+  return dotJoinedText([fmtDate(lang, iso), dueLabel(t, iso, lang)]);
 }
 
 function ratingSummaryText(t: (typeof T)[Lang], average: number, count: number): string {
@@ -2771,10 +2771,19 @@ function daysUntil(iso: string): number {
   return Math.round((due.getTime() - today.getTime()) / 86400000);
 }
 
-function dueLabel(t: (typeof T)[Lang], iso: string): string {
+function arabicDayCount(n: number): string {
+  if (n === 2) return "يومين";
+  if (n >= 3 && n <= 10) return `${n} أيام`;
+  if (n >= 11 && n <= 99) return `${n} يومًا`;
+  return `${n} يوم`;
+}
+
+function dueLabel(t: (typeof T)[Lang], iso: string, lang?: Lang): string {
   const d = daysUntil(iso);
   if (d === 0) return t.dueToday;
   if (d === 1) return t.dueTomorrow;
+  if (lang === "ar" && d > 1) return `بعد ${arabicDayCount(d)}`;
+  if (lang === "ar" && d < 0) return `متأخر منذ ${arabicDayCount(-d)}`;
   if (d > 1) return t.dueInDays.replace("{n}", String(d));
   return t.overdueDays.replace("{n}", String(-d));
 }
@@ -3700,8 +3709,8 @@ export function App() {
                       <span className="bv-capsule-disc" aria-hidden>{t.dir === "rtl" ? "←" : "→"}</span>
                     </button>
                     <button type="button" className="bv-quiet-link" onClick={() => document.getElementById("bv-proof")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" })}>
-                      {PROOF[lang].see}
-                      <span aria-hidden>{t.dir === "rtl" ? "‹" : "›"}</span>
+                      <span className="bv-quiet-link-text">{PROOF[lang].see}</span>
+                      <span className="bv-quiet-link-arrow" aria-hidden>{t.dir === "rtl" ? "‹" : "›"}</span>
                     </button>
                   </div>
                   <p className="bv-hero-limit"><Info size={15} aria-hidden /> {HERO_LIMIT[lang]}</p>
@@ -3908,9 +3917,9 @@ export function App() {
               </div>
 
               <div className="mt-4">
-                <p className="flex items-center gap-2 text-sm font-semibold">
-                  <Globe size={16} color="var(--accent)" aria-hidden /> {t.countryLabel}
-                  <span className="font-normal text-[var(--dim)]">— {t.countryHint}</span>
+                <p className="bv-country-head text-sm font-semibold">
+                  <Globe size={16} color="var(--accent)" aria-hidden /> <span className="bv-country-title">{t.countryLabel}</span>
+                  <span className="bv-country-hint font-normal text-[var(--dim)]">{`— ${t.countryHint}`}</span>
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2" role="group" aria-label={t.countryLabel}>
                   {(Object.keys(t.countries) as Country[]).map((c) => (
@@ -4089,7 +4098,7 @@ export function App() {
                 />
 
 
-                <section aria-label={t.feedbackTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
+                <section aria-label={t.feedbackTitle} className="bv-rating mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
                   <h3 className="flex items-center gap-2 text-base font-bold">
                     <Star size={19} color="var(--accent)" aria-hidden /> {t.feedbackTitle}
                   </h3>
@@ -4128,7 +4137,7 @@ export function App() {
                         ))}
                       </div>
                       <label className="mt-3 block text-sm font-semibold">
-                        {t.feedbackTitle}
+                        {t.feedbackComment}
                         <textarea
                           aria-label={t.feedbackPh}
                           value={fbComment}
@@ -4244,7 +4253,7 @@ export function App() {
                         {...FIELDS.askDocumentAssistant.question}
                         onChange={(e) => setQuestion(e.target.value)}
                         placeholder={ASSISTANT_TEXT[lang].placeholder}
-                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5"
+                        className="bv-assistant-input min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5"
                       />
                       <button
                         type="submit"
@@ -4254,7 +4263,7 @@ export function App() {
                         <Send size={16} aria-hidden /> {ask.isPending ? ASSISTANT_TEXT[lang].asking : ASSISTANT_TEXT[lang].ask}
                       </button>
                     </div>
-                    <p className="mt-1 text-end text-xs text-[var(--dim)]"><bdi dir="ltr" className="bv-char-count">{question.length} / 500</bdi></p>
+                    <p className="mt-1 text-end text-xs text-[var(--dim)]"><bdi dir="ltr" className="bv-char-count">{`${question.length} / 500`}</bdi></p>
                     {assistantError && <p role="alert" className="mt-2 text-sm font-semibold text-[var(--danger)]">{assistantError}</p>}
                   </form>
                 </section>
@@ -5360,7 +5369,7 @@ export function App() {
                                     className="text-xs font-bold tabular-nums"
                                     style={{ color: daysUntil(ev.date) < 0 ? "var(--danger)" : daysUntil(ev.date) <= 7 ? "var(--warn)" : "var(--ok)" }}
                                   >
-                                    {dueLabel(t, ev.date)}
+                                    {dueLabel(t, ev.date, lang)}
                                   </span>
                                 )}
                               </p>

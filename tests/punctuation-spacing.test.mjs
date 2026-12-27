@@ -39,7 +39,7 @@ test("result, assistant, rating and deadline surfaces use single spaced strings"
   assert.match(app, /<bdi>\{labeledText\(t\.detected, localizeResultLabel\(r\.detectedType, lang\)\)\}<\/bdi>/);
   assert.match(app, /dotJoinedText\(\[t\.priority\[a\.priority\]/);
   assert.equal((app.match(/deadlineChipText\(t, lang, (?:d|expResult\.deadline)/g) ?? []).length, 3);
-  assert.match(app, /function deadlineChipText\(t: \(typeof T\)\[Lang\], lang: Lang, iso: string\): string \{\n  return dotJoinedText\(\[fmtDate\(lang, iso\), dueLabel\(t, iso\)\]\);/);
+  assert.match(app, /function deadlineChipText\(t: \(typeof T\)\[Lang\], lang: Lang, iso: string\): string \{\n  return dotJoinedText\(\[fmtDate\(lang, iso\), dueLabel\(t, iso, lang\)\]\);/);
   // Rating summary + history + feedback meta + subscriptions + scam score
   assert.match(app, /labeledText\(t\.feedbackAverage, `\$\{average\.toFixed\(1\)\} \/ 5`\)/);
   assert.match(app, /labeledText\(t\.riskScore, t\.riskLevels\[item\.overallRisk\]\)/);

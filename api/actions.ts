@@ -571,7 +571,28 @@ Rules:
 - You are NOT a lawyer, tax advisor, or financial advisor, and this is not legal advice. Never claim a clause is legally valid or invalid; say it may need professional review.
 - If the input is not a document (random text, a question, gibberish), say so honestly in the summary, set overallRisk to "unknown", and leave findings empty rather than inventing an analysis.
 - Extract every concrete deadline into deadlines: payment due dates, objection/cancellation periods, notice deadlines, contract end/renewal dates. dueDate must be ISO YYYY-MM-DD when the date is stated or computable from a date in the document (e.g. "within one month after the letter date 05.12.2026" -> 2027-01-05); in detail, say how you derived it and warn that receipt date may differ. If no date can be derived, dueDate is null and detail explains the rule. Never invent a date with no basis in the document.
+- If the document states any late fee, penalty, default/late interest or surcharge, you MUST list it in legalRisks (and financialFindings when monetary), quote it verbatim, and never say there are no risks or that risk is unspecified. overallRisk must then be at least "medium".
 - Be concise but complete. No marketing language.`;
+var LATE_CHARGE_RE = /(رسوم تأخير|رسم تأخير|غرامة تأخير|فائدة تأخير|فوائد تأخير|غرامة|late fee|late payment (fee|charge|penalty)|default interest|penalty fee|Verzugszinsen|Mahngebühr|Versäumniszuschlag|pénalité de retard|intérêts de retard|recargo por (mora|retraso)|intereses de demora|gecikme (faizi|cezası|ücreti))/i;
+var LATE_CHARGE_TEXT = {
+  ar: { title: "\u0631\u0633\u0645/\u063A\u0631\u0627\u0645\u0629 \u062A\u0623\u062E\u064A\u0631 \u0635\u0631\u064A\u062D\u0629 \u0641\u064A \u0627\u0644\u0646\u0635", detail: "\u0648\u0631\u062F \u0641\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F \u0631\u0633\u0645 \u0623\u0648 \u063A\u0631\u0627\u0645\u0629 \u0623\u0648 \u0641\u0627\u0626\u062F\u0629 \u062A\u0623\u062E\u064A\u0631 \u0635\u0631\u064A\u062D\u0629\u061B \u0631\u0627\u062C\u0639 \u0646\u0633\u0628\u062A\u0647\u0627 \u0648\u0645\u0634\u0631\u0648\u0639\u064A\u062A\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u062F\u0641\u0639 \u0623\u0648 \u0627\u0644\u062A\u0648\u0642\u064A\u0639.", note: "\u062A\u0646\u0628\u064A\u0647: \u0648\u0631\u062F \u0641\u064A \u0627\u0644\u0646\u0635 \u0631\u0633\u0645 \u062A\u0623\u062E\u064A\u0631 \u0635\u0631\u064A\u062D\u060C \u0641\u0644\u0627 \u064A\u0635\u062D \u0627\u0644\u0642\u0648\u0644 \u0625\u0646\u0647 \u0644\u0627 \u0645\u062E\u0627\u0637\u0631 \u0645\u062D\u062F\u062F\u0629." },
+  en: { title: "Explicit late charge in the text", detail: "The document states an explicit late fee, penalty or default interest; check its rate and enforceability before paying or signing.", note: "Note: the text states an explicit late charge, so it is not correct to say there are no specific risks." },
+  de: { title: "Ausdr\xFCckliche Verzugsgeb\xFChr im Text", detail: "Das Dokument nennt ausdr\xFCcklich eine Verzugsgeb\xFChr, Strafe oder Verzugszinsen; Satz und Durchsetzbarkeit vor Zahlung oder Unterschrift pr\xFCfen.", note: "Hinweis: Der Text nennt eine ausdr\xFCckliche Verzugsgeb\xFChr; \u201Ekeine konkreten Risiken\u201C w\xE4re falsch." },
+  es: { title: "Recargo por mora expl\xEDcito en el texto", detail: "El documento indica un recargo, penalizaci\xF3n o inter\xE9s de demora expl\xEDcito; revisa su importe y exigibilidad antes de pagar o firmar.", note: "Nota: el texto indica un recargo por mora expl\xEDcito; no es correcto decir que no hay riesgos concretos." },
+  fr: { title: "P\xE9nalit\xE9 de retard explicite dans le texte", detail: "Le document indique une p\xE9nalit\xE9, des frais ou des int\xE9r\xEAts de retard explicites ; v\xE9rifiez le taux et l\u2019applicabilit\xE9 avant de payer ou signer.", note: "Note : le texte indique une p\xE9nalit\xE9 de retard explicite ; dire qu\u2019il n\u2019y a aucun risque pr\xE9cis serait faux." },
+  tr: { title: "Metinde a\xE7\u0131k gecikme \xFCcreti", detail: "Belge a\xE7\u0131k bir gecikme \xFCcreti, cezas\u0131 veya faizi belirtiyor; \xF6demeden veya imzalamadan \xF6nce oran\u0131n\u0131 ve uygulanabilirli\u011Fini kontrol edin.", note: "Not: Metin a\xE7\u0131k bir gecikme \xFCcreti belirtiyor; belirli risk yok demek do\u011Fru olmaz." }
+};
+function guardLateChargeRisk(result, sourceText, language) {
+  if (!sourceText || !LATE_CHARGE_RE.test(sourceText)) return result;
+  const line = sourceText.split(/\r?\n/).map((l) => l.trim()).find((l) => LATE_CHARGE_RE.test(l)) ?? "";
+  const quote = line.slice(0, 160) || null;
+  const text2 = LATE_CHARGE_TEXT[language] ?? LATE_CHARGE_TEXT["en"];
+  const already = result.legalRisks.some((r) => LATE_CHARGE_RE.test(`${r.title} ${r.detail} ${r.clauseQuote ?? ""}`));
+  const legalRisks = already ? result.legalRisks : [...result.legalRisks, { title: text2.title, detail: text2.detail, severity: "medium", clauseQuote: quote }];
+  const overallRisk = result.overallRisk === "high" ? "high" : "medium";
+  const summary = /لا مخاطر|no (specific )?risks|keine (konkreten )?Risiken|sin riesgos|aucun risque|risk yok/i.test(result.summary) ? `${result.summary.trim()} ${text2.note}`.trim() : result.summary;
+  return { ...result, legalRisks, overallRisk, summary };
+}
 function parseResult(json2) {
   const parsed = resultSchema.safeParse(JSON.parse(json2));
   if (parsed.success) return parsed.data;
@@ -1746,7 +1767,7 @@ var Actions = {
 ${args.text.trim()}
 """`
       ].join("\n\n");
-      const result = await ctx.inference.complete(prompt, {
+      const rawResult = await ctx.inference.complete(prompt, {
         schema: resultSchema,
         system: SYSTEM,
         timeout_secs: 240,
@@ -1760,6 +1781,7 @@ ${args.text.trim()}
           ]
         } : {}
       });
+      const result = guardLateChargeRisk(rawResult, hasText ? args.text : "", args.language);
       if (!args.save || !canAccessVault(ctx)) {
         return { analysis: null, result, saved: false };
       }

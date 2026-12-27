@@ -3572,3 +3572,102 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
 @media (prefers-reduced-motion: reduce) {
   .bv-news-ticker { mask-image: none; -webkit-mask-image: none; }
 }
+
+/* Phone display repair, all defects in one layer (27 Dec 2026, Preview).
+   Root causes on ~440px: forced-dark/auto-darken browsers inverted the
+   light ticker/Formal surfaces (black bar, black-on-black), hero copy
+   enter-animation (opacity 0 + delays) over a late-loading artwork left
+   a near-empty black hero for seconds, and several small wraps/clips. */
+/* 1) Ticker: always readable English, never black-on-black, no edge mask
+   eating the text at phone width. */
+.bv-app .bv-news-ticker {
+  background: #ffffff !important; background-image: none !important;
+  color: #111111 !important; forced-color-adjust: none;
+  border: 1px solid rgba(212,160,23,.55) !important;
+}
+.bv-app .bv-ticker-item, .bv-app .bv-ticker-item strong,
+.bv-app .bv-ticker-value, .bv-app .bv-ticker-icon {
+  color: #111111 !important; forced-color-adjust: none;
+}
+.bv-app .bv-ticker-item strong, .bv-app .bv-ticker-icon { color: #7c5c06 !important; }
+@media (max-width: 900px) {
+  .bv-app .bv-news-ticker { mask-image: none !important; -webkit-mask-image: none !important; }
+}
+/* 2) Formal: light hero, dark text, whole protected-document card light. */
+.bv-app:not(.bv-anime) .bv-hero {
+  background: linear-gradient(180deg, #fffaf0 0%, #ffffff 62%, #fffdf7 100%) !important;
+  color: #111111 !important; forced-color-adjust: none;
+}
+.bv-app:not(.bv-anime) .bv-hero h1 { color: #0a0a0a !important; }
+.bv-app:not(.bv-anime) .bv-hero-sub,
+.bv-app:not(.bv-anime) .bv-free-note { color: #424245 !important; }
+.bv-app:not(.bv-anime) .bv-hero-eyebrow { color: #7c5c06 !important; background: rgba(255,255,255,.85) !important; }
+.bv-app:not(.bv-anime) .bv-quiet-link { color: #7c5c06 !important; }
+.bv-app:not(.bv-anime) .bv-hero-limit { color: #424245 !important; }
+.bv-app:not(.bv-anime) .bv-hero-doc {
+  background: linear-gradient(165deg, #ffffff, #faf7ee) !important;
+  color: #111111 !important; forced-color-adjust: none;
+}
+.bv-app:not(.bv-anime) .bv-hero-doc-head,
+.bv-app:not(.bv-anime) .bv-hero-doc-line.is-title { color: #0a0a0a !important; }
+.bv-app:not(.bv-anime) .bv-hero-doc-line { color: #2c2c2e !important; background: rgba(0,0,0,.04) !important; }
+.bv-app:not(.bv-anime) .bv-hero-doc-line.is-hot { color: #4a3803 !important; background: rgba(212,160,23,.16) !important; }
+.bv-app:not(.bv-anime) .bv-hero-chip { background: rgba(255,255,255,.94) !important; forced-color-adjust: none; }
+.bv-app:not(.bv-anime) .bv-hero-chip strong { color: #0a0a0a !important; }
+.bv-app:not(.bv-anime) .bv-hero-chip small { color: #424245 !important; }
+/* 4) Storm hero visible immediately: no enter-animation hiding copy,
+   designed dark-gold surface while artwork loads, compact phone height. */
+.bv-app.bv-anime .bv-hero-copy > *,
+.bv-app.bv-anime .bv-hero-doc { animation: none !important; opacity: 1 !important; transform: none !important; }
+.bv-app.bv-anime .bv-hero {
+  background:
+    radial-gradient(70vw 46vh at 82% 8%, rgba(243,210,122,.34), transparent 62%),
+    radial-gradient(60vw 40vh at 8% 96%, rgba(212,160,23,.22), transparent 60%),
+    linear-gradient(180deg, #141021 0%, #05070d 58%, #0a0d18 100%) !important;
+  forced-color-adjust: none;
+}
+.bv-app.bv-anime .bv-hero-copy {
+  background: linear-gradient(145deg, rgba(3,5,10,.82), rgba(3,5,10,.62)) !important;
+}
+.bv-app.bv-anime .bv-hero h1 { color: #ffffff !important; }
+.bv-app.bv-anime .bv-hero-sub,
+.bv-app.bv-anime .bv-free-note { color: rgba(255,255,255,.92) !important; }
+.bv-app.bv-anime .bv-quiet-link { color: #ffffff !important; }
+@media (max-width: 900px) {
+  .bv-app.bv-anime .bv-hero { height: auto; min-height: 0; padding: 16px 14px 18px; }
+  .bv-app.bv-anime .bv-hero-grid { grid-template-rows: auto auto; gap: 14px; }
+  .bv-app.bv-anime .bv-free-note { display: block; }
+  .bv-app.bv-anime .bv-hero-limit { display: flex; }
+  .bv-app:not(.bv-anime) .bv-hero { padding-block: 22px 30px; }
+  .bv-app:not(.bv-anime) .bv-hero-stage { min-height: 340px; }
+}
+/* 6) Rating order: title, average, stars, comment — explicit flow. */
+.bv-rating { display: flex; flex-direction: column; }
+.bv-rating > h3 { order: 1; }
+.bv-rating > p { order: 2; }
+.bv-rating > .bv-module-note, .bv-rating > [class*="module"] { order: 3; }
+.bv-rating > div, .bv-rating > label, .bv-rating > button { order: 4; }
+/* 7) Assistant placeholder never clipped at phone width. */
+.bv-assistant-input { text-overflow: ellipsis; }
+.bv-assistant-input::placeholder { font-size: 14px; opacity: .85; }
+@media (max-width: 520px) {
+  .bv-assistant form > div { flex-direction: column; }
+  .bv-assistant form button[type="submit"] { justify-content: center; width: 100%; }
+  .bv-assistant-input { width: 100%; }
+}
+/* 8) «See the example» underline is one continuous line incl. arrow. */
+.bv-quiet-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; border-bottom: 2px solid rgba(212,160,23,.65);
+  padding-bottom: 2px; line-height: 1.35;
+}
+.bv-quiet-link-text { white-space: nowrap; }
+.bv-quiet-link-arrow { flex: none; line-height: 1; }
+/* 9) Country-pack head: title and hint wrap as whole lines, never a
+   lone broken title. */
+.bv-country-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.bv-country-title { white-space: nowrap; }
+.bv-country-hint { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 640px) {
+  .bv-country-hint { flex-basis: 100%; }
+}

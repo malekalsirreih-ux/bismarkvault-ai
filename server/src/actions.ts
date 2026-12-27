@@ -230,7 +230,40 @@ Rules:
 - You are NOT a lawyer, tax advisor, or financial advisor, and this is not legal advice. Never claim a clause is legally valid or invalid; say it may need professional review.
 - If the input is not a document (random text, a question, gibberish), say so honestly in the summary, set overallRisk to "unknown", and leave findings empty rather than inventing an analysis.
 - Extract every concrete deadline into deadlines: payment due dates, objection/cancellation periods, notice deadlines, contract end/renewal dates. dueDate must be ISO YYYY-MM-DD when the date is stated or computable from a date in the document (e.g. "within one month after the letter date 05.12.2026" -> 2027-01-05); in detail, say how you derived it and warn that receipt date may differ. If no date can be derived, dueDate is null and detail explains the rule. Never invent a date with no basis in the document.
+- If the document states any late fee, penalty, default/late interest or surcharge, you MUST list it in legalRisks (and financialFindings when monetary), quote it verbatim, and never say there are no risks or that risk is unspecified. overallRisk must then be at least "medium".
 - Be concise but complete. No marketing language.`;
+
+
+// Deterministic late-charge guard (27 Dec 2026): an explicit late fee /
+// penalty / default interest in the source text must never be reported as
+// "no specific risks" or risk "unknown". The model result is corrected from
+// the document itself, quoting the source line verbatim; nothing invented.
+const LATE_CHARGE_RE =
+  /(رسوم تأخير|رسم تأخير|غرامة تأخير|فائدة تأخير|فوائد تأخير|غرامة|late fee|late payment (fee|charge|penalty)|default interest|penalty fee|Verzugszinsen|Mahngebühr|Versäumniszuschlag|pénalité de retard|intérêts de retard|recargo por (mora|retraso)|intereses de demora|gecikme (faizi|cezası|ücreti))/i;
+const LATE_CHARGE_TEXT: Record<string, { title: string; detail: string; note: string }> = {
+  ar: { title: "رسم/غرامة تأخير صريحة في النص", detail: "ورد في المستند رسم أو غرامة أو فائدة تأخير صريحة؛ راجع نسبتها ومشروعيتها قبل الدفع أو التوقيع.", note: "تنبيه: ورد في النص رسم تأخير صريح، فلا يصح القول إنه لا مخاطر محددة." },
+  en: { title: "Explicit late charge in the text", detail: "The document states an explicit late fee, penalty or default interest; check its rate and enforceability before paying or signing.", note: "Note: the text states an explicit late charge, so it is not correct to say there are no specific risks." },
+  de: { title: "Ausdrückliche Verzugsgebühr im Text", detail: "Das Dokument nennt ausdrücklich eine Verzugsgebühr, Strafe oder Verzugszinsen; Satz und Durchsetzbarkeit vor Zahlung oder Unterschrift prüfen.", note: "Hinweis: Der Text nennt eine ausdrückliche Verzugsgebühr; „keine konkreten Risiken“ wäre falsch." },
+  es: { title: "Recargo por mora explícito en el texto", detail: "El documento indica un recargo, penalización o interés de demora explícito; revisa su importe y exigibilidad antes de pagar o firmar.", note: "Nota: el texto indica un recargo por mora explícito; no es correcto decir que no hay riesgos concretos." },
+  fr: { title: "Pénalité de retard explicite dans le texte", detail: "Le document indique une pénalité, des frais ou des intérêts de retard explicites ; vérifiez le taux et l’applicabilité avant de payer ou signer.", note: "Note : le texte indique une pénalité de retard explicite ; dire qu’il n’y a aucun risque précis serait faux." },
+  tr: { title: "Metinde açık gecikme ücreti", detail: "Belge açık bir gecikme ücreti, cezası veya faizi belirtiyor; ödemeden veya imzalamadan önce oranını ve uygulanabilirliğini kontrol edin.", note: "Not: Metin açık bir gecikme ücreti belirtiyor; belirli risk yok demek doğru olmaz." },
+};
+
+function guardLateChargeRisk(result: AnalysisResult, sourceText: string, language: string): AnalysisResult {
+  if (!sourceText || !LATE_CHARGE_RE.test(sourceText)) return result;
+  const line = sourceText.split(/\r?\n/).map((l) => l.trim()).find((l) => LATE_CHARGE_RE.test(l)) ?? "";
+  const quote = line.slice(0, 160) || null;
+  const text = LATE_CHARGE_TEXT[language] ?? LATE_CHARGE_TEXT["en"]!;
+  const already = result.legalRisks.some((r) => LATE_CHARGE_RE.test(`${r.title} ${r.detail} ${r.clauseQuote ?? ""}`));
+  const legalRisks = already
+    ? result.legalRisks
+    : [...result.legalRisks, { title: text.title, detail: text.detail, severity: "medium" as const, clauseQuote: quote }];
+  const overallRisk = result.overallRisk === "high" ? "high" : "medium";
+  const summary = /لا مخاطر|no (specific )?risks|keine (konkreten )?Risiken|sin riesgos|aucun risque|risk yok/i.test(result.summary)
+    ? `${result.summary.trim()} ${text.note}`.trim()
+    : result.summary;
+  return { ...result, legalRisks, overallRisk, summary };
+}
 
 function parseResult(json: string): AnalysisResult {
   const parsed = resultSchema.safeParse(JSON.parse(json));
@@ -1495,7 +1528,7 @@ export const Actions = {
           : `Document text:\n"""\n${args.text.trim()}\n"""`,
       ].join("\n\n");
 
-      const result = await ctx.inference.complete(prompt, {
+      const rawResult = await ctx.inference.complete(prompt, {
         schema: resultSchema,
         system: SYSTEM,
         timeout_secs: 240,
@@ -1512,6 +1545,7 @@ export const Actions = {
           : {}),
       });
 
+      const result = guardLateChargeRisk(rawResult, hasText ? args.text : "", args.language);
       if (!args.save || !canAccessVault(ctx)) {
         return { analysis: null, result, saved: false };
       }

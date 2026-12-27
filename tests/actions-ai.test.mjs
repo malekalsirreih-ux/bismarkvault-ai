@@ -165,3 +165,17 @@ test("analyzeDocument refuses without explicit AI consent", async () => {
   assert.notEqual(status, 200);
   assert.equal(providerCalls, 0);
 });
+
+test("explicit late fee is never reported as no risks", async () => {
+  mode = "valid"; // provider returns low risk, no legalRisks
+  providerCalls = 0;
+  const { status, body } = await analyze({
+    save: false,
+    text: "فاتورة رقم 1042. المبلغ 450 يورو. آخر موعد للدفع 15 يناير 2027. رسوم تأخير 5% شهريًا عند التأخر عن الدفع.",
+  });
+  assert.equal(status, 200);
+  const r = body.result.result;
+  assert.equal(r.overallRisk, "medium");
+  assert.ok(r.legalRisks.length >= 1);
+  assert.match(r.legalRisks.at(-1).clauseQuote, /رسوم تأخير 5%/);
+});

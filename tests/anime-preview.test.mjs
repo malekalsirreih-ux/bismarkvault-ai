@@ -183,7 +183,7 @@ test("RTL hero mirror pivots at centre, counter is bidi-isolated, ticker fades s
   // Bismarck in Arabic; the mirror must pivot at 50%.
   assert.match(css, /\[dir="rtl"\] \.bv-storm-dragon img \{ transform-origin: 50% 18%; \}/);
   assert.doesNotMatch(css.slice(css.lastIndexOf("RTL/ticker/counter repair")), /transform-origin: 32%/);
-  assert.match(app, /<bdi dir="ltr" className="bv-char-count">\{question\.length\} \/ 500<\/bdi>/);
+  assert.match(app, /<bdi dir="ltr" className="bv-char-count">\{`\$\{question\.length\} \/ 500`\}<\/bdi>/);
   assert.match(css, /\.bv-char-count \{ direction: ltr; unicode-bidi: isolate;/);
   assert.match(css, /rgba\(0,0,0,\.62\) 76px, #000 128px/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.bv-news-ticker \{ mask-image: none;/);
