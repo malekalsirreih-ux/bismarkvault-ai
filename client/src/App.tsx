@@ -364,15 +364,15 @@ const SOURCE_LINK: Record<Lang, { show: string; hide: string; title: string; not
 /* Specialized assistant: document/result/deadlines/risks only, explicit
    consent for every question, no execution. */
 const ASSISTANT_TEXT: Record<Lang, {
-  title: string; scope: string; consent: string; consentRequired: string;
+  title: string; scope: string; consent: string; consentRequired: string; revokeConsent: string;
   placeholder: string; ask: string; asking: string; source: string;
   noSource: string; savedNote: string; currentNote: string; suggestions: [string, string, string];
 }> = {
   ar: {
     title: "مساعد المستند المتخصص",
     scope: "يجيب فقط عن هذا المستند ونتيجة تحليله ومواعيده ومخاطره، مع اقتباس من المصدر عند الإمكان. لا ينفذ إجراءات ولا يرسل أو يدفع أو يوقّع نيابة عنك.",
-    consent: "أوافق على إرسال سؤالي ومحتوى هذا المستند/نتيجة تحليله إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) للإجابة فقط.",
-    consentRequired: "يلزم تأكيد الموافقة قبل إرسال السؤال ومحتوى المستند.",
+    consent: "أوافق على إرسال سؤالي ومحتوى هذا المستند/نتيجة تحليله إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) للإجابة عن أسئلتي حول هذا المستند خلال هذه الجلسة فقط، حتى ألغي الموافقة.",
+    consentRequired: "يلزم تأكيد الموافقة قبل إرسال السؤال ومحتوى المستند.", revokeConsent: "إلغاء الموافقة",
     placeholder: "مثال: ما آخر موعد؟ ما أكبر خطر؟ كم سأدفع إجمالًا؟",
     ask: "اسأل المساعد", asking: "يجيب من المستند…", source: "المصدر داخل المستند",
     noSource: "لا يوجد اقتباس حرفي مؤكد لهذه الإجابة — راجع الأصل بنفسك.",
@@ -383,8 +383,8 @@ const ASSISTANT_TEXT: Record<Lang, {
   en: {
     title: "Specialized document assistant",
     scope: "Answers only about this document, its analysis, deadlines and risks, with a source quote when possible. It executes nothing and does not send, pay or sign for you.",
-    consent: "I agree that my question and this document/analysis content are sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) only to answer.",
-    consentRequired: "Please confirm consent before the question and document content are sent.",
+    consent: "I agree that my question and this document/analysis content are sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) only to answer my questions about this document during this session, until I withdraw consent.",
+    consentRequired: "Please confirm consent before the question and document content are sent.", revokeConsent: "Withdraw consent",
     placeholder: "e.g. What is the deadline? What is the biggest risk? What do I pay in total?",
     ask: "Ask the assistant", asking: "Answering from the document…", source: "Source in the document",
     noSource: "No verified verbatim quote for this answer — check the original yourself.",
@@ -395,8 +395,8 @@ const ASSISTANT_TEXT: Record<Lang, {
   de: {
     title: "Spezialisierter Dokumentenassistent",
     scope: "Antwortet nur zu diesem Dokument, seiner Analyse, Fristen und Risiken, wenn möglich mit Quellen-Zitat. Er führt nichts aus und sendet, zahlt oder unterschreibt nicht für Sie.",
-    consent: "Ich stimme zu, dass meine Frage und der Inhalt dieses Dokuments/dieser Analyse nur zur Antwort an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet werden.",
-    consentRequired: "Bitte bestätigen Sie die Einwilligung, bevor Frage und Dokumentinhalt gesendet werden.",
+    consent: "Ich stimme zu, dass meine Frage und der Inhalt dieses Dokuments/dieser Analyse nur zur Beantwortung meiner Fragen zu diesem Dokument in dieser Sitzung an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet werden, bis ich die Einwilligung widerrufe.",
+    consentRequired: "Bitte bestätigen Sie die Einwilligung, bevor Frage und Dokumentinhalt gesendet werden.", revokeConsent: "Einwilligung widerrufen",
     placeholder: "z. B. Welche Frist gilt? Was ist das größte Risiko? Was zahle ich insgesamt?",
     ask: "Assistent fragen", asking: "Antwortet aus dem Dokument…", source: "Quelle im Dokument",
     noSource: "Kein geprüftes wörtliches Zitat zu dieser Antwort — bitte Original selbst prüfen.",
@@ -407,8 +407,8 @@ const ASSISTANT_TEXT: Record<Lang, {
   es: {
     title: "Asistente especializado del documento",
     scope: "Responde solo sobre este documento, su análisis, plazos y riesgos, con cita de la fuente cuando sea posible. No ejecuta nada ni envía, paga o firma por ti.",
-    consent: "Acepto que mi pregunta y el contenido de este documento/análisis se envíen a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para responder.",
-    consentRequired: "Confirma el consentimiento antes de enviar la pregunta y el contenido del documento.",
+    consent: "Acepto que mi pregunta y el contenido de este documento/análisis se envíen a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para responder a mis preguntas sobre este documento durante esta sesión, hasta que retire el consentimiento.",
+    consentRequired: "Confirma el consentimiento antes de enviar la pregunta y el contenido del documento.", revokeConsent: "Retirar el consentimiento",
     placeholder: "p. ej. ¿Cuál es el plazo? ¿Cuál es el mayor riesgo? ¿Cuánto pago en total?",
     ask: "Preguntar al asistente", asking: "Respondiendo desde el documento…", source: "Fuente en el documento",
     noSource: "Sin cita literal verificada para esta respuesta: revisa el original.",
@@ -419,8 +419,8 @@ const ASSISTANT_TEXT: Record<Lang, {
   fr: {
     title: "Assistant spécialisé du document",
     scope: "Répond uniquement sur ce document, son analyse, ses échéances et ses risques, avec une citation source si possible. Il n’exécute rien et n’envoie, ne paie ni ne signe à votre place.",
-    consent: "J’accepte que ma question et le contenu de ce document/cette analyse soient envoyés à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour répondre.",
-    consentRequired: "Veuillez confirmer le consentement avant l’envoi de la question et du contenu du document.",
+    consent: "J’accepte que ma question et le contenu de ce document/cette analyse soient envoyés à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour répondre à mes questions sur ce document pendant cette session, jusqu’à ce que je retire mon consentement.",
+    consentRequired: "Veuillez confirmer le consentement avant l’envoi de la question et du contenu du document.", revokeConsent: "Retirer le consentement",
     placeholder: "ex. : Quelle est l’échéance ? Quel est le plus grand risque ? Combien paierai-je au total ?",
     ask: "Demander à l’assistant", asking: "Répond depuis le document…", source: "Source dans le document",
     noSource: "Aucune citation mot pour mot vérifiée pour cette réponse — vérifiez l’original.",
@@ -431,8 +431,8 @@ const ASSISTANT_TEXT: Record<Lang, {
   tr: {
     title: "Uzman belge asistanı",
     scope: "Yalnızca bu belge, analizi, son tarihleri ve riskleri hakkında, mümkünse kaynak alıntısıyla cevap verir. Hiçbir işlem yapmaz; sizin yerinize göndermez, ödemez veya imzalamaz.",
-    consent: "Sorumun ve bu belge/analiz içeriğinin yalnızca cevap için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum.",
-    consentRequired: "Soru ve belge içeriği gönderilmeden önce onayı işaretleyin.",
+    consent: "Sorumun ve bu belge/analiz içeriğinin yalnızca bu oturumda bu belge hakkındaki sorularımı cevaplamak için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini, onayımı geri çekene kadar kabul ediyorum.",
+    consentRequired: "Soru ve belge içeriği gönderilmeden önce onayı işaretleyin.", revokeConsent: "Onayı geri çek",
     placeholder: "örn. Son tarih ne? En büyük risk ne? Toplam ne ödeyeceğim?",
     ask: "Asistana sor", asking: "Belgeden cevap veriyor…", source: "Belgedeki kaynak",
     noSource: "Bu cevap için doğrulanmış birebir alıntı yok — aslı kendiniz kontrol edin.",
@@ -3171,7 +3171,8 @@ export function App() {
     onSuccess: (data, override) => {
       const asked = (override ?? question).trim();
       setQuestion("");
-      setAssistantConsent(false);
+      // Consent persists for this document session only; it resets when the
+      // document changes (effect above) and can be withdrawn any time.
       setAssistantError("");
       if (!data.saved) {
         setAssistantMessages((prev) => [...prev, { question: asked, answer: data.answer, sourceQuote: data.sourceQuote }].slice(-12));
@@ -3687,11 +3688,11 @@ export function App() {
                 </div>
               )}
 
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="bv-upload-actions mt-3 grid gap-2 min-[480px]:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => txtInputRef.current?.click()}
-                  className="flex items-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
+                  className="flex min-h-11 justify-center text-center leading-snug items-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
                 >
                   <Upload size={16} aria-hidden /> {t.uploadTxt}
                 </button>
@@ -3699,21 +3700,21 @@ export function App() {
                   type="button"
                   disabled={pdfBusy}
                   onClick={() => pdfInputRef.current?.click()}
-                  className="flex items-center gap-2 rounded-full border border-[var(--accent)] px-3.5 py-2 text-sm font-bold text-[var(--accent)] disabled:opacity-60"
+                  className="flex min-h-11 justify-center text-center leading-snug items-center gap-2 rounded-full border border-[var(--accent)] px-3.5 py-2 text-sm font-bold text-[var(--accent)] disabled:opacity-60"
                 >
                   <FileUp size={16} aria-hidden /> {pdfBusy ? t.pdfReading : t.uploadPdf}
                 </button>
                 <button
                   type="button"
                   onClick={() => camInputRef.current?.click()}
-                  className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]"
+                  className="flex min-h-11 justify-center text-center leading-snug items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]"
                 >
                   <Camera size={18} aria-hidden /> {t.cameraDoc}
                 </button>
                 <button
                   type="button"
                   onClick={() => imgInputRef.current?.click()}
-                  className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
+                  className="flex min-h-11 justify-center text-center leading-snug items-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
                 >
                   <Upload size={16} aria-hidden /> {t.uploadImg}
                 </button>
@@ -4079,6 +4080,15 @@ export function App() {
                       />
                       <span>{ASSISTANT_TEXT[lang].consent}</span>
                     </label>
+                    {assistantConsent && (
+                      <button
+                        type="button"
+                        onClick={() => { setAssistantConsent(false); setAssistantError(""); }}
+                        className="mt-2 flex min-h-11 items-center gap-2 rounded-full border border-[var(--danger)] px-3.5 py-2 text-sm font-bold text-[var(--danger)]"
+                      >
+                        <X size={16} aria-hidden /> {ASSISTANT_TEXT[lang].revokeConsent}
+                      </button>
+                    )}
                     <div className="mt-2 flex gap-2">
                       <input
                         aria-label={ASSISTANT_TEXT[lang].title}
