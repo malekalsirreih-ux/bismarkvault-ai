@@ -74,3 +74,9 @@ test("guardian motion is calm and respects reduced motion", () => {
   assert.match(css, /\.bv-anime-guardian:active img/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.bv-anime-guardian, \.bv-anime-guardian::after \{ animation: none !important; \}/);
 });
+
+test("preview light-surface lock keeps hero and ticker white", () => {
+  assert.match(css, /color-scheme: only light;/);
+  assert.match(css, /\.bv-app \.bv-hero, \.bv-app\.bv-anime \.bv-hero \{[\s\S]*background-color: #fffaf0 !important;/);
+  assert.match(css, /\.bv-app \.bv-news-ticker \{[\s\S]*background-color: #ffffff !important; background-image: none !important; color: #111111 !important;/);
+});

@@ -3122,3 +3122,25 @@ html, body { background: #ffffff; }
   .bv-anime-guardian img { height: min(275px, 42svh); }
   .bv-wordmark { display: none; }
 }
+
+/* Preview light-surface lock (27 Dec 2026): the hero and ticker must stay
+   white/gold in every browser, including forced-dark environments. */
+:root { color-scheme: only light; }
+html, body, .bv-app { background-color: #ffffff !important; color: #111111 !important; }
+.bv-app .bv-hero, .bv-app.bv-anime .bv-hero {
+  background-color: #fffaf0 !important;
+  background-image:
+    radial-gradient(520px 340px at 88% 8%, rgba(243,210,122,.42), transparent 64%),
+    radial-gradient(380px 280px at 4% 96%, rgba(212,160,23,.16), transparent 62%),
+    linear-gradient(180deg, #fffaf0 0%, #ffffff 62%, #fffdf7 100%) !important;
+  color: #111111 !important;
+}
+.bv-app .bv-hero h1, .bv-app .bv-hero-sub, .bv-app .bv-free-note { color: #111111 !important; }
+.bv-app .bv-hero-sub, .bv-app .bv-free-note { color: #424245 !important; }
+.bv-app .bv-news-ticker {
+  background-color: #ffffff !important; background-image: none !important; color: #111111 !important;
+}
+.bv-app .bv-ticker-item { color: #111111 !important; }
+.bv-app .bv-topbar, .bv-app .bv-topbar.is-compact, .bv-app .bv-drawer {
+  background-color: #ffffff !important; background-image: none !important; color: #111111 !important;
+}
