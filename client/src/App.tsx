@@ -2710,16 +2710,37 @@ function characterCountText(t: (typeof T)[Lang], count: number, lang: Lang): str
   return `${formatted} ${noun}`;
 }
 
+// Punctuation spacing: build label/value and dot-joined lines as ONE string.
+// JSX text between expressions (": ", " · ") can lose its spaces when
+// rendered/extracted, gluing e.g. "النوع المكتشف:فاتورة" or "2027·بعد".
+function labeledText(label: string, value: string | number): string {
+  return `${label.trim()}: ${String(value).trim()}`;
+}
+
+function dotJoinedText(parts: (string | number | null | undefined)[]): string {
+  return parts
+    .map((part) => (part == null ? "" : String(part).trim()))
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function deadlineChipText(t: (typeof T)[Lang], lang: Lang, iso: string): string {
+  return dotJoinedText([fmtDate(lang, iso), dueLabel(t, iso)]);
+}
+
 function ratingSummaryText(t: (typeof T)[Lang], average: number, count: number): string {
   const label = count === 1 ? t.feedbackCountOne : t.feedbackCountLabel;
-  return `${t.feedbackAverage}: ${average.toFixed(1)} / 5 · ${count} ${label}`;
+  return dotJoinedText([
+    labeledText(t.feedbackAverage, `${average.toFixed(1)} / 5`),
+    `${count} ${label}`,
+  ]);
 }
 
 function shareCardText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = "en"): string {
   const lines = [
     `BismarkVault AI — ${title}`,
-    `${t.detected}: ${localizeResultLabel(r.detectedType, lang)}`,
-    `${t.riskScore}: ${t.riskLevels[r.overallRisk]}`,
+    labeledText(t.detected, localizeResultLabel(r.detectedType, lang)),
+    labeledText(t.riskScore, t.riskLevels[r.overallRisk]),
     "",
     r.summary,
   ];
@@ -2730,7 +2751,7 @@ function shareCardText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang
   const dated = r.deadlines.filter((d) => d.dueDate);
   if (dated.length > 0) {
     lines.push("", `${t.resultDeadlines}:`);
-    for (const d of dated) lines.push(`- ${localizeKnownResultValue(d.title, lang)}: ${d.dueDate}`);
+    for (const d of dated) lines.push(`- ${labeledText(localizeKnownResultValue(d.title, lang), d.dueDate ?? "")}`);
   }
   lines.push("", t.disclaimer);
   return lines.join("\n");
@@ -2809,13 +2830,13 @@ function reportText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = 
   const lines: string[] = [
     `BismarkVault AI — ${t.resultTitle}`,
     title,
-    `${t.detected}: ${localizeResultLabel(r.detectedType, lang)} | ${t.riskScore}: ${t.riskLevels[r.overallRisk]}`,
+    `${labeledText(t.detected, localizeResultLabel(r.detectedType, lang))} | ${labeledText(t.riskScore, t.riskLevels[r.overallRisk])}`,
     "",
     `## ${t.summary}`,
     r.summary,
     "",
     `## ${t.keyFacts}`,
-    ...r.keyFacts.map((f) => `- ${localizeResultLabel(f.label, lang)}: ${localizeKnownResultValue(f.value, lang)}`),
+    ...r.keyFacts.map((f) => `- ${labeledText(localizeResultLabel(f.label, lang), localizeKnownResultValue(f.value, lang))}`),
     "",
     `## ${t.finance}`,
     ...r.financialFindings.map((f) => `- ${localizeKnownResultValue(f.title, lang)}${f.amount ? ` (${f.amount})` : ""}: ${f.detail}`),
@@ -3628,9 +3649,10 @@ export function App() {
               <ul className="mt-1 space-y-0.5 text-sm">
                 {deadlineAlerts.slice(0, 3).map((d) => (
                   <li key={d.id}>
-                    <span className="font-semibold">{d.title}</span>{" — "}
-                    {daysUntil(d.dueDate) === 0 ? DEADLINE_ALERT[lang].today : daysUntil(d.dueDate) === 1 ? DEADLINE_ALERT[lang].tomorrow : DEADLINE_ALERT[lang].in7}
-                    {" · "}{fmtDate(lang, d.dueDate)}
+                    <bdi>{dotJoinedText([
+                      `${d.title} — ${daysUntil(d.dueDate) === 0 ? DEADLINE_ALERT[lang].today : daysUntil(d.dueDate) === 1 ? DEADLINE_ALERT[lang].tomorrow : DEADLINE_ALERT[lang].in7}`,
+                      fmtDate(lang, d.dueDate),
+                    ])}</bdi>
                   </li>
                 ))}
               </ul>
@@ -4148,18 +4170,18 @@ export function App() {
                     <div className="mt-3 space-y-3" aria-live="polite">
                       {followups.map((f) => (
                         <div key={f.id}>
-                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold">{f.question}</p>
-                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed">{f.answer}</p>
+                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{f.question}</bdi></p>
+                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{f.answer}</bdi></p>
                         </div>
                       ))}
                       {assistantMessages.map((m, i) => (
                         <div key={`${m.question}-${i}`}>
-                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold">{m.question}</p>
-                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed">{m.answer}</p>
+                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{m.question}</bdi></p>
+                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{m.answer}</bdi></p>
                           {m.sourceQuote ? (
                             <blockquote className="mt-2 rounded-lg border-s-4 border-[var(--accent)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
                               <span className="mb-1 block text-xs font-bold text-[var(--dim)]">{ASSISTANT_TEXT[lang].source}</span>
-                              “{m.sourceQuote}”
+                              <bdi>{`“${m.sourceQuote}”`}</bdi>
                             </blockquote>
                           ) : (
                             <p className="mt-2 text-xs font-semibold text-[var(--warn)]">{ASSISTANT_TEXT[lang].noSource}</p>
@@ -4593,7 +4615,7 @@ export function App() {
                         {t.scamVerdicts[scamResult.verdict]}
                       </span>
                       <span className="text-sm font-semibold tabular-nums text-[var(--dim)]">
-                        {t.scamScore}: {scamResult.score}%
+                        <bdi>{labeledText(t.scamScore, `${scamResult.score}%`)}</bdi>
                       </span>
                     </p>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--accent-soft)]" role="img" aria-label={`${t.scamScore}: ${scamResult.score}%`}>
@@ -4728,7 +4750,7 @@ export function App() {
                       <p className="text-sm font-bold text-[var(--accent)]">{t.deadlineLabel}</p>
                       {expResult.deadline && (
                         <p className="mt-1 font-bold tabular-nums">
-                          {fmtDate(lang, expResult.deadline)} · {dueLabel(t, expResult.deadline)}
+                          <bdi>{deadlineChipText(t, lang, expResult.deadline)}</bdi>
                         </p>
                       )}
                       <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{expResult.deadlineDetail}</p>
@@ -5034,20 +5056,20 @@ export function App() {
                                 {t.confidence[item.confidence]}
                               </span>
                               <span className="ms-auto tabular-nums text-[var(--accent)]">
-                                {item.amount} · {item.period}
+                                <bdi>{dotJoinedText([item.amount, item.period])}</bdi>
                               </span>
                             </p>
                             <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-[var(--dim)]">
                               {item.yearlyCost && (
-                                <span className="tabular-nums">{item.yearlyCost} {t.perYear}</span>
+                                <span className="tabular-nums"><bdi>{`${item.yearlyCost} ${t.perYear}`}</bdi></span>
                               )}
                               {item.renewalDate && (
-                                <span>{t.renewal}: {item.renewalDate}</span>
+                                <span><bdi>{labeledText(t.renewal, item.renewalDate)}</bdi></span>
                               )}
-                              <span>{t.sourceDoc}: {item.sourceTitle}</span>
+                              <span><bdi>{labeledText(t.sourceDoc, item.sourceTitle)}</bdi></span>
                             </p>
                             <p className="mt-1.5 text-sm leading-relaxed">
-                              <span className="font-bold text-[var(--ok)]">{t.savingsAction}: </span>
+                              <span className="font-bold text-[var(--ok)]">{`${t.savingsAction}: `}</span>
                               {item.savingsAction}
                             </p>
                           </li>
@@ -5138,7 +5160,7 @@ export function App() {
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                           <span className={`font-bold ${d.status === "done" ? "line-through" : ""}`}>{d.title}</span>
                           <span className="rounded-full px-2 py-0.5 text-xs font-bold tabular-nums" style={{ color, border: `1px solid ${color}` }}>
-                            {fmtDate(lang, d.dueDate)} · {dueLabel(t, d.dueDate)}
+                            <bdi>{deadlineChipText(t, lang, d.dueDate)}</bdi>
                           </span>
                           {d.status === "snoozed" && d.snoozedUntil && (
                             <span className="text-xs font-semibold text-[var(--dim)]">
@@ -5421,10 +5443,10 @@ export function App() {
                         <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-[var(--dim)]">{item.summary}</span>
                         <span className="mt-2 flex flex-wrap gap-2 text-xs">
                           <span className="rounded-full px-2 py-0.5 font-bold" style={{ color: riskColor(item.overallRisk), border: `1px solid ${riskColor(item.overallRisk)}` }}>
-                            {t.riskScore}: {t.riskLevels[item.overallRisk]}
+                            <bdi>{labeledText(t.riskScore, t.riskLevels[item.overallRisk])}</bdi>
                           </span>
                           <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--dim)]">
-                            {item.riskCount} {t.risks} · {item.actionCount} {t.steps}
+                            <bdi>{dotJoinedText([`${item.riskCount} ${t.risks}`, `${item.actionCount} ${t.steps}`])}</bdi>
                           </span>
                           <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--dim)]">
                             {item.sourceKind === "image" ? t.imageDoc : item.sourceKind === "pdf" ? t.pdfDoc : t.textDoc}
@@ -5581,7 +5603,7 @@ export function App() {
                         <span className="min-w-0 flex-1">
                           <span className="block whitespace-pre-wrap text-sm leading-relaxed">{f.comment || "—"}</span>
                           <span className="mt-0.5 block text-xs text-[var(--dim)]">
-                            <span aria-hidden><LangFlag lang={f.language} /></span> {LANG_NAMES[f.language]} · {t.countries[f.country]} · {new Date(f.createdAt).toLocaleDateString(LOCALES[lang])}
+                            <span aria-hidden><LangFlag lang={f.language} /></span>{" "}<bdi>{dotJoinedText([LANG_NAMES[f.language], t.countries[f.country], new Date(f.createdAt).toLocaleDateString(LOCALES[lang])])}</bdi>
                           </span>
                         </span>
                         <button
@@ -5845,7 +5867,7 @@ function ResultView({
           <ModuleNote id="result" lang={lang} />
           {r.detectedType && (
             <p className="mt-1 text-sm text-[var(--dim)]">
-              {t.detected}:{" "}<bdi className="font-semibold text-[var(--text)]">{localizeResultLabel(r.detectedType, lang)}</bdi>
+              <bdi>{labeledText(t.detected, localizeResultLabel(r.detectedType, lang))}</bdi>
             </p>
           )}
         </div>
@@ -6041,7 +6063,7 @@ function ResultView({
                 <span className="flex flex-wrap items-baseline gap-2 font-bold">
                   <bdi>{localizeKnownResultValue(a.title, lang)}</bdi>
                   <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
-                    {t.priority[a.priority]}{a.dueHint ? <>{" · "}<bdi>{localizeKnownResultValue(a.dueHint, lang)}</bdi></> : ""}
+                    <bdi>{dotJoinedText([t.priority[a.priority], a.dueHint ? localizeKnownResultValue(a.dueHint, lang) : null])}</bdi>
                   </span>
                 </span>
                 <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]"><bdi>{a.detail}</bdi></span>
@@ -6079,7 +6101,7 @@ function ResultView({
                       border: `1px solid ${daysUntil(d.dueDate) < 0 ? "var(--danger)" : daysUntil(d.dueDate) <= 7 ? "var(--warn)" : "var(--ok)"}`,
                     }}
                   >
-                    {fmtDate(lang, d.dueDate)} · {dueLabel(t, d.dueDate)}
+                    <bdi>{deadlineChipText(t, lang, d.dueDate)}</bdi>
                   </span>
                 )}
                 <span className="w-full text-sm leading-relaxed text-[var(--dim)]"><bdi>{d.detail}</bdi></span>

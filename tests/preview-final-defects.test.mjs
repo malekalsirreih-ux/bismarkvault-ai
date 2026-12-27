@@ -23,13 +23,14 @@ test("known result labels relabel after a UI language switch", () => {
   assert.match(app, /"فاتورة", "invoice", "rechnung", "factura", "facture", "fatura"/);
   assert.match(app, /localizeResultLabel\(r\.detectedType, lang\)/);
   assert.match(app, /localizeResultLabel\(f\.label, lang\)/);
-  assert.match(app, /\{t\.detected\}:\{" "\}<bdi/);
+  assert.match(app, /<bdi>\{labeledText\(t\.detected, localizeResultLabel\(r\.detectedType, lang\)\)\}<\/bdi>/);
 });
 
 test("rating summary keeps spaces and singular/plural in six languages", () => {
   assert.equal((app.match(/feedbackCountOne:/g) ?? []).length, 6);
   assert.equal((app.match(/feedbackCountLabel:/g) ?? []).length, 6);
-  assert.match(app, /return `\$\{t\.feedbackAverage\}: \$\{average\.toFixed\(1\)\} \/ 5 · \$\{count\} \$\{label\}`;/);
+  assert.match(app, /labeledText\(t\.feedbackAverage, `\$\{average\.toFixed\(1\)\} \/ 5`\)/);
+  assert.match(app, /return dotJoinedText\(\[/);
   assert.match(app, /<span>\{ratingSummaryText\(t, ratingSummaryQuery\.data\.average, ratingSummaryQuery\.data\.count\)\}<\/span>/);
 });
 
