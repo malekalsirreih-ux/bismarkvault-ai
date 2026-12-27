@@ -41,3 +41,12 @@ test("anime guardian is shorter, clearer, and first-screen sized", () => {
   assert.match(css, /\.bv-anime-guardian img \{[\s\S]*height: clamp\(320px, 52svh, 430px\);[\s\S]*aspect-ratio: 4 \/ 5;[\s\S]*filter: contrast\(1\.10\) saturate\(1\.14\)/);
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.bv-anime-guardian img \{ height: min\(340px, 46svh\);/);
 });
+
+test("phone preview repair keeps light readable opaque surfaces", () => {
+  assert.match(css, /Phone Preview repair[\s\S]*html, body, \.bv-app, \.bv-main \{ background: #ffffff !important; color: #111111 !important; \}/);
+  assert.match(css, /\.bv-hero, \.bv-anime \.bv-hero \{[\s\S]*linear-gradient\(180deg, #fffaf0/);
+  assert.match(css, /\.bv-news-ticker \{[\s\S]*background: #ffffff !important; color: #111111 !important;[\s\S]*mask-image: none !important;/);
+  assert.match(css, /\.bv-topbar, \.bv-topbar\.is-compact, \.bv-drawer \{[\s\S]*background: #ffffff !important;[\s\S]*backdrop-filter: none !important;/);
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.bv-anime \.bv-hero-grid \{[\s\S]*grid-template-columns: minmax\(0, 1\.12fr\) minmax\(132px, \.88fr\) !important;/);
+  assert.match(css, /\.bv-anime-guardian img \{[\s\S]*height: min\(300px, 42svh\) !important;/);
+});
