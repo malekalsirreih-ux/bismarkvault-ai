@@ -465,7 +465,7 @@ const T = {
     types: { auto: "اكتشاف تلقائي", contract: "عقد", invoice: "فاتورة", letter: "خطاب رسمي", other: "أخرى" },
     focuses: { full: "شامل", financial: "مالي", legal: "قانوني", actions: "إجراءات ومهل" },
     pasteLabel: "الصق نص المستند", pastePh: "الصق نص العقد أو الفاتورة أو الخطاب كاملًا…",
-    chars: "حرف", uploadTxt: "رفع ملف نصي", uploadImg: "رفع صورة مستند", cameraDoc: "صوّر ورقة أو ملفًا بالكاميرا", retakePhoto: "إعادة التصوير",
+    charOne: "حرف", charOther: "أحرف", uploadTxt: "رفع ملف نصي", uploadImg: "رفع صورة مستند", cameraDoc: "صوّر ورقة أو ملفًا بالكاميرا", retakePhoto: "إعادة التصوير",
     removeImg: "إزالة الصورة", sample: "جرّب نموذجًا جاهزًا",
     samples: { invoice: "فاتورة برسوم تأخير", contract: "عقد ببنود خطرة", letter: "خطاب رسمي بمهلة" },
     saveLabel: "حفظ في القبو", saveHint: "غير مفعّل افتراضيًا للخصوصية. فعّله فقط إن أردت حفظ التحليل في القبو.",
@@ -676,7 +676,7 @@ const T = {
     types: { auto: "Auto-detect", contract: "Contract", invoice: "Invoice", letter: "Official letter", other: "Other" },
     focuses: { full: "Full", financial: "Financial", legal: "Legal", actions: "Actions & deadlines" },
     pasteLabel: "Paste the document text", pastePh: "Paste the full contract, invoice, or letter here… The more complete the text, the sharper the analysis.",
-    chars: "chars", uploadTxt: "Upload text file", uploadImg: "Upload document image", cameraDoc: "Photograph a paper or file", retakePhoto: "Retake photo",
+    charOne: "character", charOther: "characters", uploadTxt: "Upload text file", uploadImg: "Upload document image", cameraDoc: "Photograph a paper or file", retakePhoto: "Retake photo",
     removeImg: "Remove image", sample: "Try a ready-made sample",
     samples: { invoice: "Invoice with late fees", contract: "Contract with risky clauses", letter: "Official letter with deadline" },
     saveLabel: "Save to vault", saveHint: "Off by default for privacy. Turn it on only if you want this analysis saved in the Vault.",
@@ -887,7 +887,7 @@ const T = {
     types: { auto: "Automatisch erkennen", contract: "Vertrag", invoice: "Rechnung", letter: "Behördenbrief", other: "Sonstiges" },
     focuses: { full: "Umfassend", financial: "Finanziell", legal: "Rechtlich", actions: "Schritte & Fristen" },
     pasteLabel: "Dokumenttext einfügen", pastePh: "Fügen Sie hier den vollständigen Vertrag, die Rechnung oder den Brief ein… Je vollständiger der Text, desto genauer die Analyse.",
-    chars: "Zeichen", uploadTxt: "Textdatei hochladen", uploadImg: "Dokumentbild hochladen", cameraDoc: "Blatt oder Akte fotografieren", retakePhoto: "Foto erneut aufnehmen",
+    charOne: "Zeichen", charOther: "Zeichen", uploadTxt: "Textdatei hochladen", uploadImg: "Dokumentbild hochladen", cameraDoc: "Blatt oder Akte fotografieren", retakePhoto: "Foto erneut aufnehmen",
     removeImg: "Bild entfernen", sample: "Fertiges Beispiel testen",
     samples: { invoice: "Rechnung mit Verzugsgebühren", contract: "Vertrag mit riskanten Klauseln", letter: "Behördenbrief mit Frist" },
     saveLabel: "Im Tresor speichern", saveHint: "Aus Datenschutzgründen standardmäßig aus. Nur einschalten, wenn diese Analyse im Tresor gespeichert werden soll.",
@@ -1115,7 +1115,7 @@ const T = {
     },
     pasteLabel: "Pega el texto del documento",
     pastePh: "Pega aquí el contrato, la factura o la carta completa… Cuanto más completo sea el texto, más preciso será el análisis.",
-    chars: "caracteres",
+    charOne: "carácter", charOther: "caracteres",
     uploadTxt: "Subir archivo de texto",
     uploadImg: "Subir imagen del documento", cameraDoc: "Fotografiar una hoja o archivo", retakePhoto: "Repetir foto",
     removeImg: "Eliminar imagen",
@@ -1583,7 +1583,7 @@ const T = {
     },
     pasteLabel: "Collez le texte du document",
     pastePh: "Collez ici le contrat, la facture ou le courrier en entier… Plus le texte est complet, plus l’analyse est précise.",
-    chars: "caractères",
+    charOne: "caractère", charOther: "caractères",
     uploadTxt: "Importer un fichier texte",
     uploadImg: "Importer une image du document", cameraDoc: "Photographier une feuille ou un dossier", retakePhoto: "Reprendre la photo",
     removeImg: "Retirer l’image",
@@ -2051,7 +2051,7 @@ const T = {
     },
     pasteLabel: "Belge metnini yapıştırın",
     pastePh: "Sözleşmenin, faturanın veya yazının tamamını buraya yapıştırın… Metin ne kadar eksiksiz olursa analiz o kadar isabetli olur.",
-    chars: "karakter",
+    charOne: "karakter", charOther: "karakter",
     uploadTxt: "Metin dosyası yükleyin",
     uploadImg: "Belge görseli yükleyin", cameraDoc: "Kağıt veya dosya fotoğraflayın", retakePhoto: "Fotoğrafı yeniden çekin",
     removeImg: "Görseli kaldırın",
@@ -2695,6 +2695,19 @@ function localizeResultLabel(value: string, lang: Lang): string {
     }),
   );
   return contained ? contained.labels[lang] : value.trim();
+}
+
+function characterCountText(t: (typeof T)[Lang], count: number, lang: Lang): string {
+  const locale = { ar: "ar-EG-u-nu-latn", en: "en-US", de: "de-DE", es: "es-ES", fr: "fr-FR", tr: "tr-TR" }[lang];
+  const formatted = new Intl.NumberFormat(locale).format(count);
+  let noun: string = count === 1 || (lang === "fr" && count === 0) ? t.charOne : t.charOther;
+  if (lang === "ar") {
+    if (count <= 2) noun = "حرف";
+    else if (count <= 10) noun = "أحرف";
+    else if (count <= 99) noun = "حرفًا";
+    else noun = "حرف";
+  }
+  return `${formatted} ${noun}`;
 }
 
 function ratingSummaryText(t: (typeof T)[Lang], average: number, count: number): string {
@@ -3769,7 +3782,7 @@ export function App() {
                 />
               </label>
               <p className="mt-1 text-end text-xs tabular-nums text-[var(--dim)]">
-                {text.length.toLocaleString()} {t.chars}
+                <bdi>{characterCountText(t, text.length, lang)}</bdi>
               </p>
 
               {image && (

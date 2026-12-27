@@ -99,3 +99,22 @@ test("language switching alone preserves analysis consent in both directions", (
   const sample = app.slice(app.indexOf("function loadSample"), app.indexOf("const items = history.data"));
   assert.match(sample, /setAiConsent\(false\)/);
 });
+
+test("character counter keeps a space and correct singular/plural in six languages", () => {
+  assert.equal((app.match(/charOne: "/g) ?? []).length, 6);
+  assert.equal((app.match(/charOther: "/g) ?? []).length, 6);
+  for (const pair of [
+    'charOne: "حرف", charOther: "أحرف"',
+    'charOne: "character", charOther: "characters"',
+    'charOne: "Zeichen", charOther: "Zeichen"',
+    'charOne: "carácter", charOther: "caracteres"',
+    'charOne: "caractère", charOther: "caractères"',
+    'charOne: "karakter", charOther: "karakter"',
+  ]) assert.ok(app.includes(pair), pair);
+  assert.match(app, /function characterCountText\(t: \(typeof T\)\[Lang\], count: number, lang: Lang\): string/);
+  assert.match(app, /return `\$\{formatted\} \$\{noun\}`;/);
+  assert.match(app, /<bdi>\{characterCountText\(t, text\.length, lang\)\}<\/bdi>/);
+  assert.doesNotMatch(app, /\{text\.length\.toLocaleString\(\)\} \{t\.chars\}/);
+  assert.match(app, /else if \(count <= 10\) noun = "أحرف";/);
+  assert.match(app, /else if \(count <= 99\) noun = "حرفًا";/);
+});
