@@ -164,7 +164,7 @@ function AnalogClock({ now }: { now: Date }) {
   const sp = point(s * 6, 38);
   const tail = point(s * 6 + 180, 10);
   return (
-    <svg viewBox="0 0 100 100" className="bv-analog-clock" role="img" aria-label={now.toLocaleTimeString()}>
+    <svg viewBox="0 0 100 100" className="bv-analog-clock" role="img" aria-label={now.toLocaleTimeString("en-GB")}>
       <circle className="bv-clock-face" cx="50" cy="50" r="47" />
       <circle className="bv-clock-ring" cx="50" cy="50" r="46.2" />
       <circle className="bv-clock-inner-ring" cx="50" cy="50" r="41.5" />
@@ -210,12 +210,12 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
   }, []);
   const offset = useMemo(() => {
     try {
-      const parts = new Intl.DateTimeFormat(locale, { timeZoneName: "shortOffset" }).formatToParts(now);
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZoneName: "shortOffset" }).formatToParts(now);
       return parts.find((p) => p.type === "timeZoneName")?.value ?? "";
     } catch { return ""; }
     // offset only changes with DST; recompute hourly is plenty
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale, Math.floor(now.getTime() / 3600000)]);
+  }, [Math.floor(now.getTime() / 3600000)]);
 
   // ---- weather state ----
   const [loc, setLoc] = useState<SavedLoc | null>(() => loadSavedLoc());
@@ -227,9 +227,9 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
   const [searchError, setSearchError] = useState("");
 
   const weatherQuery = useQuery({
-    queryKey: ["weather", loc?.lat, loc?.lon, lang],
+    queryKey: ["weather", loc?.lat, loc?.lon, "en"],
     queryFn: () => api.getWeather({
-      lat: loc?.lat ?? 0, lon: loc?.lon ?? 0, language: lang,
+      lat: loc?.lat ?? 0, lon: loc?.lon ?? 0, language: "en",
       timezone: tz, cityName: loc?.city ?? null,
     }),
     enabled: loc !== null,
@@ -238,9 +238,9 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
   const weather = weatherQuery.data?.weather ?? null;
 
   const searchMut = useMutation({
-    mutationFn: (query: string) => api.searchCity({ query, language: lang }),
+    mutationFn: (query: string) => api.searchCity({ query, language: "en" }),
     onSuccess: (data) => { setPlaces(data.places); setSearchError(""); },
-    onError: () => { setPlaces([]); setSearchError(d.noCity); },
+    onError: () => { setPlaces([]); setSearchError(DASH.en.noCity); },
   });
 
   function saveLoc(next: SavedLoc) {
@@ -319,10 +319,10 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
     setViewM(next.getMonth());
   }
 
-  const timeText = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  const timeText = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
   }).format(now);
-  const dateText = new Intl.DateTimeFormat(locale, {
+  const dateText = new Intl.DateTimeFormat("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   }).format(now);
 
@@ -338,9 +338,9 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
     >
       <div className="grid lg:grid-cols-[1.05fr_1.15fr_1fr]">
         {/* ---- Clock ---- */}
-        <div className="bv-dash-cell">
-          <p className={sectionTitle}>{d.clockLabel}</p>
-          <ModuleNote id="clock" lang={lang} />
+        <div className="bv-dash-cell" dir="ltr" lang="en">
+          <p className={sectionTitle}>{DASH.en.clockLabel}</p>
+          <ModuleNote id="clock" lang="en" />
           <div className="bv-clock-wrap">
             <AnalogClock now={now} />
             <div className="bv-clock-copy min-w-0">
@@ -356,20 +356,20 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
         </div>
 
         {/* ---- Weather ---- */}
-        <div className="bv-dash-cell">
+        <div className="bv-dash-cell" dir="ltr" lang="en">
           <div className="flex items-center justify-between gap-2">
-            <p className={sectionTitle}>{d.weatherLabel}</p>
+            <p className={sectionTitle}>{DASH.en.weatherLabel}</p>
             {loc && weather && (
-              <button type="button" aria-label={d.refresh} onClick={() => weatherQuery.refetch()}
+              <button type="button" aria-label={DASH.en.refresh} onClick={() => weatherQuery.refetch()}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--dim)]">
                 <RefreshCw size={14} className={weatherQuery.isFetching ? "animate-spin" : ""} aria-hidden />
               </button>
             )}
           </div>
-          <ModuleNote id="weather" lang={lang} />
+          <ModuleNote id="weather" lang="en" />
 
           {loc && weatherQuery.isPending && (
-            <p className="mt-4 text-sm text-[var(--dim)]">{d.locating}</p>
+            <p className="mt-4 text-sm text-[var(--dim)]">{DASH.en.locating}</p>
           )}
 
           {loc && !weatherQuery.isPending && weather && (
@@ -382,25 +382,25 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 truncate text-sm font-bold">
                     <MapPin size={14} className="shrink-0 text-[var(--accent)]" aria-hidden />
-                    {weather.city ?? d.yourLocation}
+                    {weather.city ?? DASH.en.yourLocation}
                   </p>
-                  <p className="text-sm text-[var(--dim)]">{d.conditions[weather.current.condition]}</p>
+                  <p className="text-sm text-[var(--dim)]">{DASH.en.conditions[weather.current.condition]}</p>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--dim)]">
                 {weather.current.feelsLike !== null && (
                   <span className="flex items-center gap-1">
-                    <Thermometer size={13} aria-hidden /> {d.feelsLike} <span dir="ltr" className="tabular-nums">{weather.current.feelsLike}°</span>
+                    <Thermometer size={13} aria-hidden /> {DASH.en.feelsLike} <span dir="ltr" className="tabular-nums">{weather.current.feelsLike}°</span>
                   </span>
                 )}
                 {weather.current.humidity !== null && (
                   <span className="flex items-center gap-1">
-                    <Droplets size={13} aria-hidden /> {d.humidity} <span dir="ltr" className="tabular-nums">{weather.current.humidity}%</span>
+                    <Droplets size={13} aria-hidden /> {DASH.en.humidity} <span dir="ltr" className="tabular-nums">{weather.current.humidity}%</span>
                   </span>
                 )}
                 {weather.current.windKmh !== null && (
                   <span className="flex items-center gap-1">
-                    <Wind size={13} aria-hidden /> {d.wind} <span dir="ltr" className="tabular-nums">{weather.current.windKmh} km/h</span>
+                    <Wind size={13} aria-hidden /> {DASH.en.wind} <span dir="ltr" className="tabular-nums">{weather.current.windKmh} km/h</span>
                   </span>
                 )}
               </div>
@@ -410,8 +410,8 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
                     <div key={day.date} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-2 text-center">
                       <p className="text-xs font-bold capitalize">
                         {day.date === todayIso
-                          ? d.today
-                          : new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(`${day.date}T00:00:00`))}
+                          ? DASH.en.today
+                          : new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(new Date(`${day.date}T00:00:00`))}
                       </p>
                       <div className="my-1 flex justify-center">
                         <ConditionIcon condition={day.condition} isDay size={22} />
@@ -430,14 +430,14 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
               )}
               <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--dim)]">
                 {weather.stale
-                  ? d.staleNote
-                  : `${d.updated} ${new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(weather.observedAt))}`}
+                  ? DASH.en.staleNote
+                  : `${DASH.en.updated} ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(weather.observedAt))}`}
                 {" · "}{weather.source === "open-meteo" ? "Open-Meteo" : "MET Norway"}
               </p>
               {!showSearch && (
                 <button type="button" onClick={() => setShowSearch(true)}
                   className="mt-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-2">
-                  {d.changeCity}
+                  {DASH.en.changeCity}
                 </button>
               )}
             </div>
@@ -445,38 +445,38 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
 
           {loc && !weatherQuery.isPending && !weather && (
             <div className="mt-3">
-              <p className="text-sm text-[var(--dim)]">{d.weatherError}</p>
+              <p className="text-sm text-[var(--dim)]">{DASH.en.weatherError}</p>
               <button type="button" onClick={() => weatherQuery.refetch()} className={`${goldBtn} mt-2`}>
-                <RefreshCw size={15} aria-hidden /> {d.retry}
+                <RefreshCw size={15} aria-hidden /> {DASH.en.retry}
               </button>
             </div>
           )}
 
           {(!loc || showSearch) && (
             <div className="mt-3">
-              {denied && <p className="mb-2.5 text-sm leading-relaxed text-[var(--dim)]">{d.denied}</p>}
+              {denied && <p className="mb-2.5 text-sm leading-relaxed text-[var(--dim)]">{DASH.en.denied}</p>}
               {!loc && (
                 <button type="button" onClick={useMyLocation} disabled={locating} className={`${goldBtn} w-full`}>
-                  <LocateFixed size={16} aria-hidden /> {locating ? d.locating : d.useLocation}
+                  <LocateFixed size={16} aria-hidden /> {locating ? DASH.en.locating : DASH.en.useLocation}
                 </button>
               )}
               <div className="mt-2.5 flex gap-2">
                 <input
-                  aria-label={d.searchCityPh}
+                  aria-label={DASH.en.searchCityPh}
                   value={cityQuery}
                   {...FIELDS.searchCity.query}
                   onChange={(e) => setCityQuery(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") submitSearch(); }}
-                  placeholder={d.searchCityPh}
+                  placeholder={DASH.en.searchCityPh}
                   className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm"
                 />
                 <button type="button" onClick={submitSearch} disabled={searchMut.isPending} className={ghostBtn}>
-                  <Search size={15} aria-hidden /> {searchMut.isPending ? d.searching : d.search}
+                  <Search size={15} aria-hidden /> {searchMut.isPending ? DASH.en.searching : DASH.en.search}
                 </button>
               </div>
               {searchError && <p className="mt-2 text-sm text-[var(--danger)]">{searchError}</p>}
               {places !== null && places.length === 0 && !searchError && (
-                <p className="mt-2 text-sm text-[var(--dim)]">{d.noCity}</p>
+                <p className="mt-2 text-sm text-[var(--dim)]">{DASH.en.noCity}</p>
               )}
               {places !== null && places.length > 0 && (
                 <ul className="mt-2 divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
@@ -500,7 +500,7 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
               {loc && showSearch && (
                 <button type="button" onClick={() => { setShowSearch(false); setPlaces(null); }}
                   className="mt-2 text-xs font-semibold text-[var(--dim)] underline underline-offset-2">
-                  {d.changeCity} ✕
+                  {DASH.en.changeCity} ✕
                 </button>
               )}
             </div>

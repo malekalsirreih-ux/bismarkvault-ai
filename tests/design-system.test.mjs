@@ -50,4 +50,16 @@ test("clock is white, gold, clear, and reduced-motion aware", async () => {
   assert.match(css, /\.bv-clock-face \{ fill: #ffffff; \}/);
   assert.match(css, /\.bv-clock-ring \{[^}]*stroke: var\(--bv-gold\)/);
   assert.match(css, /\.bv-clock-digital \{[^}]*tabular-nums/);
+  assert.match(dashboard, /<p dir="ltr" className="bv-clock-digital/);
+  assert.match(css, /\.bv-clock-wrap \{[^}]*grid-template-columns: auto minmax\(0, 1fr\)/);
+  assert.match(css, /\.bv-clock-wrap \{[^}]*container-type: inline-size/);
+  assert.match(css, /\.bv-clock-digital \{[^}]*direction: ltr;[^}]*max-width: 100%;[^}]*font-size: clamp\(22px, 11cqw, 38px\)/);
+  assert.match(dashboard, /<div className="bv-dash-cell" dir="ltr" lang="en">\s*<p className=\{sectionTitle\}>\{DASH\.en\.clockLabel\}/);
+  assert.match(dashboard, /const timeText = new Intl\.DateTimeFormat\("en-GB"/);
+  assert.match(dashboard, /const dateText = new Intl\.DateTimeFormat\("en-GB"/);
+  assert.match(dashboard, /<ModuleNote id="clock" lang="en" \/>/);
+  assert.match(dashboard, /DASH\.en\.weatherLabel/);
+  assert.match(dashboard, /<ModuleNote id="weather" lang="en" \/>/);
+  assert.match(dashboard, /api\.getWeather\(\{[^}]*language: "en"/s);
+  assert.match(dashboard, /api\.searchCity\(\{ query, language: "en" \}\)/);
 });
