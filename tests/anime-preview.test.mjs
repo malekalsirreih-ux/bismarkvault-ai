@@ -42,11 +42,35 @@ test("anime guardian is shorter, clearer, and first-screen sized", () => {
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.bv-anime-guardian img \{ height: min\(340px, 46svh\);/);
 });
 
-test("phone preview repair keeps light readable opaque surfaces", () => {
-  assert.match(css, /Phone Preview repair[\s\S]*html, body, \.bv-app, \.bv-main \{ background: #ffffff !important; color: #111111 !important; \}/);
+test("light surfaces are light at the source, not by a stacked repair layer", () => {
+  // The file no longer opens with a dark theme or dark glass surfaces.
+  assert.doesNotMatch(css, /color-scheme: dark/);
+  assert.doesNotMatch(css, /--bg: #0a0908/);
+  assert.doesNotMatch(css, /#0d0b08|#080706/);
+  assert.doesNotMatch(css, /background: rgba\(0,0,0,\.42\)/);
+  assert.doesNotMatch(css, /Phone Preview repair/);
+  // Nested result sections, articles and inputs are light with dark text.
+  assert.match(css, /section section\[aria-label\][\s\S]*background: linear-gradient\(160deg, #ffffff, #fdfcf8\) !important;/);
+  assert.match(css, /\.bv-main input, \.bv-main select, \.bv-main textarea \{[\s\S]*background: #ffffff !important; color: #111111;/);
+  assert.match(css, /html, body \{ background: #ffffff; \}/);
   assert.match(css, /\.bv-hero, \.bv-anime \.bv-hero \{[\s\S]*linear-gradient\(180deg, #fffaf0/);
-  assert.match(css, /\.bv-news-ticker \{[\s\S]*background: #ffffff !important; color: #111111 !important;[\s\S]*mask-image: none !important;/);
-  assert.match(css, /\.bv-topbar, \.bv-topbar\.is-compact, \.bv-drawer \{[\s\S]*background: #ffffff !important;[\s\S]*backdrop-filter: none !important;/);
-  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.bv-anime \.bv-hero-grid \{[\s\S]*grid-template-columns: minmax\(0, 1\.12fr\) minmax\(132px, \.88fr\) !important;/);
-  assert.match(css, /\.bv-anime-guardian img \{[\s\S]*height: min\(300px, 42svh\) !important;/);
+  // Reveal animation never leaves result text faint.
+  assert.doesNotMatch(css, /opacity: \.35; transform: translateY\(10px\)/);
+});
+
+test("phone header fits one row and ticker stays inside the column", () => {
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.bv-lang button > span:last-child \{ display: none; \}/);
+  assert.match(css, /\.bv-news-ticker \{ width: 100%; box-sizing: border-box;/);
+  assert.match(css, /\.bv-ticker-track, \.bv-ticker-group \{ direction: ltr; \}/);
+  assert.match(css, /scroll-margin-top: 82px;/);
+  assert.match(css, /\.bv-anime \.bv-hero-grid \{[\s\S]*grid-template-columns: minmax\(0, 1\.12fr\) minmax\(132px, \.88fr\);/);
+  assert.match(css, /\.bv-anime-guardian img \{[\s\S]*height: min\(310px, 44svh\);/);
+});
+
+test("guardian motion is calm and respects reduced motion", () => {
+  assert.match(css, /@keyframes bv-guardian-breathe/);
+  assert.match(css, /@keyframes bv-guardian-sheen/);
+  assert.match(css, /\.bv-anime-guardian:hover img/);
+  assert.match(css, /\.bv-anime-guardian:active img/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.bv-anime-guardian, \.bv-anime-guardian::after \{ animation: none !important; \}/);
 });
