@@ -3353,3 +3353,95 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
     background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText;
   }
 }
+
+/* Storm Dragon structural first-screen layout (27 Dec 2026, second repair).
+   The artwork is the hero surface itself: copy and the four seals live in a
+   grid over it, sized so title, actions and seals are all inside the first
+   desktop screen (1920x959) with Bismarck's face, helmet, dragon and brake
+   uncovered on the open side. No tall image block above the content. */
+.bv-news-ticker { margin-top: 10px; mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
+.bv-mode-toggle { margin-top: 8px; }
+.bv-app.bv-anime .bv-hero {
+  box-sizing: border-box;
+  height: min(740px, calc(100svh - 196px));
+  min-height: 560px;
+  padding: 20px clamp(20px, 3vw, 44px);
+  overflow: hidden;
+}
+.bv-app.bv-anime .bv-hero-grid {
+  height: 100%; min-height: 0;
+  max-width: 1560px;
+  grid-template-columns: minmax(0, 604px) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "copy ." "seals .";
+  align-content: space-between;
+  gap: 14px clamp(20px, 3vw, 44px);
+}
+.bv-app.bv-anime .bv-hero-copy { grid-area: copy; align-self: start; max-width: 604px; padding: 20px 22px; }
+.bv-app.bv-anime .bv-hero-eyebrow { margin-bottom: 8px; }
+.bv-app.bv-anime .bv-free-note { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; }
+.bv-app.bv-anime .bv-hero h1 { font-size: clamp(40px, 2.9vw, 54px); line-height: 1.14; max-width: 16ch; }
+[dir="rtl"] .bv-app.bv-anime .bv-hero h1 { font-size: clamp(38px, 2.7vw, 50px); line-height: 1.3; }
+.bv-app.bv-anime .bv-hero-sub { margin-top: 10px; font-size: 15.5px; line-height: 1.55; }
+.bv-app.bv-anime .bv-hero-actions { margin-top: 14px; }
+.bv-app.bv-anime .bv-hero-limit { margin-top: 10px; }
+.bv-storm-seals {
+  grid-area: seals; align-self: end; justify-self: stretch;
+  width: 100%; max-width: 604px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.bv-storm-seals > div { min-height: 70px; padding: 10px 12px; }
+.bv-storm-seals strong { font-size: clamp(14px, 1.05vw, 17px); }
+.bv-storm-seals .bv-anime-chip,
+.bv-storm-seals .bv-anime-name { min-height: 30px; padding: 5px 10px; font-size: 12px; }
+.bv-storm-dragon img { object-position: 64% 36%; }
+[dir="rtl"] .bv-storm-dragon img { object-position: 36% 36%; }
+
+/* Formal hero: compact enough that the analyze button and the delay-cost
+   chip are not cut at the bottom of the first desktop screen. */
+.bv-app:not(.bv-anime) .bv-hero { padding-block: 26px 30px; }
+.bv-app:not(.bv-anime) .bv-hero h1 { font-size: clamp(46px, 4.6vw, 76px); }
+[dir="rtl"] .bv-app:not(.bv-anime) .bv-hero h1 { font-size: clamp(42px, 4.2vw, 68px); }
+.bv-app:not(.bv-anime) .bv-hero-sub { margin-top: 14px; }
+.bv-app:not(.bv-anime) .bv-hero-actions { margin-top: 20px; }
+.bv-app:not(.bv-anime) .bv-hero-limit { margin-top: 14px; }
+.bv-app:not(.bv-anime) .bv-hero-stage { min-height: 384px; }
+.bv-app:not(.bv-anime) .bv-hero-chip-c { bottom: 0; }
+
+/* Header at narrow/zoomed widths: never Menu plus the full nav together,
+   and language buttons stay flag-only until there is room for full names,
+   so Arabic and English labels cannot overlap. */
+@media (max-width: 1679px) {
+  .bv-topbar .bv-lang button { min-width: 44px; padding-inline: 6px; }
+  .bv-topbar .bv-lang button > span:last-child { display: none; }
+}
+@media (min-width: 1440px) {
+  .bv-topbar .bv-menu-btn { display: none; }
+}
+
+@media (max-width: 900px) {
+  .bv-app.bv-anime .bv-hero {
+    height: min(720px, calc(100svh - 184px));
+    min-height: 600px;
+    padding: 16px 14px;
+    background: #05070d !important; color: #ffffff !important;
+  }
+  .bv-app.bv-anime .bv-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "copy" "." "seals";
+    align-content: stretch;
+    gap: 12px;
+  }
+  .bv-app.bv-anime .bv-hero-copy { max-width: none; padding: 16px; }
+  .bv-app.bv-anime .bv-hero h1,
+  [dir="rtl"] .bv-app.bv-anime .bv-hero h1 { font-size: clamp(32px, 9vw, 40px); max-width: 15ch; }
+  .bv-app.bv-anime .bv-hero-sub { font-size: 14.5px; line-height: 1.55; }
+  .bv-app.bv-anime .bv-hero-actions { margin-top: 12px; }
+  .bv-storm-seals { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bv-storm-seals > div { min-height: 64px; padding: 9px 12px; }
+  .bv-storm-dragon img { object-position: 56% 52%; }
+  [dir="rtl"] .bv-storm-dragon img { object-position: 44% 52%; }
+  .bv-app:not(.bv-anime) .bv-hero-stage { min-height: 372px; }
+}

@@ -302,13 +302,13 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
 
 
 /* Storm Dragon direction approved by Malek: Preview default, Formal remains available. */
-const ANIME_TEXT: Record<Lang, { label: string; formal: string; anime: string; note: string; guardian: string; protectedDoc: string; control: string; yours: string; emergency: string; emergencySub: string; stop: string }> = {
-  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "تنين العاصفة", note: "اتجاه معتمد للمعاينة — الرسمي متاح دائمًا", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", control: "السيطرة", yours: "لك", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة" },
-  en: { label: "Page style", formal: "Formal", anime: "Storm Dragon", note: "Approved Preview direction — Formal remains available", guardian: "Bismarck, the guardian", protectedDoc: "Protected document", control: "Control", yours: "Yours", emergency: "Emergency stop", emergencySub: "Pause AI actions instantly. You hold the brake.", stop: "Open Control Center" },
-  de: { label: "Seitenstil", formal: "Formell", anime: "Sturmdrache", note: "Genehmigte Vorschau — Formell bleibt verfügbar", guardian: "Bismarck, der Wächter", protectedDoc: "Geschütztes Dokument", control: "Kontrolle", yours: "Ihre", emergency: "Notstopp", emergencySub: "KI-Aktionen sofort pausieren. Sie halten die Bremse.", stop: "Kontrollzentrum öffnen" },
-  es: { label: "Estilo de página", formal: "Formal", anime: "Dragón de tormenta", note: "Dirección aprobada en vista previa — Formal sigue disponible", guardian: "Bismarck, el guardián", protectedDoc: "Documento protegido", control: "Control", yours: "Tuyo", emergency: "Parada de emergencia", emergencySub: "Pausa las acciones de IA al instante. Tú tienes el freno.", stop: "Abrir centro de control" },
-  fr: { label: "Style de page", formal: "Formel", anime: "Dragon de tempête", note: "Direction approuvée en aperçu — Formel reste disponible", guardian: "Bismarck, le gardien", protectedDoc: "Document protégé", control: "Contrôle", yours: "À vous", emergency: "Arrêt d'urgence", emergencySub: "Mettez les actions IA en pause instantanément. Vous tenez le frein.", stop: "Ouvrir le centre de contrôle" },
-  tr: { label: "Sayfa stili", formal: "Resmi", anime: "Fırtına Ejderhası", note: "Onaylanan önizleme yönü — Resmi tasarım kullanılabilir", guardian: "Bismarck, koruyucu", protectedDoc: "Korunan belge", control: "Kontrol", yours: "Sizde", emergency: "Acil durdurma", emergencySub: "AI eylemlerini anında duraklatın. Fren sizde.", stop: "Kontrol merkezini aç" },
+const ANIME_TEXT: Record<Lang, { label: string; formal: string; anime: string; note: string; guardian: string; protectedDoc: string; control: string; yours: string; emergency: string; emergencySub: string; stop: string; perMonth: string }> = {
+  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "تنين العاصفة", note: "اتجاه معتمد للمعاينة — الرسمي متاح دائمًا", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", control: "السيطرة", yours: "لك", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة", perMonth: "/ شهر" },
+  en: { label: "Page style", formal: "Formal", anime: "Storm Dragon", note: "Approved Preview direction — Formal remains available", guardian: "Bismarck, the guardian", protectedDoc: "Protected document", control: "Control", yours: "Yours", emergency: "Emergency stop", emergencySub: "Pause AI actions instantly. You hold the brake.", stop: "Open Control Center", perMonth: "/ month" },
+  de: { label: "Seitenstil", formal: "Formell", anime: "Sturmdrache", note: "Genehmigte Vorschau — Formell bleibt verfügbar", guardian: "Bismarck, der Wächter", protectedDoc: "Geschütztes Dokument", control: "Kontrolle", yours: "Ihre", emergency: "Notstopp", emergencySub: "KI-Aktionen sofort pausieren. Sie halten die Bremse.", stop: "Kontrollzentrum öffnen", perMonth: "/ Monat" },
+  es: { label: "Estilo de página", formal: "Formal", anime: "Dragón de tormenta", note: "Dirección aprobada en vista previa — Formal sigue disponible", guardian: "Bismarck, el guardián", protectedDoc: "Documento protegido", control: "Control", yours: "Tuyo", emergency: "Parada de emergencia", emergencySub: "Pausa las acciones de IA al instante. Tú tienes el freno.", stop: "Abrir centro de control", perMonth: "/ mes" },
+  fr: { label: "Style de page", formal: "Formel", anime: "Dragon de tempête", note: "Direction approuvée en aperçu — Formel reste disponible", guardian: "Bismarck, le gardien", protectedDoc: "Document protégé", control: "Contrôle", yours: "À vous", emergency: "Arrêt d'urgence", emergencySub: "Mettez les actions IA en pause instantanément. Vous tenez le frein.", stop: "Ouvrir le centre de contrôle", perMonth: "/ mois" },
+  tr: { label: "Sayfa stili", formal: "Resmi", anime: "Fırtına Ejderhası", note: "Onaylanan önizleme yönü — Resmi tasarım kullanılabilir", guardian: "Bismarck, koruyucu", protectedDoc: "Korunan belge", control: "Kontrol", yours: "Sizde", emergency: "Acil durdurma", emergencySub: "AI eylemlerini anında duraklatın. Fren sizde.", stop: "Kontrol merkezini aç", perMonth: "/ ay" },
 };
 
 const FREE_NOTE: Record<Lang, string> = {
@@ -3553,7 +3553,7 @@ export function App() {
                   <div className="bv-storm-seals" aria-label={ANIME_TEXT[lang].guardian}>
                     <div><small>{PROOF[lang].items[0]?.[0]}</small><strong dir="ltr">450,00 €</strong></div>
                     <div><small>{PROOF[lang].items[1]?.[0]}</small><strong dir="ltr">15.01.2027</strong></div>
-                    <div><small>{PROOF[lang].items[2]?.[0]}</small><strong dir="ltr">+5% / Monat</strong></div>
+                    <div><small>{PROOF[lang].items[2]?.[0]}</small><strong>+5% {ANIME_TEXT[lang].perMonth}</strong></div>
                     <div><small>{ANIME_TEXT[lang].control}</small><strong>{ANIME_TEXT[lang].yours}</strong></div>
                     <span className="bv-anime-chip"><ShieldCheck size={15} aria-hidden /> {ANIME_TEXT[lang].protectedDoc}</span>
                     <span className="bv-anime-name">{ANIME_TEXT[lang].guardian}</span>
@@ -3597,7 +3597,7 @@ export function App() {
                   </div>
                   <div className="bv-hero-chip bv-hero-chip-c">
                     <small>{PROOF[lang].items[2]?.[0]}</small>
-                    <strong dir="ltr">+5% / Monat</strong>
+                    <strong>+5% {ANIME_TEXT[lang].perMonth}</strong>
                   </div>
                 </div>
               </div>

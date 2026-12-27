@@ -103,10 +103,37 @@ test("phone forced-dark guard keeps formal hero and ticker light", async () => {
 });
 
 test("storm hero fits first screen, seals never break dates, RTL gradient mirrors", () => {
-  assert.match(css, /min-height: clamp\(500px, calc\(100svh - 218px\), 660px\)/);
+  assert.match(css, /height: min\(740px, calc\(100svh - 196px\)\);/);
   assert.match(css, /\[dir="rtl"\] \.bv-storm-dragon::after/);
   assert.match(css, /\.bv-storm-seals strong \{[^}]*white-space: nowrap;/);
   assert.doesNotMatch(css, /\.bv-storm-seals strong \{[^}]*overflow-wrap: anywhere/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-scene-proof \{/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero \.bv-scene-index \{ display: none; \}/);
+});
+
+test("storm content overlays the artwork inside the first screen", () => {
+  assert.match(css, /grid-template-areas: "copy \." "seals \.";/);
+  assert.match(css, /\.bv-app\.bv-anime \.bv-hero-copy \{ grid-area: copy;/);
+  assert.match(css, /\.bv-storm-seals \{\s*grid-area: seals;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*grid-template-areas: "copy" "\." "seals";/);
+  assert.match(css, /height: min\(720px, calc\(100svh - 184px\)\);/);
+});
+
+test("delay-cost seal month unit is translated in all six languages", () => {
+  for (const unit of ['perMonth: "/ شهر"', 'perMonth: "/ month"', 'perMonth: "/ Monat"', 'perMonth: "/ mes"', 'perMonth: "/ mois"', 'perMonth: "/ ay"']) {
+    assert.ok(app.includes(unit), unit);
+  }
+  assert.doesNotMatch(app, /\+5% \/ Monat/);
+  assert.equal(app.match(/ANIME_TEXT\[lang\]\.perMonth/g)?.length, 2);
+});
+
+test("header never duplicates menu and nav, languages flag-only until wide", () => {
+  assert.match(css, /@media \(min-width: 1440px\) \{\s*\.bv-topbar \.bv-menu-btn \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 1679px\) \{[\s\S]*\.bv-topbar \.bv-lang button > span:last-child \{ display: none; \}/);
+});
+
+test("formal hero is compact and ticker edge fade is narrow", () => {
+  assert.match(css, /\.bv-app:not\(\.bv-anime\) \.bv-hero \{ padding-block: 26px 30px; \}/);
+  assert.match(css, /\.bv-app:not\(\.bv-anime\) \.bv-hero-chip-c \{ bottom: 0; \}/);
+  assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 10px/);
 });
