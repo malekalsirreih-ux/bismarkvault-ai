@@ -7,8 +7,9 @@ const css = await readFile(new URL("../client/src/theme.css", import.meta.url), 
 
 test("storm dragon opens Preview by default and Formal remains available", () => {
   assert.match(app, /bv-storm-dragon-preview/);
-  assert.match(app, /stormDragonDesktop/);
-  assert.match(app, /stormDragonMobile/);
+  assert.match(app, /import\("\.\/assets\/storm-dragon-desktop"\)/);
+  assert.match(app, /import\("\.\/assets\/storm-dragon-mobile"\)/);
+  assert.doesNotMatch(app, /from "\.\/assets\/storm-dragon"/);
   assert.match(app, /get\("anime"\)/);
   assert.match(app, /aria-pressed=\{animeMode\}/);
   assert.match(app, /aria-pressed=\{!animeMode\}/);
@@ -99,4 +100,13 @@ test("phone forced-dark guard keeps formal hero and ticker light", async () => {
   assert.match(html, /<meta name="theme-color" content="#ffffff" \/>/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.bv-app \.bv-hero, \.bv-app\.bv-anime \.bv-hero \{[\s\S]*background: linear-gradient\(180deg, #fffaf0/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.bv-app \.bv-news-ticker \{[\s\S]*background: #ffffff !important;/);
+});
+
+test("storm hero fits first screen, seals never break dates, RTL gradient mirrors", () => {
+  assert.match(css, /min-height: clamp\(500px, calc\(100svh - 218px\), 660px\)/);
+  assert.match(css, /\[dir="rtl"\] \.bv-storm-dragon::after/);
+  assert.match(css, /\.bv-storm-seals strong \{[^}]*white-space: nowrap;/);
+  assert.doesNotMatch(css, /\.bv-storm-seals strong \{[^}]*overflow-wrap: anywhere/);
+  assert.match(css, /\.bv-app\.bv-anime \.bv-scene-proof \{/);
+  assert.match(css, /\.bv-app\.bv-anime \.bv-hero \.bv-scene-index \{ display: none; \}/);
 });

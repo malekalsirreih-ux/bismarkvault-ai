@@ -27,7 +27,6 @@ import { Business, Operations } from "./Phase3";
 import { Sentinel, TrustNetwork } from "./Phase4";
 import { GUIDE_STEPS, GUIDE_TEXT, ModuleNote } from "./ModuleExplainer";
 import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
-import { stormDragonDesktop, stormDragonMobile } from "./assets/storm-dragon";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 import { findSourceExcerpt } from "./source-links";
@@ -2765,6 +2764,24 @@ export function App() {
     } catch { return true; }
   });
   useEffect(() => { try { window.localStorage.setItem("bv-storm-dragon-preview", animeMode ? "1" : "0"); } catch { /* private mode */ } }, [animeMode]);
+  // Load only the hero artwork for this viewport, in its own chunk, so the
+  // main bundle carries neither the desktop nor the mobile image as text.
+  const [stormSrc, setStormSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (!animeMode) return;
+    let live = true;
+    const load = () => {
+      const mobile = window.matchMedia("(max-width: 760px)").matches;
+      const pending = mobile
+        ? import("./assets/storm-dragon-mobile").then((m) => m.stormDragonMobile)
+        : import("./assets/storm-dragon-desktop").then((m) => m.stormDragonDesktop);
+      void pending.then((src) => { if (live) setStormSrc(src); }).catch(() => { /* dark hero surface remains */ });
+    };
+    load();
+    const mq = window.matchMedia("(max-width: 760px)");
+    mq.addEventListener("change", load);
+    return () => { live = false; mq.removeEventListener("change", load); };
+  }, [animeMode]);
   // The guided tour never opens on its own; it starts only from its button.
   const [tourStep, setTourStep] = useState<number | null>(null);
   function closeTour() {
@@ -3500,8 +3517,7 @@ export function App() {
             <section data-guide="hero" aria-label={t.heroTitle} className="bv-hero bv-scene">
               {animeMode ? (
                 <picture className="bv-storm-dragon" aria-hidden>
-                  <source media="(max-width: 760px)" srcSet={stormDragonMobile} />
-                  <img src={stormDragonDesktop} alt="" width={1600} height={900} decoding="async" fetchPriority="high" />
+                  {stormSrc && <img src={stormSrc} alt="" width={1600} height={900} decoding="async" fetchPriority="high" />}
                 </picture>
               ) : (
                 <img className="bv-hero-watermark" src={bismarkVaultLogo} alt="" aria-hidden width={172} height={254} decoding="async" />
