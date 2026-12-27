@@ -13,7 +13,7 @@ function defineAction(def) {
 }
 
 // server/src/actions.ts
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, avg, count, desc, eq } from "drizzle-orm";
 
 // server/src/schema.ts
 var schema_exports = {};
@@ -2687,9 +2687,13 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
       language: languageSchema.default("ar"),
       country: countrySchema.default("de")
     }),
-    response: z.object({ ok: z.boolean(), id: z.number() }),
+    response: z.object({ ok: z.boolean(), id: z.number(), alreadyRated: z.boolean() }),
     async handler(ctx, args) {
       const db2 = ctx.db();
+      if (args.analysisId !== null) {
+        const [existing] = await db2.select({ id: feedback.id }).from(feedback).where(eq(feedback.analysisId, args.analysisId)).limit(1);
+        if (existing) return { ok: true, id: existing.id, alreadyRated: true };
+      }
       const [inserted] = await db2.insert(feedback).values({
         analysisId: args.analysisId,
         rating: args.rating,
@@ -2699,7 +2703,18 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
       }).returning();
       if (!inserted) throw new Error("Could not save feedback.");
       ctx.invalidateQueries();
-      return { ok: true, id: inserted.id };
+      return { ok: true, id: inserted.id, alreadyRated: false };
+    }
+  }),
+  getRatingSummary: defineAction({
+    description: "Public aggregate of real user ratings only: count and average (null when nobody has rated yet). Comments and identities are never exposed.",
+    request: z.object({}),
+    response: z.object({ count: z.number(), average: z.number().nullable() }),
+    async handler(ctx) {
+      const db2 = ctx.db();
+      const [row] = await db2.select({ count: count(), average: avg(feedback.rating) }).from(feedback);
+      const total = Number(row?.count ?? 0);
+      return { count: total, average: total > 0 && row?.average != null ? Number(row.average) : null };
     }
   }),
   listFeedback: defineAction({
@@ -4705,6 +4720,9 @@ ${(r.snippet ?? "").slice(0, 700)}`
   })
 };
 
+// server/entries/actions.ts
+import { createHash } from "node:crypto";
+
 // server/src/runtime/server.ts
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
@@ -5056,6 +5074,11 @@ async function POST(req) {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     await rateLimit(`ip:${ip}:hour`, 300, 60 * 60 * 1e3);
     if (AI_ACTIONS.has(body.action)) await rateLimit(`ip:${ip}:ai:day`, Number(process.env.AI_DAILY_LIMIT_PER_IP || process.env.AI_DAILY_IP_LIMIT || "10"), 24 * 60 * 60 * 1e3);
+    if (body.action === "submitFeedback") {
+      const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      const bucket = createHash("sha256").update(`feedback:${day}:${ip}`).digest("hex").slice(0, 32);
+      await rateLimit(`feedback:${bucket}`, 5, 24 * 60 * 60 * 1e3);
+    }
     stage = "validation";
     const args = action.request.parse(body.args ?? {});
     stage = "action";

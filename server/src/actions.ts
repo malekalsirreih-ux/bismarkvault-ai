@@ -1,5 +1,5 @@
 import { defineAction, z, type ActionsModule, type Ctx } from "./runtime/index.js";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, avg, count, desc, eq } from "drizzle-orm";
 import * as schema from "./schema.js";
 import {
   MAX_FREE_TEXT_CHARS,
@@ -2524,9 +2524,20 @@ export const Actions = {
       language: languageSchema.default("ar"),
       country: countrySchema.default("de"),
     }),
-    response: z.object({ ok: z.boolean(), id: z.number() }),
+    response: z.object({ ok: z.boolean(), id: z.number(), alreadyRated: z.boolean() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
+      // One rating per saved analysis: a repeat submission returns the
+      // existing entry instead of inflating the public average. No name,
+      // email, IP or document text is stored with a rating.
+      if (args.analysisId !== null) {
+        const [existing] = await db
+          .select({ id: schema.feedback.id })
+          .from(schema.feedback)
+          .where(eq(schema.feedback.analysisId, args.analysisId))
+          .limit(1);
+        if (existing) return { ok: true, id: existing.id, alreadyRated: true };
+      }
       const [inserted] = await db
         .insert(schema.feedback)
         .values({
@@ -2539,7 +2550,22 @@ export const Actions = {
         .returning();
       if (!inserted) throw new Error("Could not save feedback.");
       ctx.invalidateQueries();
-      return { ok: true, id: inserted.id };
+      return { ok: true, id: inserted.id, alreadyRated: false };
+    },
+  }),
+
+  getRatingSummary: defineAction({
+    description:
+      "Public aggregate of real user ratings only: count and average (null when nobody has rated yet). Comments and identities are never exposed.",
+    request: z.object({}),
+    response: z.object({ count: z.number(), average: z.number().nullable() }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const [row] = await db
+        .select({ count: count(), average: avg(schema.feedback.rating) })
+        .from(schema.feedback);
+      const total = Number(row?.count ?? 0);
+      return { count: total, average: total > 0 && row?.average != null ? Number(row.average) : null };
     },
   }),
 

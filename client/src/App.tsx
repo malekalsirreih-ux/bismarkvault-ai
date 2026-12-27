@@ -536,12 +536,12 @@ const T = {
       ["٤ · رسائل جاهزة للإرسال", "ولّد رسالة إلغاء أو اعتراض أو تمديد أو استفسار بصيغة حزمة دولتك، راجع ما بين [القوسين]، وقّع، وأرسل مع إثبات إرسال."],
     ] as [string, string][],
     feedbackTitle: "هل كان هذا التحليل مفيدًا؟",
-    feedbackSub: "قيّمه وأخبر المالك بما يجب إصلاحه. يُحفظ تعليقك لمالك المشروع فقط — دون نص مستندك.",
+    feedbackSub: "قيّمه بلا اسم أو بريد. يُحفظ فقط عدد النجوم وتعليقك الاختياري ولغتك — دون نص مستندك. التعليقات للمالك فقط، ويظهر علنًا المتوسط والعدد فقط.",
     feedbackPh: "ما الذي كان غير واضح أو خاطئًا أو ناقصًا؟ (اختياري)",
     feedbackSend: "أرسل الملاحظات", feedbackSending: "جارٍ الإرسال…", feedbackThanks: "شكرًا! حُفظت ملاحظاتك للمالك.",
     feedbackNeedRating: "اختر تقييمًا بالنجوم أولًا.", starsLabel: "قيّم هذا التحليل من نجمة إلى خمس نجوم",
     feedbackInboxTitle: "صندوق الملاحظات (للمالك فقط)", feedbackEmpty: "لا ملاحظات بعد. التقييمات التي يرسلها المستخدمون بعد التحليل ستظهر هنا.",
-    feedbackAverage: "متوسط التقييم",
+    feedbackAverage: "متوسط التقييم", feedbackCountLabel: "تقييم حقيقي", feedbackAlready: "قيّمت هذا التحليل من قبل. شكرًا!",
     trustTitle: "الثقة والشفافية",
     trustIntro: "BismarkVault AI مشروع مجاني غير ربحي من Malek Alsirreih وله رسالة عالمية واحدة. هذه الصفحة تقول بوضوح كيف تُعامل بياناتك — دون ألعاب حروف صغيرة.",
     trustDataTitle: "كيف تُعامل بياناتك",
@@ -747,12 +747,12 @@ const T = {
       ["4 · Letters ready to send", "Generate a formal cancellation, objection, extension, or inquiry letter in your country pack format, review the [placeholders], sign, and send with proof of posting."],
     ] as [string, string][],
     feedbackTitle: "Was this analysis helpful?",
-    feedbackSub: "Rate it and tell the owner what to fix. Your comment is stored for the project owner only — without your document text.",
+    feedbackSub: "Rate it with no name or email. Only your stars, optional comment and language are stored — never your document text. Comments stay owner-only; publicly only the average and count are shown.",
     feedbackPh: "What was unclear, wrong, or missing? (optional)",
     feedbackSend: "Send feedback", feedbackSending: "Sending…", feedbackThanks: "Thank you! Your feedback was saved for the owner.",
     feedbackNeedRating: "Please choose a star rating first.", starsLabel: "Rate this analysis from 1 to 5 stars",
     feedbackInboxTitle: "Feedback inbox (owner only)", feedbackEmpty: "No feedback yet. Ratings users send after an analysis will appear here.",
-    feedbackAverage: "Average rating",
+    feedbackAverage: "Average rating", feedbackCountLabel: "real ratings", feedbackAlready: "You already rated this analysis. Thank you!",
     trustTitle: "Trust & transparency",
     trustIntro: "BismarkVault AI is a free, non-profit project by Malek Alsirreih with one global mission. This page says plainly how your data is handled — no fine print games.",
     trustDataTitle: "How your data is handled",
@@ -958,12 +958,12 @@ const T = {
       ["4 · Briefe, bereit zum Versand", "Formelle Kündigung, Widerspruch, Fristverlängerung oder Anfrage im Format Ihres Länderpakets erstellen, [Platzhalter] prüfen, unterschreiben und mit Versandnachweis senden."],
     ] as [string, string][],
     feedbackTitle: "War diese Analyse hilfreich?",
-    feedbackSub: "Bewerten Sie sie und sagen Sie dem Eigentümer, was zu verbessern ist. Ihr Kommentar wird nur für den Projekteigentümer gespeichert — ohne Ihren Dokumenttext.",
+    feedbackSub: "Bewerten Sie ohne Name oder E-Mail. Gespeichert werden nur Sterne, optionaler Kommentar und Sprache — nie Ihr Dokumenttext. Kommentare bleiben nur für den Eigentümer; öffentlich erscheinen nur Durchschnitt und Anzahl.",
     feedbackPh: "Was war unklar, falsch oder fehlte? (optional)",
     feedbackSend: "Feedback senden", feedbackSending: "Wird gesendet…", feedbackThanks: "Danke! Ihr Feedback wurde für den Eigentümer gespeichert.",
     feedbackNeedRating: "Bitte zuerst Sterne wählen.", starsLabel: "Diese Analyse mit 1 bis 5 Sternen bewerten",
     feedbackInboxTitle: "Feedback-Postfach (nur Eigentümer)", feedbackEmpty: "Noch kein Feedback. Bewertungen nach einer Analyse erscheinen hier.",
-    feedbackAverage: "Durchschnittsbewertung",
+    feedbackAverage: "Durchschnittsbewertung", feedbackCountLabel: "echte Bewertungen", feedbackAlready: "Sie haben diese Analyse bereits bewertet. Danke!",
     trustTitle: "Vertrauen & Transparenz",
     trustIntro: "BismarkVault AI ist ein kostenloses Non-Profit-Projekt von Malek Alsirreih mit einer globalen Mission. Diese Seite sagt klar, wie Ihre Daten behandelt werden — ohne Kleingedrucktes-Spiele.",
     trustDataTitle: "Wie Ihre Daten behandelt werden",
@@ -1422,7 +1422,7 @@ const T = {
       ],
     ] as [string, string][],
     feedbackTitle: "¿Te resultó útil este análisis?",
-    feedbackSub: "Califícalo y dile al propietario qué corregir. Tu comentario se guarda solo para el propietario del proyecto, sin el texto de tu documento.",
+    feedbackSub: "Califícalo sin nombre ni correo. Solo se guardan tus estrellas, tu comentario opcional y tu idioma, nunca el texto de tu documento. Los comentarios son solo para el propietario; en público solo se muestran el promedio y el total.",
     feedbackPh: "¿Qué fue poco claro, incorrecto o faltó? (opcional)",
     feedbackSend: "Enviar comentarios",
     feedbackSending: "Enviando…",
@@ -1431,7 +1431,7 @@ const T = {
     starsLabel: "Califica este análisis de 1 a 5 estrellas",
     feedbackInboxTitle: "Bandeja de comentarios (solo propietario)",
     feedbackEmpty: "Aún no hay comentarios. Aquí aparecerán las calificaciones que envíen los usuarios después de un análisis.",
-    feedbackAverage: "Calificación promedio",
+    feedbackAverage: "Calificación promedio", feedbackCountLabel: "calificaciones reales", feedbackAlready: "Ya calificaste este análisis. ¡Gracias!",
     trustTitle: "Confianza y transparencia",
     trustIntro: "BismarkVault AI es un proyecto gratuito y sin fines de lucro de Malek Alsirreih con una misión global. Esta página explica con claridad cómo se tratan tus datos, sin trucos en la letra pequeña.",
     trustDataTitle: "Cómo se tratan tus datos",
@@ -1890,7 +1890,7 @@ const T = {
       ],
     ] as [string, string][],
     feedbackTitle: "Cette analyse vous a-t-elle été utile ?",
-    feedbackSub: "Évaluez-la et dites au propriétaire ce qu'il faut corriger. Votre commentaire est conservé uniquement pour le propriétaire du projet — sans le texte de votre document.",
+    feedbackSub: "Évaluez sans nom ni e-mail. Seules vos étoiles, votre commentaire facultatif et votre langue sont conservés — jamais le texte de votre document. Les commentaires restent réservés au propriétaire ; en public, seuls la moyenne et le nombre s'affichent.",
     feedbackPh: "Qu'est-ce qui n'était pas clair, était incorrect ou manquait ? (facultatif)",
     feedbackSend: "Envoyer votre avis",
     feedbackSending: "Envoi…",
@@ -1899,7 +1899,7 @@ const T = {
     starsLabel: "Évaluez cette analyse de 1 à 5 étoiles",
     feedbackInboxTitle: "Boîte de réception des avis (propriétaire uniquement)",
     feedbackEmpty: "Aucun avis pour le moment. Les notes envoyées par les utilisateurs après une analyse apparaîtront ici.",
-    feedbackAverage: "Note moyenne",
+    feedbackAverage: "Note moyenne", feedbackCountLabel: "avis réels", feedbackAlready: "Vous avez déjà évalué cette analyse. Merci !",
     trustTitle: "Confiance & transparence",
     trustIntro: "BismarkVault AI est un projet gratuit et à but non lucratif de Malek Alsirreih, avec une mission mondiale unique. Cette page explique clairement comment vos données sont traitées — sans pièges dans les petites lignes.",
     trustDataTitle: "Comment vos données sont traitées",
@@ -2355,7 +2355,7 @@ const T = {
       ],
     ] as [string, string][],
     feedbackTitle: "Bu analiz yardımcı oldu mu?",
-    feedbackSub: "Onu değerlendirin ve sahibine neyin düzeltilmesi gerektiğini söyleyin. Yorumunuz yalnızca proje sahibi için saklanır — belge metniniz olmadan.",
+    feedbackSub: "Ad veya e-posta olmadan puanlayın. Yalnızca yıldızlarınız, isteğe bağlı yorumunuz ve diliniz saklanır — belge metniniz asla. Yorumlar yalnızca sahibe görünür; herkese yalnızca ortalama ve sayı gösterilir.",
     feedbackPh: "Ne belirsiz, yanlış veya eksikti? (isteğe bağlı)",
     feedbackSend: "Geri bildirim gönderin",
     feedbackSending: "Gönderiliyor…",
@@ -2364,7 +2364,7 @@ const T = {
     starsLabel: "Bu analizi 1 ile 5 yıldız arasında değerlendirin",
     feedbackInboxTitle: "Geri bildirim gelen kutusu (yalnızca sahip)",
     feedbackEmpty: "Henüz geri bildirim yok. Kullanıcıların bir analizden sonra gönderdiği puanlar burada görünecek.",
-    feedbackAverage: "Ortalama puan",
+    feedbackAverage: "Ortalama puan", feedbackCountLabel: "gerçek puan", feedbackAlready: "Bu analizi zaten puanladınız. Teşekkürler!",
     trustTitle: "Güven ve şeffaflık",
     trustIntro: "BismarkVault AI, Malek Alsirreih tarafından yürütülen, tek bir küresel misyona sahip, ücretsiz ve kâr amacı gütmeyen bir projedir. Bu sayfa verilerinizin nasıl işlendiğini açıkça anlatır — küçük puntolu yazı oyunları yok.",
     trustDataTitle: "Verileriniz nasıl işlenir",
@@ -2624,6 +2624,17 @@ function reportText(t: (typeof T)[Lang], title: string, r: Result): string {
   return lines.join("\n");
 }
 
+// Local, non-tracking dedupe: remember on this device only that this
+// analysis was rated (saved id, or a short hash of title + source text).
+function ratedKey(current: { id: number | null; title: string; sourceText: string } | null): string {
+  if (!current) return "bv-rated:none";
+  if (current.id != null) return `bv-rated:${current.id}`;
+  let h = 0;
+  const seed = `${current.title}\n${current.sourceText.slice(0, 2000)}`;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return `bv-rated:h${h.toString(36)}`;
+}
+
 export function App() {
   const queryClient = useQueryClient();
   // Vault access is enforced server-side; the flag arrives with the list.
@@ -2649,6 +2660,7 @@ export function App() {
     setTourStep(null);
     try { window.localStorage.setItem("bv-tour-done", "1"); } catch { /* private mode */ }
   }
+  const [fbAlready, setFbAlready] = useState(false);
   const [fbRating, setFbRating] = useState(0);
   const [fbComment, setFbComment] = useState("");
   const [fbSent, setFbSent] = useState(false);
@@ -2694,6 +2706,12 @@ export function App() {
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
   const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string } | null>(null);
+  useEffect(() => {
+    if (!current) return;
+    try {
+      if (window.localStorage.getItem(ratedKey(current))) { setFbSent(true); setFbAlready(true); }
+    } catch { /* private mode */ }
+  }, [current]);
   const [step, setStep] = useState(0);
   const [search, setSearch] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -2767,6 +2785,11 @@ export function App() {
     queryFn: () => api.listFeedback({ limit: 100 }),
     enabled: view === "about",
   });
+  const ratingSummaryQuery = useQuery({
+    queryKey: ["rating-summary"],
+    queryFn: () => api.getRatingSummary({}),
+    enabled: current != null,
+  });
   const feedbackMut = useMutation({
     mutationFn: () =>
       api.submitFeedback({
@@ -2776,10 +2799,13 @@ export function App() {
         language: lang,
         country,
       }),
-    onSuccess: () => {
+    onSuccess: (data) => {
       setFbSent(true);
+      setFbAlready(data.alreadyRated);
       setFbError("");
+      try { window.localStorage.setItem(ratedKey(current), "1"); } catch { /* private mode */ }
       queryClient.invalidateQueries({ queryKey: ["feedback"] });
+      queryClient.invalidateQueries({ queryKey: ["rating-summary"] });
     },
     onError: () => setFbError(t.errorGeneric),
   });
@@ -2826,7 +2852,7 @@ export function App() {
       });
       setCurrentLetter(null);
       setNegResult(null);
-      setFbRating(0); setFbComment(""); setFbSent(false); setFbError("");
+      setFbRating(0); setFbComment(""); setFbSent(false); setFbAlready(false); setFbError("");
       queryClient.invalidateQueries({ queryKey: ["analyses"] });
       queryClient.invalidateQueries({ queryKey: ["deadlines"] });
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -3016,7 +3042,7 @@ export function App() {
       if (!a) return;
       setCurrent({ id: a.id, title: a.title, result: a.result, sourceText: a.sourceText ?? "" });
       setCountry(a.country);
-      setFbRating(0); setFbComment(""); setFbSent(false); setFbError("");
+      setFbRating(0); setFbComment(""); setFbSent(false); setFbAlready(false); setFbError("");
       setCurrentLetter(null);
       setNegResult(null);
       setView("analyze");
@@ -3692,10 +3718,16 @@ export function App() {
                     <Star size={19} color="var(--accent)" aria-hidden /> {t.feedbackTitle}
                   </h3>
                   <p className="mt-1 text-sm text-[var(--dim)]">{t.feedbackSub}</p>
+                  {ratingSummaryQuery.data && ratingSummaryQuery.data.count > 0 && ratingSummaryQuery.data.average !== null && (
+                    <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-[var(--accent)]">
+                      <Star size={16} fill="var(--accent)" color="var(--accent)" aria-hidden />
+                      {t.feedbackAverage}: {ratingSummaryQuery.data.average.toFixed(1)} / 5 · {ratingSummaryQuery.data.count} {t.feedbackCountLabel}
+                    </p>
+                  )}
               <ModuleNote id="feedback" lang={lang} />
                   {fbSent ? (
                     <p className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--ok)] p-3 text-sm font-semibold text-[var(--ok)]">
-                      <Check size={16} aria-hidden /> {t.feedbackThanks}
+                      <Check size={16} aria-hidden /> {fbAlready ? t.feedbackAlready : t.feedbackThanks}
                     </p>
                   ) : (
                     <>
