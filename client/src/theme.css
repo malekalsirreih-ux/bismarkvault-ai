@@ -3445,3 +3445,50 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
   [dir="rtl"] .bv-storm-dragon img { object-position: 44% 52%; }
   .bv-app:not(.bv-anime) .bv-hero-stage { min-height: 372px; }
 }
+
+/* Storm Dragon layering fix (27 Dec 2026, third repair).
+   Root cause: the older `.bv-hero > *:not(.bv-hero-watermark)` rule has
+   higher specificity than `.bv-storm-dragon`, so it forced the artwork to
+   position:relative in normal flow. The full-height picture then occupied
+   the fixed-height hero and pushed the content grid below it, where
+   overflow:hidden clipped it. Pin the artwork behind, content above. */
+.bv-app.bv-anime .bv-hero > .bv-storm-dragon {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+}
+.bv-app.bv-anime .bv-hero > .bv-hero-grid {
+  position: relative; z-index: 2; pointer-events: auto;
+}
+.bv-app.bv-anime .bv-hero-copy,
+.bv-app.bv-anime .bv-storm-seals {
+  position: relative; z-index: 3; opacity: 1; visibility: visible;
+}
+/* Lighter scrim: artwork stays visible on the copy side, no dead black. */
+.bv-storm-dragon::after {
+  background:
+    linear-gradient(90deg, rgba(3,5,10,.78) 0%, rgba(3,5,10,.46) 38%, rgba(3,5,10,.08) 66%, rgba(3,5,10,.03) 100%),
+    linear-gradient(180deg, rgba(3,5,10,.16), transparent 34%, transparent 64%, rgba(3,5,10,.52));
+}
+[dir="rtl"] .bv-storm-dragon::after {
+  background:
+    linear-gradient(270deg, rgba(3,5,10,.78) 0%, rgba(3,5,10,.46) 38%, rgba(3,5,10,.08) 66%, rgba(3,5,10,.03) 100%),
+    linear-gradient(180deg, rgba(3,5,10,.16), transparent 34%, transparent 64%, rgba(3,5,10,.52));
+}
+.bv-app.bv-anime .bv-hero-copy {
+  background: linear-gradient(145deg, rgba(3,5,10,.58), rgba(3,5,10,.28));
+}
+.bv-storm-seals .bv-anime-chip,
+.bv-storm-seals .bv-anime-name { min-height: 28px; }
+/* Ticker edges fade gradually instead of cutting text sharply. */
+.bv-news-ticker {
+  mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+@media (max-width: 900px) {
+  .bv-storm-dragon::after {
+    background:
+      linear-gradient(180deg, rgba(3,5,10,.82) 0%, rgba(3,5,10,.52) 34%, rgba(3,5,10,.06) 58%, rgba(3,5,10,.68) 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-news-ticker { mask-image: none; -webkit-mask-image: none; }
+}

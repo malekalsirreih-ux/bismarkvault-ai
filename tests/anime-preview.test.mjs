@@ -135,5 +135,16 @@ test("header never duplicates menu and nav, languages flag-only until wide", () 
 test("formal hero is compact and ticker edge fade is narrow", () => {
   assert.match(css, /\.bv-app:not\(\.bv-anime\) \.bv-hero \{ padding-block: 26px 30px; \}/);
   assert.match(css, /\.bv-app:not\(\.bv-anime\) \.bv-hero-chip-c \{ bottom: 0; \}/);
-  assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 10px/);
+  assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 56px/);
+});
+
+test("storm artwork cannot hide hero content behind it", () => {
+  // Regression: `.bv-hero > *:not(.bv-hero-watermark)` (specificity 0,2,0)
+  // overrode `.bv-storm-dragon { position:absolute }` (0,1,0), putting the
+  // artwork in normal flow at full height and pushing/clipping the grid.
+  assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-storm-dragon \{[\s\S]*position: absolute; inset: 0; z-index: 0;/);
+  assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-hero-grid \{[\s\S]*position: relative; z-index: 2;/);
+  assert.match(css, /\.bv-app\.bv-anime \.bv-hero-copy,\s*\.bv-app\.bv-anime \.bv-storm-seals \{[\s\S]*position: relative; z-index: 3;/);
+  assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 56px, #000 calc\(100% - 56px\), transparent\)/);
+  assert.equal(app.match(/\+5% \$\{ANIME_TEXT\[lang\]\.perMonth\}/g)?.length, 2);
 });

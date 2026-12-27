@@ -3553,7 +3553,7 @@ export function App() {
                   <div className="bv-storm-seals" aria-label={ANIME_TEXT[lang].guardian}>
                     <div><small>{PROOF[lang].items[0]?.[0]}</small><strong dir="ltr">450,00 €</strong></div>
                     <div><small>{PROOF[lang].items[1]?.[0]}</small><strong dir="ltr">15.01.2027</strong></div>
-                    <div><small>{PROOF[lang].items[2]?.[0]}</small><strong>+5% {ANIME_TEXT[lang].perMonth}</strong></div>
+                    <div><small>{PROOF[lang].items[2]?.[0]}</small><strong>{`+5% ${ANIME_TEXT[lang].perMonth}`}</strong></div>
                     <div><small>{ANIME_TEXT[lang].control}</small><strong>{ANIME_TEXT[lang].yours}</strong></div>
                     <span className="bv-anime-chip"><ShieldCheck size={15} aria-hidden /> {ANIME_TEXT[lang].protectedDoc}</span>
                     <span className="bv-anime-name">{ANIME_TEXT[lang].guardian}</span>
@@ -3597,7 +3597,7 @@ export function App() {
                   </div>
                   <div className="bv-hero-chip bv-hero-chip-c">
                     <small>{PROOF[lang].items[2]?.[0]}</small>
-                    <strong>+5% {ANIME_TEXT[lang].perMonth}</strong>
+                    <strong>{`+5% ${ANIME_TEXT[lang].perMonth}`}</strong>
                   </div>
                 </div>
               </div>
