@@ -3181,3 +3181,136 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
   }
   .bv-app .bv-ticker-item, .bv-app .bv-ticker-item strong { color: #111111 !important; }
 }
+
+
+/* Storm Dragon adopted direction (27 Dec 2026, Preview only).
+   Recognisable Bismarck restrains the document/data dragon; Formal mode and
+   the white header/ticker remain unchanged. */
+.bv-app.bv-anime .bv-hero {
+  min-height: min(820px, calc(100svh - 112px));
+  padding-block: clamp(42px, 6vw, 76px) clamp(38px, 5vw, 64px);
+  background: #05070d !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(212,160,23,.45);
+  box-shadow: 0 34px 90px rgba(5,7,13,.38), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.bv-storm-dragon {
+  position: absolute; inset: 0; z-index: 0; display: block; overflow: hidden;
+  border-radius: inherit; pointer-events: none;
+}
+.bv-storm-dragon::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3,5,10,.94) 0%, rgba(3,5,10,.78) 34%, rgba(3,5,10,.18) 62%, rgba(3,5,10,.08) 100%),
+    linear-gradient(180deg, rgba(3,5,10,.28), transparent 34%, transparent 62%, rgba(3,5,10,.72));
+}
+[dir="rtl"] .bv-storm-dragon img { transform: scaleX(-1); }
+.bv-storm-dragon img {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  object-position: 66% 50%;
+  filter: contrast(1.08) saturate(1.12) brightness(1.02);
+}
+.bv-app.bv-anime .bv-hero-grid {
+  position: relative; z-index: 2; min-height: inherit;
+  grid-template-columns: minmax(0, 660px) minmax(280px, 1fr);
+  align-items: center;
+}
+.bv-app.bv-anime .bv-hero-copy {
+  max-width: 660px; padding: clamp(18px, 3vw, 34px);
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(3,5,10,.72), rgba(3,5,10,.38));
+  border: 1px solid rgba(243,210,122,.28);
+  box-shadow: 0 24px 70px rgba(0,0,0,.34);
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+}
+.bv-app.bv-anime .bv-hero h1,
+.bv-app.bv-anime .bv-hero-sub,
+.bv-app.bv-anime .bv-free-note { color: #ffffff !important; text-shadow: 0 3px 24px rgba(0,0,0,.55); }
+.bv-app.bv-anime .bv-hero-sub,
+.bv-app.bv-anime .bv-free-note { color: rgba(255,255,255,.88) !important; }
+.bv-app.bv-anime .bv-hero-eyebrow {
+  color: #f3d27a; background: rgba(3,5,10,.62);
+  border-color: rgba(243,210,122,.55);
+}
+.bv-app.bv-anime .bv-capsule {
+  background: linear-gradient(135deg, #f3d27a, #d4a017); color: #111111;
+  box-shadow: 0 16px 38px rgba(212,160,23,.34);
+}
+.bv-app.bv-anime .bv-quiet-link { color: #ffffff; }
+.bv-app.bv-anime .bv-hero-limit { color: rgba(255,255,255,.82); }
+.bv-app.bv-anime .bv-hero-limit svg { color: #f3d27a; }
+.bv-storm-seals {
+  align-self: end; justify-self: end; width: min(560px, 100%);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; margin-top: clamp(28px, 8vh, 92px);
+}
+.bv-storm-seals > div {
+  min-height: 86px; padding: 14px; border-radius: 20px;
+  background: rgba(3,5,10,.74); color: #ffffff;
+  border: 1px solid rgba(243,210,122,.48);
+  box-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.bv-storm-seals small { display: block; color: #f3d27a; font-size: 12px; font-weight: 800; }
+.bv-storm-seals strong { display: block; margin-top: 8px; font-size: clamp(17px, 2vw, 24px); line-height: 1.15; overflow-wrap: anywhere; }
+.bv-storm-seals .bv-anime-chip,
+.bv-storm-seals .bv-anime-name { grid-column: span 2; justify-content: center; text-align: center; }
+.bv-app.bv-anime .bv-scene-index { color: rgba(255,255,255,.78); z-index: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .bv-storm-dragon img { animation: bv-storm-drift 18s ease-in-out infinite alternate; }
+  [dir="rtl"] .bv-storm-dragon img { animation-name: bv-storm-drift-rtl; }
+  .bv-storm-seals > div { animation: bv-storm-seal-float 6s ease-in-out infinite; }
+  .bv-storm-seals > div:nth-child(2) { animation-delay: -1.5s; }
+  .bv-storm-seals > div:nth-child(3) { animation-delay: -3s; }
+  .bv-storm-seals > div:nth-child(4) { animation-delay: -4.5s; }
+  @keyframes bv-storm-drift {
+    from { transform: scale(1.02) translate3d(0,0,0); }
+    to { transform: scale(1.075) translate3d(-1.2%, -1%, 0); }
+  }
+  @keyframes bv-storm-drift-rtl {
+    from { transform: scaleX(-1) scale(1.02) translate3d(0,0,0); }
+    to { transform: scaleX(-1) scale(1.075) translate3d(-1.2%, -1%, 0); }
+  }
+  @keyframes bv-storm-seal-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+}
+@media (max-width: 900px) {
+  .bv-app.bv-anime .bv-hero {
+    min-height: 760px; padding-block: 26px 34px;
+    background: #05070d !important; color: #ffffff !important;
+  }
+  .bv-storm-dragon::after {
+    background:
+      linear-gradient(180deg, rgba(3,5,10,.92) 0%, rgba(3,5,10,.68) 34%, rgba(3,5,10,.08) 58%, rgba(3,5,10,.78) 100%);
+  }
+  .bv-storm-dragon img { object-position: 56% 58%; }
+  [dir="rtl"] .bv-storm-dragon img { object-position: 44% 58%; }
+  .bv-app.bv-anime .bv-hero-grid {
+    grid-template-columns: minmax(0, 1fr); align-content: space-between;
+    min-height: 700px; gap: 24px;
+  }
+  .bv-app.bv-anime .bv-hero-copy { max-width: none; padding: 20px; border-radius: 24px; }
+  .bv-app.bv-anime .bv-hero h1,
+  [dir="rtl"] .bv-app.bv-anime .bv-hero h1 { font-size: clamp(36px, 11vw, 52px); max-width: 13ch; }
+  .bv-storm-seals { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .bv-storm-seals > div { min-height: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-storm-dragon img, .bv-storm-seals > div { animation: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bv-app.bv-anime .bv-hero-copy, .bv-storm-seals > div {
+    background: rgba(3,5,10,.94); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .bv-storm-dragon { display: none; }
+  .bv-app.bv-anime .bv-hero, .bv-app.bv-anime .bv-hero-copy, .bv-storm-seals > div {
+    background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText;
+  }
+}

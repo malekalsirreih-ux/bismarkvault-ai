@@ -27,7 +27,7 @@ import { Business, Operations } from "./Phase3";
 import { Sentinel, TrustNetwork } from "./Phase4";
 import { GUIDE_STEPS, GUIDE_TEXT, ModuleNote } from "./ModuleExplainer";
 import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
-import { animeGuardian } from "./assets/anime-guardian";
+import { stormDragonDesktop, stormDragonMobile } from "./assets/storm-dragon";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 import { findSourceExcerpt } from "./source-links";
@@ -302,14 +302,14 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
 }
 
 
-/* Anime guardian preview: opt-in only, formal design stays the default. */
-const ANIME_TEXT: Record<Lang, { label: string; formal: string; anime: string; note: string; guardian: string; protectedDoc: string; emergency: string; emergencySub: string; stop: string }> = {
-  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "أنمي", note: "نموذج معاينة — التصميم الرسمي هو الافتراضي", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة" },
-  en: { label: "Page style", formal: "Formal", anime: "Anime", note: "Preview prototype — the formal design stays default", guardian: "Bismarck, the guardian", protectedDoc: "Protected document", emergency: "Emergency stop", emergencySub: "Pause AI actions instantly. You hold the brake.", stop: "Open Control Center" },
-  de: { label: "Seitenstil", formal: "Formell", anime: "Anime", note: "Vorschau-Prototyp — das formelle Design bleibt Standard", guardian: "Bismarck, der Wächter", protectedDoc: "Geschütztes Dokument", emergency: "Notstopp", emergencySub: "KI-Aktionen sofort pausieren. Sie halten die Bremse.", stop: "Kontrollzentrum öffnen" },
-  es: { label: "Estilo de página", formal: "Formal", anime: "Anime", note: "Prototipo de vista previa — el diseño formal sigue siendo el predeterminado", guardian: "Bismarck, el guardián", protectedDoc: "Documento protegido", emergency: "Parada de emergencia", emergencySub: "Pausa las acciones de IA al instante. Tú tienes el freno.", stop: "Abrir centro de control" },
-  fr: { label: "Style de page", formal: "Formel", anime: "Anime", note: "Prototype d'aperçu — le design formel reste par défaut", guardian: "Bismarck, le gardien", protectedDoc: "Document protégé", emergency: "Arrêt d'urgence", emergencySub: "Mettez les actions IA en pause instantanément. Vous tenez le frein.", stop: "Ouvrir le centre de contrôle" },
-  tr: { label: "Sayfa stili", formal: "Resmi", anime: "Anime", note: "Önizleme prototipi — resmi tasarım varsayılan kalır", guardian: "Bismarck, koruyucu", protectedDoc: "Korunan belge", emergency: "Acil durdurma", emergencySub: "AI eylemlerini anında duraklatın. Fren sizde.", stop: "Kontrol merkezini aç" },
+/* Storm Dragon direction approved by Malek: Preview default, Formal remains available. */
+const ANIME_TEXT: Record<Lang, { label: string; formal: string; anime: string; note: string; guardian: string; protectedDoc: string; control: string; yours: string; emergency: string; emergencySub: string; stop: string }> = {
+  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "تنين العاصفة", note: "اتجاه معتمد للمعاينة — الرسمي متاح دائمًا", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", control: "السيطرة", yours: "لك", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة" },
+  en: { label: "Page style", formal: "Formal", anime: "Storm Dragon", note: "Approved Preview direction — Formal remains available", guardian: "Bismarck, the guardian", protectedDoc: "Protected document", control: "Control", yours: "Yours", emergency: "Emergency stop", emergencySub: "Pause AI actions instantly. You hold the brake.", stop: "Open Control Center" },
+  de: { label: "Seitenstil", formal: "Formell", anime: "Sturmdrache", note: "Genehmigte Vorschau — Formell bleibt verfügbar", guardian: "Bismarck, der Wächter", protectedDoc: "Geschütztes Dokument", control: "Kontrolle", yours: "Ihre", emergency: "Notstopp", emergencySub: "KI-Aktionen sofort pausieren. Sie halten die Bremse.", stop: "Kontrollzentrum öffnen" },
+  es: { label: "Estilo de página", formal: "Formal", anime: "Dragón de tormenta", note: "Dirección aprobada en vista previa — Formal sigue disponible", guardian: "Bismarck, el guardián", protectedDoc: "Documento protegido", control: "Control", yours: "Tuyo", emergency: "Parada de emergencia", emergencySub: "Pausa las acciones de IA al instante. Tú tienes el freno.", stop: "Abrir centro de control" },
+  fr: { label: "Style de page", formal: "Formel", anime: "Dragon de tempête", note: "Direction approuvée en aperçu — Formel reste disponible", guardian: "Bismarck, le gardien", protectedDoc: "Document protégé", control: "Contrôle", yours: "À vous", emergency: "Arrêt d'urgence", emergencySub: "Mettez les actions IA en pause instantanément. Vous tenez le frein.", stop: "Ouvrir le centre de contrôle" },
+  tr: { label: "Sayfa stili", formal: "Resmi", anime: "Fırtına Ejderhası", note: "Onaylanan önizleme yönü — Resmi tasarım kullanılabilir", guardian: "Bismarck, koruyucu", protectedDoc: "Korunan belge", control: "Kontrol", yours: "Sizde", emergency: "Acil durdurma", emergencySub: "AI eylemlerini anında duraklatın. Fren sizde.", stop: "Kontrol merkezini aç" },
 };
 
 const FREE_NOTE: Record<Lang, string> = {
@@ -2754,17 +2754,17 @@ export function App() {
   });
   useEffect(() => { try { window.localStorage.setItem("bv-lang", lang); } catch { /* private mode */ } }, [lang]);
   useEffect(() => { try { window.localStorage.setItem("bv-country", country); } catch { /* private mode */ } }, [country]);
-  // Anime guardian is a preview prototype: formal design is the default,
-  // anime only via the toggle, ?anime=1, or a saved preview choice.
+  // Storm Dragon is the adopted Preview direction and opens by default;
+  // Formal remains one tap away and ?anime=0 forces it.
   const [animeMode, setAnimeMode] = useState<boolean>(() => {
     try {
       const q = new URLSearchParams(window.location.search).get("anime");
       if (q === "1") return true;
       if (q === "0") return false;
-      return window.localStorage.getItem("bv-anime-preview") === "1";
-    } catch { return false; }
+      return window.localStorage.getItem("bv-storm-dragon-preview") !== "0";
+    } catch { return true; }
   });
-  useEffect(() => { try { window.localStorage.setItem("bv-anime-preview", animeMode ? "1" : "0"); } catch { /* private mode */ } }, [animeMode]);
+  useEffect(() => { try { window.localStorage.setItem("bv-storm-dragon-preview", animeMode ? "1" : "0"); } catch { /* private mode */ } }, [animeMode]);
   // The guided tour never opens on its own; it starts only from its button.
   const [tourStep, setTourStep] = useState<number | null>(null);
   function closeTour() {
@@ -3498,7 +3498,14 @@ export function App() {
               {animeMode && <span className="bv-mode-note">{ANIME_TEXT[lang].note}</span>}
             </div>
             <section data-guide="hero" aria-label={t.heroTitle} className="bv-hero bv-scene">
-              <img className="bv-hero-watermark" src={bismarkVaultLogo} alt="" aria-hidden width={172} height={254} decoding="async" />
+              {animeMode ? (
+                <picture className="bv-storm-dragon" aria-hidden>
+                  <source media="(max-width: 760px)" srcSet={stormDragonMobile} />
+                  <img src={stormDragonDesktop} alt="" width={1600} height={900} decoding="async" fetchPriority="high" />
+                </picture>
+              ) : (
+                <img className="bv-hero-watermark" src={bismarkVaultLogo} alt="" aria-hidden width={172} height={254} decoding="async" />
+              )}
               <div className="bv-hero-grid">
                 <div className="bv-hero-copy">
                   <p className="bv-hero-eyebrow"><span className="bv-hero-eyebrow-dot" aria-hidden /> {t.freeBadge}</p>
@@ -3527,13 +3534,14 @@ export function App() {
                   <p className="bv-hero-limit"><Info size={15} aria-hidden /> {HERO_LIMIT[lang]}</p>
                 </div>
                 {animeMode && (
-                  <figure className="bv-anime-guardian">
-                    <img src={animeGuardian} alt={ANIME_TEXT[lang].guardian} width={340} height={870} decoding="async" />
-                    <figcaption>
-                      <span className="bv-anime-chip"><ShieldCheck size={15} aria-hidden /> {ANIME_TEXT[lang].protectedDoc}</span>
-                      <span className="bv-anime-name">{ANIME_TEXT[lang].guardian}</span>
-                    </figcaption>
-                  </figure>
+                  <div className="bv-storm-seals" aria-label={ANIME_TEXT[lang].guardian}>
+                    <div><small>{PROOF[lang].items[0]?.[0]}</small><strong dir="ltr">450,00 €</strong></div>
+                    <div><small>{PROOF[lang].items[1]?.[0]}</small><strong dir="ltr">15.01.2027</strong></div>
+                    <div><small>{PROOF[lang].items[2]?.[0]}</small><strong dir="ltr">+5% / Monat</strong></div>
+                    <div><small>{ANIME_TEXT[lang].control}</small><strong>{ANIME_TEXT[lang].yours}</strong></div>
+                    <span className="bv-anime-chip"><ShieldCheck size={15} aria-hidden /> {ANIME_TEXT[lang].protectedDoc}</span>
+                    <span className="bv-anime-name">{ANIME_TEXT[lang].guardian}</span>
+                  </div>
                 )}
                 <div
                   className="bv-hero-stage"

@@ -5,13 +5,16 @@ import test from "node:test";
 const app = await readFile(new URL("../client/src/App.tsx", import.meta.url), "utf8");
 const css = await readFile(new URL("../client/src/theme.css", import.meta.url), "utf8");
 
-test("anime guardian is opt-in and formal design stays default", () => {
-  assert.match(app, /bv-anime-preview/);
+test("storm dragon opens Preview by default and Formal remains available", () => {
+  assert.match(app, /bv-storm-dragon-preview/);
+  assert.match(app, /stormDragonDesktop/);
+  assert.match(app, /stormDragonMobile/);
   assert.match(app, /get\("anime"\)/);
   assert.match(app, /aria-pressed=\{animeMode\}/);
   assert.match(app, /aria-pressed=\{!animeMode\}/);
   // Guardian and emergency bar render only in anime mode.
-  assert.match(app, /\{animeMode && \(\s*<figure className="bv-anime-guardian">/);
+  assert.match(app, /<picture className="bv-storm-dragon"/);
+  assert.match(app, /bv-storm-seals/);
   assert.match(app, /\{animeMode && \(\s*<div className="bv-anime-stop">/);
   // Emergency bar leads to the real control center, not a fake stop.
   assert.match(app, /bv-anime-stop[\s\S]*setView\("control"\)/);
@@ -24,10 +27,10 @@ test("anime text exists in six languages and logo stays primary", () => {
   assert.match(app, /bv-brand-logo[\s\S]*bismarkVaultLogo/);
 });
 
-test("anime CSS keeps touch targets and reduced motion", () => {
+test("storm dragon CSS keeps touch targets and reduced motion", () => {
   assert.match(css, /\.bv-mode-toggle button \{[\s\S]*min-height: var\(--bv-touch\)/);
   assert.match(css, /\.bv-anime \.bv-hero-stage \{ display: none; \}/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.bv-anime-guardian/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.bv-storm-dragon img/);
 });
 
 test("header is one opaque compact row without a black compact block", () => {
@@ -75,9 +78,11 @@ test("guardian motion is calm and respects reduced motion", () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.bv-anime-guardian, \.bv-anime-guardian::after \{ animation: none !important; \}/);
 });
 
-test("preview light-surface lock keeps hero and ticker white", () => {
+test("formal hero and ticker stay light while storm dragon hero is cinematic", () => {
   assert.match(css, /color-scheme: only light;/);
   assert.match(css, /\.bv-app \.bv-hero, \.bv-app\.bv-anime \.bv-hero \{[\s\S]*background-color: #fffaf0 !important;/);
+  assert.match(css, /\.bv-app\.bv-anime \.bv-hero \{[\s\S]*background: #05070d !important;/);
+  assert.match(css, /\.bv-storm-dragon img \{[\s\S]*object-fit: cover;/);
   assert.match(css, /\.bv-app \.bv-news-ticker \{[\s\S]*background-color: #ffffff !important; background-image: none !important; color: #111111 !important;/);
 });
 
@@ -88,7 +93,7 @@ test("desktop header cannot overlap brand, nav, or language buttons", () => {
   assert.match(css, /@media \(min-width: 1680px\) \{[\s\S]*\.bv-topbar \{ width: min\(1560px, calc\(100% - 24px\)\); \}/);
 });
 
-test("phone forced-dark guard keeps hero and ticker light", async () => {
+test("phone forced-dark guard keeps formal hero and ticker light", async () => {
   const html = await readFile(new URL("../client/index.html", import.meta.url), "utf8");
   assert.match(html, /<meta name="color-scheme" content="only light" \/>/);
   assert.match(html, /<meta name="theme-color" content="#ffffff" \/>/);
