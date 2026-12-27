@@ -3549,3 +3549,26 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
 @media (max-width: 900px) {
   .bv-main [id], .bv-main [data-guide], .bv-result-anchor { scroll-margin-top: 108px; }
 }
+
+/* Storm Dragon RTL/ticker/counter repair (27 Dec 2026, Preview only).
+   Root cause of the missing Arabic hero: scaleX(-1) around a 32%
+   transform-origin shifted the whole artwork sideways by 36% of its
+   width. A mirror must pivot at 50% to stay in place; the mirrored
+   Bismarck/dragon then occupy the open left side opposite Arabic copy. */
+[dir="rtl"] .bv-storm-dragon img { transform-origin: 50% 18%; }
+.bv-char-count { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+/* Ticker: long multi-stop edge fade so moving English text enters and
+   leaves softly instead of being cut mid-word at either edge. */
+.bv-news-ticker {
+  mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.18) 36px, rgba(0,0,0,.62) 76px, #000 128px, #000 calc(100% - 128px), rgba(0,0,0,.62) calc(100% - 76px), rgba(0,0,0,.18) calc(100% - 36px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.18) 36px, rgba(0,0,0,.62) 76px, #000 128px, #000 calc(100% - 128px), rgba(0,0,0,.62) calc(100% - 76px), rgba(0,0,0,.18) calc(100% - 36px), transparent 100%);
+}
+@media (max-width: 900px) {
+  .bv-news-ticker {
+    mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.25) 24px, rgba(0,0,0,.7) 52px, #000 84px, #000 calc(100% - 84px), rgba(0,0,0,.7) calc(100% - 52px), rgba(0,0,0,.25) calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.25) 24px, rgba(0,0,0,.7) 52px, #000 84px, #000 calc(100% - 84px), rgba(0,0,0,.7) calc(100% - 52px), rgba(0,0,0,.25) calc(100% - 24px), transparent 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-news-ticker { mask-image: none; -webkit-mask-image: none; }
+}

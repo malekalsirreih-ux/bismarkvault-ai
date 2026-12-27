@@ -7,6 +7,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: "../dist", emptyOutDir: true, sourcemap: false,
+    // The only chunk above the default limit is the pdfjs engine inside
+    // unpdf, dynamically imported only when a PDF is uploaded (see
+    // App.tsx), so it never weighs down the first screen. The limit is
+    // set just above that known lazy chunk; main/vendor chunks remain
+    // far below it and would still warn if they grew past it.
+    chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
         manualChunks(id) {

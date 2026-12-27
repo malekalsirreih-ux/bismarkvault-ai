@@ -135,7 +135,7 @@ test("header never duplicates menu and nav, languages flag-only until wide", () 
 test("formal hero is compact and ticker edge fade is narrow", () => {
   assert.match(css, /\.bv-app:not\(\.bv-anime\) \.bv-hero \{ padding-block: 26px 30px; \}/);
   assert.match(css, /\.bv-app:not\(\.bv-anime\) \.bv-hero-chip-c \{ bottom: 0; \}/);
-  assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 56px/);
+  assert.match(css, /mask-image: linear-gradient\(90deg, transparent 0, rgba\(0,0,0,\.18\) 36px/);
 });
 
 test("storm artwork cannot hide hero content behind it", () => {
@@ -145,7 +145,7 @@ test("storm artwork cannot hide hero content behind it", () => {
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-storm-dragon \{[\s\S]*position: absolute; inset: 0; z-index: 0;/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-hero-grid \{[\s\S]*position: relative; z-index: 2;/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero-copy,\s*\.bv-app\.bv-anime \.bv-storm-seals \{[\s\S]*position: relative; z-index: 3;/);
-  assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 56px, #000 calc\(100% - 56px\), transparent\)/);
+  assert.match(css, /#000 128px, #000 calc\(100% - 128px\)/);
   assert.equal(app.match(/\+5% \$\{ANIME_TEXT\[lang\]\.perMonth\}/g)?.length, 2);
 });
 
@@ -176,4 +176,42 @@ test("generated api bundle carries ts-nocheck and chunks are split", async () =>
   assert.match(bundle, /@ts-nocheck — GENERATED/);
   assert.match(vite, /manualChunks/);
   assert.match(vite, /vendor-charts/);
+});
+
+test("RTL hero mirror pivots at centre, counter is bidi-isolated, ticker fades softly", async () => {
+  // scaleX(-1) around 32% shifted the artwork 36% sideways and hid
+  // Bismarck in Arabic; the mirror must pivot at 50%.
+  assert.match(css, /\[dir="rtl"\] \.bv-storm-dragon img \{ transform-origin: 50% 18%; \}/);
+  assert.doesNotMatch(css.slice(css.lastIndexOf("RTL/ticker/counter repair")), /transform-origin: 32%/);
+  assert.match(app, /<bdi dir="ltr" className="bv-char-count">\{question\.length\} \/ 500<\/bdi>/);
+  assert.match(css, /\.bv-char-count \{ direction: ltr; unicode-bidi: isolate;/);
+  assert.match(css, /rgba\(0,0,0,\.62\) 76px, #000 128px/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.bv-news-ticker \{ mask-image: none;/);
+});
+
+test("build warnings addressed: allowScripts, cache-dir env, lazy pdf chunk", async () => {
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+  const vite = await readFile(new URL("../vite.config.ts", import.meta.url), "utf8");
+  assert.equal(pkg.allowScripts["esbuild@0.28.2"], true);
+  assert.match(vercel.installCommand, /env -u npm_config_cache_dir/);
+  assert.match(vercel.buildCommand, /env -u npm_config_cache_dir/);
+  assert.match(vite, /chunkSizeWarningLimit: 1500/);
+  // pdf engine stays lazy: dynamic import only, never a static import
+  assert.match(app, /await import\("unpdf"\)/);
+  assert.doesNotMatch(app, /from "unpdf"/);
+});
+
+test("camera button photographs a paper into the same image analysis path", () => {
+  assert.match(app, /camInputRef\.current\?\.click\(\)/);
+  assert.match(app, /<input ref=\{camInputRef\} type="file" accept="image\/\*" capture="environment"[^>]*onChange=\{onImageFile\}/);
+  assert.match(app, /\{t\.cameraDoc\}/);
+  assert.match(app, /\{t\.retakePhoto\}/);
+  // six-language labels
+  for (const label of ["صوّر ورقة أو ملفًا بالكاميرا", "Photograph a paper or file", "Blatt oder Akte fotografieren", "Fotografiar una hoja o archivo", "Photographier une feuille ou un dossier", "Kağıt veya dosya fotoğraflayın"]) {
+    assert.ok(app.includes(label), label);
+  }
+  // captured photo reuses downscale + consent reset, never auto-sends
+  assert.match(app, /2000 \/ Math\.max\(img\.width, img\.height\)/);
+  assert.match(app, /setImage\(\{ dataBase64, mimeType, preview: URL\.createObjectURL\(file\), name: file\.name \}\);\s*setAiConsent\(false\);/);
 });

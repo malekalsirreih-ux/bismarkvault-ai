@@ -465,7 +465,7 @@ const T = {
     types: { auto: "اكتشاف تلقائي", contract: "عقد", invoice: "فاتورة", letter: "خطاب رسمي", other: "أخرى" },
     focuses: { full: "شامل", financial: "مالي", legal: "قانوني", actions: "إجراءات ومهل" },
     pasteLabel: "الصق نص المستند", pastePh: "الصق نص العقد أو الفاتورة أو الخطاب كاملًا…",
-    chars: "حرف", uploadTxt: "رفع ملف نصي", uploadImg: "تصوير / رفع صورة مستند",
+    chars: "حرف", uploadTxt: "رفع ملف نصي", uploadImg: "رفع صورة مستند", cameraDoc: "صوّر ورقة أو ملفًا بالكاميرا", retakePhoto: "إعادة التصوير",
     removeImg: "إزالة الصورة", sample: "جرّب نموذجًا جاهزًا",
     samples: { invoice: "فاتورة برسوم تأخير", contract: "عقد ببنود خطرة", letter: "خطاب رسمي بمهلة" },
     saveLabel: "حفظ في القبو", saveHint: "يمكنك إيقاف الحفظ للمستندات الحساسة؛ عندها لا يُخزَّن شيء.",
@@ -676,7 +676,7 @@ const T = {
     types: { auto: "Auto-detect", contract: "Contract", invoice: "Invoice", letter: "Official letter", other: "Other" },
     focuses: { full: "Full", financial: "Financial", legal: "Legal", actions: "Actions & deadlines" },
     pasteLabel: "Paste the document text", pastePh: "Paste the full contract, invoice, or letter here… The more complete the text, the sharper the analysis.",
-    chars: "chars", uploadTxt: "Upload text file", uploadImg: "Photograph / upload document image",
+    chars: "chars", uploadTxt: "Upload text file", uploadImg: "Upload document image", cameraDoc: "Photograph a paper or file", retakePhoto: "Retake photo",
     removeImg: "Remove image", sample: "Try a ready-made sample",
     samples: { invoice: "Invoice with late fees", contract: "Contract with risky clauses", letter: "Official letter with deadline" },
     saveLabel: "Save to vault", saveHint: "Turn saving off for sensitive documents; then nothing is stored.",
@@ -887,7 +887,7 @@ const T = {
     types: { auto: "Automatisch erkennen", contract: "Vertrag", invoice: "Rechnung", letter: "Behördenbrief", other: "Sonstiges" },
     focuses: { full: "Umfassend", financial: "Finanziell", legal: "Rechtlich", actions: "Schritte & Fristen" },
     pasteLabel: "Dokumenttext einfügen", pastePh: "Fügen Sie hier den vollständigen Vertrag, die Rechnung oder den Brief ein… Je vollständiger der Text, desto genauer die Analyse.",
-    chars: "Zeichen", uploadTxt: "Textdatei hochladen", uploadImg: "Dokument fotografieren / Bild hochladen",
+    chars: "Zeichen", uploadTxt: "Textdatei hochladen", uploadImg: "Dokumentbild hochladen", cameraDoc: "Blatt oder Akte fotografieren", retakePhoto: "Foto erneut aufnehmen",
     removeImg: "Bild entfernen", sample: "Fertiges Beispiel testen",
     samples: { invoice: "Rechnung mit Verzugsgebühren", contract: "Vertrag mit riskanten Klauseln", letter: "Behördenbrief mit Frist" },
     saveLabel: "Im Tresor speichern", saveHint: "Für sensible Dokumente Speicherung ausschalten; dann wird nichts gespeichert.",
@@ -1117,7 +1117,7 @@ const T = {
     pastePh: "Pega aquí el contrato, la factura o la carta completa… Cuanto más completo sea el texto, más preciso será el análisis.",
     chars: "caracteres",
     uploadTxt: "Subir archivo de texto",
-    uploadImg: "Fotografiar / subir imagen del documento",
+    uploadImg: "Subir imagen del documento", cameraDoc: "Fotografiar una hoja o archivo", retakePhoto: "Repetir foto",
     removeImg: "Eliminar imagen",
     sample: "Prueba un ejemplo listo para usar",
     samples: {
@@ -1585,7 +1585,7 @@ const T = {
     pastePh: "Collez ici le contrat, la facture ou le courrier en entier… Plus le texte est complet, plus l’analyse est précise.",
     chars: "caractères",
     uploadTxt: "Importer un fichier texte",
-    uploadImg: "Photographier / importer une image du document",
+    uploadImg: "Importer une image du document", cameraDoc: "Photographier une feuille ou un dossier", retakePhoto: "Reprendre la photo",
     removeImg: "Retirer l’image",
     sample: "Essayez un exemple prêt à l’emploi",
     samples: {
@@ -2053,7 +2053,7 @@ const T = {
     pastePh: "Sözleşmenin, faturanın veya yazının tamamını buraya yapıştırın… Metin ne kadar eksiksiz olursa analiz o kadar isabetli olur.",
     chars: "karakter",
     uploadTxt: "Metin dosyası yükleyin",
-    uploadImg: "Belge görseli çekin / yükleyin",
+    uploadImg: "Belge görseli yükleyin", cameraDoc: "Kağıt veya dosya fotoğraflayın", retakePhoto: "Fotoğrafı yeniden çekin",
     removeImg: "Görseli kaldırın",
     sample: "Hazır bir örneği deneyin",
     samples: {
@@ -2902,6 +2902,7 @@ export function App() {
   const resultRef = useRef<HTMLDivElement>(null);
   const txtInputRef = useRef<HTMLInputElement>(null);
   const imgInputRef = useRef<HTMLInputElement>(null);
+  const camInputRef = useRef<HTMLInputElement>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
 
   const history = useQuery({
@@ -3665,13 +3666,21 @@ export function App() {
 
               {image && (
                 <div className="mt-2 flex items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-2.5">
-                  <img src={image.preview} alt={image.name} className="h-14 w-14 rounded-md object-cover" />
+                  <img src={image.preview} alt={image.name} className="h-24 w-24 shrink-0 rounded-md object-cover" />
                   <p className="min-w-0 flex-1 truncate text-sm">{image.name}</p>
+                  <button
+                    type="button"
+                    aria-label={t.retakePhoto}
+                    onClick={() => camInputRef.current?.click()}
+                    className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] px-3.5 py-2 text-sm font-bold text-[var(--accent)]"
+                  >
+                    <Camera size={16} aria-hidden /> {t.retakePhoto}
+                  </button>
                   <button
                     type="button"
                     aria-label={t.removeImg}
                     onClick={() => { setImage(null); setAiConsent(false); }}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)]"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)]"
                   >
                     <X size={16} aria-hidden />
                   </button>
@@ -3696,13 +3705,21 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => imgInputRef.current?.click()}
-                  className="flex items-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
+                  onClick={() => camInputRef.current?.click()}
+                  className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]"
                 >
-                  <Camera size={16} aria-hidden /> {t.uploadImg}
+                  <Camera size={18} aria-hidden /> {t.cameraDoc}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => imgInputRef.current?.click()}
+                  className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
+                >
+                  <Upload size={16} aria-hidden /> {t.uploadImg}
                 </button>
                 <input ref={txtInputRef} type="file" accept=".txt,.md,text/plain" className="hidden" aria-label={t.uploadTxt} onChange={onTextFile} />
                 <input ref={imgInputRef} type="file" accept="image/*" className="hidden" aria-label={t.uploadImg} onChange={onImageFile} />
+                <input ref={camInputRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t.cameraDoc} onChange={onImageFile} />
                 <input ref={pdfInputRef} type="file" accept=".pdf,application/pdf" className="hidden" aria-label={t.uploadPdf} onChange={onPdfFile} />
               </div>
 
@@ -4080,7 +4097,7 @@ export function App() {
                         <Send size={16} aria-hidden /> {ask.isPending ? ASSISTANT_TEXT[lang].asking : ASSISTANT_TEXT[lang].ask}
                       </button>
                     </div>
-                    <p className="mt-1 text-end text-xs text-[var(--dim)]">{question.length} / 500</p>
+                    <p className="mt-1 text-end text-xs text-[var(--dim)]"><bdi dir="ltr" className="bv-char-count">{question.length} / 500</bdi></p>
                     {assistantError && <p role="alert" className="mt-2 text-sm font-semibold text-[var(--danger)]">{assistantError}</p>}
                   </form>
                 </section>

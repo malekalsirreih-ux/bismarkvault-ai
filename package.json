@@ -2,7 +2,7 @@
   "name": "bismarkvault-ai",
   "version": "0.1.0",
   "private": true,
-  "description": "BismarkVault AI \u2014 standalone human-controlled AI for documents, risk and cyber security. Free and non-profit.",
+  "description": "BismarkVault AI — standalone human-controlled AI for documents, risk and cyber security. Free and non-profit.",
   "license": "AGPL-3.0",
   "type": "module",
   "scripts": {
@@ -35,5 +35,8 @@
     "tailwindcss": "4.1.13",
     "typescript": "5.6.3",
     "vite": "^7.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
