@@ -2693,3 +2693,31 @@ body { font-size: 17px; line-height: 1.65; }
   .bv-lang button { padding-inline: var(--bv-space-1); }
   .bv-topbar-inner { gap: var(--bv-space-1); }
 }
+
+/* Menu label integrity: never let the top bar squeeze «القائمة» / "Menu"
+   into a clipped fragment. Other bar groups wrap instead. */
+.bv-topbar-inner { flex-wrap: wrap; }
+.bv-menu-btn {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: var(--bv-touch);
+  min-height: var(--bv-touch);
+  padding-inline: var(--bv-space-4);
+  white-space: nowrap;
+  overflow: visible;
+}
+.bv-menu-btn > svg { flex: 0 0 auto; }
+.bv-menu-btn > span,
+.bv-topbar.is-compact .bv-menu-btn > span {
+  flex: 0 0 auto;
+  max-width: none;
+  opacity: 1;
+  overflow: visible;
+  white-space: nowrap;
+}
+.bv-topbar.is-compact .bv-menu-btn { padding-inline: var(--bv-space-4); }
+.bv-nav { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 640px) {
+  .bv-topbar-inner { flex-wrap: nowrap; gap: var(--bv-space-2); padding-inline: var(--bv-space-3); }
+  .bv-menu-btn, .bv-topbar.is-compact .bv-menu-btn { padding-inline: var(--bv-space-3); }
+}

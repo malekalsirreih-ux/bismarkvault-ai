@@ -35,3 +35,9 @@ test("accessibility and direction rules are enforced in CSS", () => {
   assert.match(layer, /\[dir="rtl"\][\s\S]*letter-spacing: 0 !important/);
   assert.match(layer, /safe-area-inset-top/);
 });
+
+test("menu button label can never be squeezed or clipped", () => {
+  assert.match(layer, /\.bv-menu-btn \{[\s\S]*flex: 0 0 auto;[\s\S]*width: max-content;[\s\S]*min-width: var\(--bv-touch\);[\s\S]*min-height: var\(--bv-touch\);[\s\S]*white-space: nowrap;[\s\S]*overflow: visible;/);
+  assert.match(layer, /\.bv-topbar\.is-compact \.bv-menu-btn > span \{[\s\S]*max-width: none;[\s\S]*opacity: 1;[\s\S]*overflow: visible;/);
+  assert.match(layer, /\.bv-topbar-inner \{ flex-wrap: wrap; \}/);
+});
