@@ -3492,3 +3492,60 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
 @media (prefers-reduced-motion: reduce) {
   .bv-news-ticker { mask-image: none; -webkit-mask-image: none; }
 }
+
+/* Storm Dragon remaining-defects repair (27 Dec 2026, Preview only).
+   Helmet fully inside the hero, seals are real buttons, sticky header
+   never covers scrolled-to headings. */
+/* Helmet: anchor the artwork near its top and calm the drift so the
+   Pickelhaube spike is never flat-cropped by the hero edge. */
+.bv-storm-dragon img { object-position: 64% 10%; transform-origin: 68% 18%; }
+[dir="rtl"] .bv-storm-dragon img { object-position: 36% 10%; transform-origin: 32% 18%; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes bv-storm-drift {
+    from { transform: scale(1.005) translate3d(0,0,0); }
+    to { transform: scale(1.03) translate3d(-0.8%, 0, 0); }
+  }
+  @keyframes bv-storm-drift-rtl {
+    from { transform: scaleX(-1) scale(1.005) translate3d(0,0,0); }
+    to { transform: scaleX(-1) scale(1.03) translate3d(-0.8%, 0, 0); }
+  }
+}
+@media (max-width: 900px) {
+  .bv-storm-dragon img { object-position: 56% 8%; }
+  [dir="rtl"] .bv-storm-dragon img { object-position: 44% 8%; }
+}
+/* Seals: real buttons with hover/focus, same glass look as before. */
+.bv-storm-seals > .bv-storm-seal {
+  min-height: 70px; padding: 10px 12px; border-radius: 20px;
+  background: rgba(3,5,10,.74); color: #ffffff; text-align: start;
+  border: 1px solid rgba(243,210,122,.48); cursor: pointer;
+  box-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  font: inherit; appearance: none;
+}
+.bv-storm-seals > .bv-storm-seal:hover { border-color: rgba(243,210,122,.95); background: rgba(3,5,10,.86); }
+.bv-storm-seals > .bv-storm-seal:focus-visible {
+  outline: 3px solid #f3d27a; outline-offset: 3px;
+}
+.bv-storm-seals > .bv-storm-seal:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: no-preference) {
+  .bv-storm-seals > .bv-storm-seal { animation: bv-storm-seal-float 6s ease-in-out infinite; }
+  .bv-storm-seals > .bv-storm-seal:nth-child(2) { animation-delay: -1.5s; }
+  .bv-storm-seals > .bv-storm-seal:nth-child(3) { animation-delay: -3s; }
+  .bv-storm-seals > .bv-storm-seal:nth-child(4) { animation-delay: -4.5s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-storm-seals > .bv-storm-seal { animation: none !important; }
+}
+@media (max-width: 900px) {
+  .bv-storm-seals > .bv-storm-seal { min-height: 64px; padding: 9px 12px; }
+}
+@media (forced-colors: active) {
+  .bv-storm-seals > .bv-storm-seal { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+}
+/* Sticky header offset: every scrolled-to target clears the topbar. */
+.bv-main [id], .bv-main [data-guide], .bv-result-anchor { scroll-margin-top: 132px; }
+@media (max-width: 900px) {
+  .bv-main [id], .bv-main [data-guide], .bv-result-anchor { scroll-margin-top: 108px; }
+}

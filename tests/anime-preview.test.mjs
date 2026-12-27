@@ -148,3 +148,32 @@ test("storm artwork cannot hide hero content behind it", () => {
   assert.match(css, /mask-image: linear-gradient\(90deg, transparent, #000 56px, #000 calc\(100% - 56px\), transparent\)/);
   assert.equal(app.match(/\+5% \$\{ANIME_TEXT\[lang\]\.perMonth\}/g)?.length, 2);
 });
+
+test("helmet stays inside hero, seals are buttons, no internal Preview note", async () => {
+  assert.match(css, /\.bv-storm-dragon img \{ object-position: 64% 10%;/);
+  assert.match(css, /\[dir="rtl"\] \.bv-storm-dragon img \{ object-position: 36% 10%;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*\.bv-storm-dragon img \{ object-position: 56% 8%; \}/);
+  assert.match(app, /className="bv-storm-seal"/);
+  assert.match(app, /goToProofFinding\(0\)/);
+  assert.match(app, /goToProofFinding\(2\)/);
+  assert.match(app, /setView\("control"\)/);
+  assert.match(css, /\.bv-storm-seals > \.bv-storm-seal:focus-visible/);
+  assert.doesNotMatch(app, /Approved Preview direction/);
+  assert.doesNotMatch(app, /ANIME_TEXT\[lang\]\.note/);
+  assert.doesNotMatch(app, /bv-mode-note/);
+});
+
+test("result anchor clears sticky header and quick question asks directly with consent", () => {
+  assert.match(app, /className="bv-result-anchor"/);
+  assert.match(css, /\.bv-main \[id\], \.bv-main \[data-guide\], \.bv-result-anchor \{ scroll-margin-top: 132px; \}/);
+  assert.match(app, /ask\.mutate\(suggestion\)/);
+  assert.match(app, /if \(!assistantConsent\) \{ setAssistantError\(ASSISTANT_TEXT\[lang\]\.consentRequired\); return; \}/);
+});
+
+test("generated api bundle carries ts-nocheck and chunks are split", async () => {
+  const bundle = await readFile(new URL("../scripts/bundle-api.mjs", import.meta.url), "utf8");
+  const vite = await readFile(new URL("../vite.config.ts", import.meta.url), "utf8");
+  assert.match(bundle, /@ts-nocheck — GENERATED/);
+  assert.match(vite, /manualChunks/);
+  assert.match(vite, /vendor-charts/);
+});
