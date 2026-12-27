@@ -2566,3 +2566,130 @@ h1, h2, h3 { font-family: "Bismark Kufi", system-ui, -apple-system, "Segoe UI", 
   .bv-brand { gap: 7px; }
   .bv-brand-logo { width: 31px; height: 40px; }
 }
+
+/* ============================================================
+   BismarkVault Design System 1.0 (27 Dec 2026) — see DESIGN.md
+   One canonical layer over the approved four-scene design.
+   Apple HIG-informed principles only; no Apple assets.
+   ============================================================ */
+:root {
+  --bv-space-1: 4px; --bv-space-2: 8px; --bv-space-3: 12px;
+  --bv-space-4: 16px; --bv-space-5: 20px; --bv-space-6: 24px;
+  --bv-space-8: 32px; --bv-space-10: 40px; --bv-space-12: 48px;
+  --bv-space-16: 64px; --bv-space-20: 80px; --bv-space-24: 96px;
+  --bv-bg: #ffffff; --bv-bg-subtle: #f5f5f7; --bv-surface: #ffffff;
+  --bv-text: #0a0a0a; --bv-text-secondary: #424245; --bv-text-tertiary: #6e6e73;
+  --bv-gold-text: #7c5c06; --bv-gold: #d4a017;
+  --bv-radius-control: 12px; --bv-radius-card: 24px; --bv-radius-nested: 16px;
+  --bv-touch: 44px;
+  --bg: var(--bv-bg); --bg-2: var(--bv-bg-subtle);
+  --surface: var(--bv-surface); --text: var(--bv-text);
+  --dim: var(--bv-text-secondary); --faint: var(--bv-text-tertiary);
+  --accent: var(--bv-gold-text); --gold-deep: var(--bv-gold-text);
+  --radius: var(--bv-radius-card); --radius-sm: var(--bv-radius-nested);
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-size: 17px; line-height: 1.65; }
+.bv-app .text-xs { font-size: 12px; line-height: 18px; }
+.bv-app .text-sm { font-size: 14px; line-height: 22px; }
+.bv-app .text-base { font-size: 17px; line-height: 28px; }
+.bv-app .text-lg { font-size: 18px; line-height: 28px; }
+.bv-app .text-xl { font-size: 21px; line-height: 30px; }
+.bv-app .text-2xl { font-size: 26px; line-height: 34px; }
+.bv-main section[aria-label] > h2, .bv-main .bv-module > h2 {
+  font-size: 22px; line-height: 30px; font-weight: 750;
+}
+.bv-main h3 { font-size: 18px; line-height: 26px; }
+.bv-main h4 { font-size: 16px; line-height: 24px; }
+[dir="rtl"] .bv-main h2, [dir="rtl"] .bv-main h3 { line-height: 1.55; }
+[dir="rtl"] .bv-app *, [dir="rtl"] .bv-footer * { letter-spacing: 0 !important; }
+.bv-main p, .bv-main li { line-height: 1.7; }
+.bv-main label { font-size: 15px; line-height: 22px; }
+
+/* 44px minimum targets (DESIGN.md §6), including formerly compact controls. */
+.bv-app button, .bv-app [role="button"], .bv-app summary, .bv-app select,
+.bv-footer button, .bv-footer a, .bv-topbar a, .bv-brand, .bv-quiet-link {
+  min-height: var(--bv-touch);
+}
+.bv-app button, .bv-app [role="button"] { touch-action: manipulation; }
+.bv-nav-link, .bv-lang button, .bv-drawer-langs button, .bv-slider-dot,
+.bv-drawer-close, .bv-slider-arrow, .bv-menu-btn {
+  min-width: var(--bv-touch); min-height: var(--bv-touch);
+}
+.bv-lang button { padding-inline: var(--bv-space-2); justify-content: center; }
+.bv-nav-link { display: inline-flex; align-items: center; padding-inline: var(--bv-space-3); }
+.bv-footer-col button, .bv-footer-mail { display: inline-flex; align-items: center; }
+.bv-quiet-link { display: inline-flex; align-items: center; }
+.bv-main input:not([type="checkbox"], [type="radio"]),
+.bv-main select { min-height: var(--bv-touch); }
+.bv-main input, .bv-main select, .bv-main textarea {
+  font-size: 16px; line-height: 24px;
+  border-radius: var(--bv-radius-control) !important;
+  padding: var(--bv-space-3) var(--bv-space-4);
+}
+.bv-main textarea { padding: var(--bv-space-4); }
+.bv-main input[type="checkbox"], .bv-main input[type="radio"] {
+  width: 24px; height: 24px; flex: none;
+}
+.bv-main label:has(> input[type="checkbox"]),
+.bv-main label:has(> input[type="radio"]) {
+  min-height: var(--bv-touch); display: flex; align-items: center; gap: var(--bv-space-2);
+}
+:focus-visible {
+  outline: 3px solid var(--bv-gold-text) !important; outline-offset: 2px;
+}
+
+/* One spacing/radius rhythm for ordinary modules; scenes keep art direction. */
+.bv-main { padding-inline: clamp(20px, 3.4vw, 32px); padding-bottom: var(--bv-space-24); }
+.bv-main section[aria-label][class*="border"], .bv-main .bv-module {
+  border-radius: var(--bv-radius-card) !important;
+  padding: clamp(24px, 3.2vw, 40px) !important;
+  margin-top: clamp(32px, 4vw, 48px) !important;
+  text-align: start;
+}
+.bv-main section section[aria-label][class*="border"] {
+  border-radius: var(--bv-radius-nested) !important;
+  padding: clamp(16px, 2.4vw, 24px) !important;
+}
+.bv-main article[class*="border"],
+.bv-main li[class*="border"][class*="rounded"] { border-radius: var(--bv-radius-nested); }
+.bv-topbar { top: calc(var(--bv-space-2) + env(safe-area-inset-top, 0px)); }
+.bv-topbar-inner { padding: var(--bv-space-2) clamp(12px, 2.4vw, 24px); gap: var(--bv-space-2); }
+.bv-drawer { padding-bottom: calc(var(--bv-space-6) + env(safe-area-inset-bottom, 0px)); }
+.bv-footer { padding-bottom: calc(var(--bv-space-8) + env(safe-area-inset-bottom, 0px)); }
+.bv-main table, .bv-main pre { font-variant-numeric: tabular-nums; }
+.bv-main img, .bv-main video, .bv-main canvas, .bv-main svg { max-width: 100%; }
+
+@media (max-width: 640px) {
+  .bv-main section[aria-label][class*="border"], .bv-main .bv-module {
+    padding: var(--bv-space-6) !important; margin-top: var(--bv-space-8) !important;
+  }
+  .bv-lang button { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .bv-app *, .bv-app *::before, .bv-app *::after,
+  .bv-footer *, .bv-footer *::before, .bv-footer *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bv-topbar, .bv-hero-chip, .bv-proof, .bv-composer {
+    background: #ffffff !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .bv-topbar, .bv-main section[aria-label][class*="border"], .bv-main .bv-module,
+  .bv-composer, .bv-proof, .bv-hero-doc, .bv-hero-chip {
+    border: 1px solid CanvasText !important; box-shadow: none !important;
+  }
+  :focus-visible { outline-color: Highlight !important; }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  /* Keep the nowrap desktop bar inside the viewport after 44px targets. */
+  .bv-nav-link { padding-inline: var(--bv-space-2); }
+  .bv-lang button { padding-inline: var(--bv-space-1); }
+  .bv-topbar-inner { gap: var(--bv-space-1); }
+}

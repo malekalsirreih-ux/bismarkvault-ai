@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const css = await readFile(new URL("../client/src/theme.css", import.meta.url), "utf8");
+const design = await readFile(new URL("../DESIGN.md", import.meta.url), "utf8");
+const layer = css.slice(css.indexOf("BismarkVault Design System 1.0"));
+
+test("design system documents one canonical numeric system", () => {
+  assert.match(design, /base unit is \*\*4 px\*\*/);
+  assert.match(design, /44 × 44 px/);
+  assert.match(design, /current Syrian flag/);
+  assert.match(design, /prefers-reduced-motion/);
+  assert.match(design, /no Apple assets/i);
+});
+
+test("canonical CSS tokens and touch targets are present", () => {
+  for (const token of [
+    "--bv-space-1: 4px",
+    "--bv-space-2: 8px",
+    "--bv-touch: 44px",
+    "--bv-gold-text: #7c5c06",
+    "--bv-radius-card: 24px",
+  ]) assert.ok(layer.includes(token), token);
+  assert.match(layer, /\.bv-lang button[\s\S]*min-height: var\(--bv-touch\)/);
+  assert.match(layer, /input\[type="checkbox"\][\s\S]*width: 24px/);
+  assert.match(layer, /font-size: 16px; line-height: 24px/);
+});
+
+test("accessibility and direction rules are enforced in CSS", () => {
+  assert.match(layer, /:focus-visible[\s\S]*outline: 3px/);
+  assert.match(layer, /prefers-reduced-motion: reduce/);
+  assert.match(layer, /prefers-reduced-transparency: reduce/);
+  assert.match(layer, /forced-colors: active/);
+  assert.match(layer, /\[dir="rtl"\][\s\S]*letter-spacing: 0 !important/);
+  assert.match(layer, /safe-area-inset-top/);
+});

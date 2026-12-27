@@ -52,7 +52,9 @@ See `DEPLOYMENT-PLAN-AR.md` before any public deployment.
 
 ## Contributing & security
 
-See `CONTRIBUTING.md` and `SECURITY.md`. Never commit real documents, keys, or personal data; use dummy data in issues and tests.
+See `CONTRIBUTING.md` and `SECURITY.md`. Interface work follows the single
+numeric design system in `DESIGN.md`. Never commit real documents, keys, or
+personal data; use dummy data in issues and tests.
 
 ## Licence
 

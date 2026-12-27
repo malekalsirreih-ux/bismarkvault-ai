@@ -18,6 +18,7 @@ const validResult = {
 
 let mode = "valid";
 let providerCalls = 0;
+let lastProviderPayload;
 let server;
 let POST;
 const bundlePath = ".tmp-actions-test.mjs";
@@ -38,6 +39,7 @@ before(async () => {
     req.on("end", () => {
       providerCalls += 1;
       const payload = JSON.parse(body);
+      lastProviderPayload = payload;
       if (mode === "provider-401") {
         res.statusCode = 401;
         res.setHeader("content-type", "application/json");
@@ -126,6 +128,8 @@ test("analyzeDocument repairs one schema-invalid AI response", async () => {
   assert.equal(status, 200);
   assert.equal(body.result.result.summary, "Dummy invoice");
   assert.equal(providerCalls, 2);
+  assert.match(JSON.stringify(lastProviderPayload), /Validation issues/);
+  assert.match(JSON.stringify(lastProviderPayload), /detectedType/);
 });
 
 test("analyzeDocument falls back when provider rejects json_schema", async () => {

@@ -4952,9 +4952,16 @@ ${JSON.stringify(schemaJson)}` : "\n\nReturn only the requested content.") }];
     console.error("AI response did not match schema; requesting one repair", {
       issues: Array.isArray(firstError?.issues) ? firstError.issues.slice(0, 10).map((i) => ({ path: i.path, code: i.code })) : String(firstError?.message || "parse error").slice(0, 200)
     });
+    const validationIssues = Array.isArray(firstError?.issues) ? firstError.issues.slice(0, 20).map((i) => ({
+      path: Array.isArray(i.path) ? i.path.join(".") : "",
+      code: String(i.code || "invalid"),
+      message: String(i.message || "Invalid value").slice(0, 200)
+    })) : [{ path: "", code: "parse_error", message: "Response was not valid JSON matching the schema." }];
     const repairPrompt = [
-      "Repair the following AI response so it is ONLY valid JSON matching the JSON Schema in the system instruction context.",
-      'Do not add facts. Preserve the meaning and fill required fields with empty strings, empty arrays, null, or "unknown" only where the schema allows.',
+      "Repair the following AI response so it is ONLY valid JSON matching the JSON Schema appended below.",
+      'Fix every validation issue listed. Do not add facts. Preserve the meaning and fill required fields with empty strings, empty arrays, null, or "unknown" only where the schema allows.',
+      `Validation issues:
+${JSON.stringify(validationIssues)}`,
       `Invalid response:
 ${first.slice(0, 12e3)}`
     ].join("\n\n");

@@ -262,9 +262,17 @@ async function inferenceComplete<T>(prompt: string, options: InferenceOptions<T>
         ? firstError.issues.slice(0, 10).map((i: any) => ({ path: i.path, code: i.code }))
         : String(firstError?.message || "parse error").slice(0, 200),
     });
+    const validationIssues = Array.isArray(firstError?.issues)
+      ? firstError.issues.slice(0, 20).map((i: any) => ({
+          path: Array.isArray(i.path) ? i.path.join(".") : "",
+          code: String(i.code || "invalid"),
+          message: String(i.message || "Invalid value").slice(0, 200),
+        }))
+      : [{ path: "", code: "parse_error", message: "Response was not valid JSON matching the schema." }];
     const repairPrompt = [
-      "Repair the following AI response so it is ONLY valid JSON matching the JSON Schema in the system instruction context.",
-      "Do not add facts. Preserve the meaning and fill required fields with empty strings, empty arrays, null, or \"unknown\" only where the schema allows.",
+      "Repair the following AI response so it is ONLY valid JSON matching the JSON Schema appended below.",
+      "Fix every validation issue listed. Do not add facts. Preserve the meaning and fill required fields with empty strings, empty arrays, null, or \"unknown\" only where the schema allows.",
+      `Validation issues:\n${JSON.stringify(validationIssues)}`,
       `Invalid response:\n${first.slice(0, 12_000)}`,
     ].join("\n\n");
     const repaired = await callProvider(repairPrompt);
