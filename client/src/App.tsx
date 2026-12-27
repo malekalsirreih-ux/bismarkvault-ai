@@ -507,7 +507,7 @@ const T = {
     legalTitle: "بيانات المشروع والمسؤولية",
     legalBody: "BismarkVault AI — فكرة وتصميم وملكية: Malek Alsirreih. مشروع غير ربحي في مرحلة أولى. النتائج مولّدة بالذكاء الاصطناعي وقد تخطئ؛ تحقق دائمًا من المستند الأصلي. ليست استشارة قانونية (keine Rechtsberatung) ولا بديلًا عن محامٍ أو مستشار ضرائب.",
     errorGeneric: "حدث خطأ أثناء التحليل. تحقق من النص وحاول مجددًا.",
-    uploadPdf: "رفع ملف PDF وتحليله", pdfReading: "جارٍ قراءة PDF…",
+    uploadPdf: "رفع ملف PDF", pdfReading: "جارٍ قراءة PDF…",
     pdfLoaded: "تمت قراءة PDF ({pages} صفحة). راجع النص المستخرج أدناه ثم اضغط تحليل.",
     pdfNoText: "هذا الـPDF لا يحتوي نصًا قابلًا للقراءة، ربما لأنه ممسوح ضوئيًا. صوّر صفحاته كصورة بدلًا من ذلك.",
     pdfDoc: "ملف PDF",
@@ -718,7 +718,7 @@ const T = {
     legalTitle: "Project details & liability",
     legalBody: "BismarkVault AI — idea, design, and ownership: Malek Alsirreih. Non-profit project in an early phase. Results are AI-generated and can be wrong; always verify against the original document. Not legal advice (keine Rechtsberatung) and no substitute for a lawyer or tax advisor.",
     errorGeneric: "Something went wrong during analysis. Check the text and try again.",
-    uploadPdf: "Upload & analyze a PDF", pdfReading: "Reading PDF…",
+    uploadPdf: "Upload a PDF file", pdfReading: "Reading PDF…",
     pdfLoaded: "PDF read ({pages} pages). Review the extracted text below, then analyze.",
     pdfNoText: "This PDF contains no readable text, probably a scan. Photograph its pages as an image instead.",
     pdfDoc: "PDF file",
@@ -929,7 +929,7 @@ const T = {
     legalTitle: "Projektangaben & Haftung",
     legalBody: "BismarkVault AI — Idee, Design und Eigentum: Malek Alsirreih. Non-Profit-Projekt in früher Phase. Ergebnisse sind KI-generiert und können fehlerhaft sein; immer mit dem Original abgleichen. Keine Rechtsberatung und kein Ersatz für Anwalt oder Steuerberater.",
     errorGeneric: "Bei der Analyse ist ein Fehler aufgetreten. Text prüfen und erneut versuchen.",
-    uploadPdf: "PDF hochladen & analysieren", pdfReading: "PDF wird gelesen…",
+    uploadPdf: "PDF-Datei hochladen", pdfReading: "PDF wird gelesen…",
     pdfLoaded: "PDF gelesen ({pages} Seiten). Prüfen Sie den extrahierten Text unten und analysieren Sie dann.",
     pdfNoText: "Diese PDF enthält keinen lesbaren Text, vermutlich ein Scan. Fotografieren Sie die Seiten stattdessen als Bild.",
     pdfDoc: "PDF-Datei",
@@ -1231,7 +1231,7 @@ const T = {
     legalTitle: "Detalles del proyecto y responsabilidad",
     legalBody: "BismarkVault AI — idea, diseño y propiedad: Malek Alsirreih. Proyecto sin fines de lucro en una fase inicial. Los resultados los genera la IA y pueden ser incorrectos; compruébalos siempre con el documento original. No es asesoramiento legal (keine Rechtsberatung) ni sustituye a un abogado o asesor fiscal.",
     errorGeneric: "Algo salió mal durante el análisis. Revisa el texto e inténtalo de nuevo.",
-    uploadPdf: "Subir y analizar un PDF",
+    uploadPdf: "Subir un archivo PDF",
     pdfReading: "Leyendo el PDF…",
     pdfLoaded: "PDF leído ({pages} páginas). Revisa el texto extraído a continuación y luego analízalo.",
     pdfNoText: "Este PDF no contiene texto legible, probablemente es un escaneo. En su lugar, fotografía sus páginas como imagen.",
@@ -1699,7 +1699,7 @@ const T = {
     legalTitle: "Détails du projet et responsabilité",
     legalBody: "BismarkVault AI — idée, conception et propriété : Malek Alsirreih. Projet à but non lucratif en phase de démarrage. Les résultats sont générés par IA et peuvent être erronés ; vérifiez-les toujours par rapport au document original. Ce n'est pas un conseil juridique (keine Rechtsberatung) ni un substitut à un avocat ou à un conseiller fiscal.",
     errorGeneric: "Une erreur s'est produite pendant l'analyse. Vérifiez le texte et réessayez.",
-    uploadPdf: "Téléverser et analyser un PDF",
+    uploadPdf: "Téléverser un fichier PDF",
     pdfReading: "Lecture du PDF…",
     pdfLoaded: "PDF lu ({pages} pages). Vérifiez le texte extrait ci-dessous, puis lancez l'analyse.",
     pdfNoText: "Ce PDF ne contient aucun texte lisible, il s'agit probablement d'un scan. Photographiez plutôt ses pages en image.",
@@ -2164,7 +2164,7 @@ const T = {
     legalTitle: "Proje ayrıntıları & sorumluluk",
     legalBody: "BismarkVault AI — fikir, tasarım ve sahiplik: Malek Alsirreih. Erken aşamada, kâr amacı gütmeyen bir proje. Sonuçlar yapay zekâ tarafından oluşturulur ve hatalı olabilir; her zaman özgün belgeyle karşılaştırarak doğrulayın. Hukuki danışmanlık değildir (keine Rechtsberatung) ve avukatın veya vergi danışmanının yerini tutmaz.",
     errorGeneric: "Analiz sırasında bir şeyler ters gitti. Metni kontrol edip tekrar deneyin.",
-    uploadPdf: "PDF yükleyin & analiz edin",
+    uploadPdf: "PDF dosyası yükleyin",
     pdfReading: "PDF okunuyor…",
     pdfLoaded: "PDF okundu ({pages} sayfa). Aşağıda çıkarılan metni gözden geçirin, ardından analiz edin.",
     pdfNoText: "Bu PDF okunabilir metin içermiyor; muhtemelen bir tarama. Bunun yerine sayfalarını görüntü olarak fotoğraflayın.",
@@ -2604,6 +2604,15 @@ function redactText(input: string): { masked: string; counts: Record<RedactKind,
 }
 
 
+const RESULT_UI_TEXT: Record<Lang, { saveOptional: string; resultLanguageNote: string }> = {
+  ar: { saveOptional: "الحفظ اختياري وغير مفعّل افتراضيًا.", resultLanguageNote: "عناوين الأقسام والقيم المعروفة تتبع لغة الواجهة؛ أما نص النتيجة الحر فيبقى بلغة التحليل الأصلية." },
+  en: { saveOptional: "Saving is optional and off by default.", resultLanguageNote: "Section headings and known values follow the interface language; free result text remains in the original analysis language." },
+  de: { saveOptional: "Speichern ist optional und standardmäßig aus.", resultLanguageNote: "Abschnittsüberschriften und bekannte Werte folgen der Oberflächensprache; freier Ergebnistext bleibt in der ursprünglichen Analysesprache." },
+  es: { saveOptional: "Guardar es opcional y está desactivado por defecto.", resultLanguageNote: "Los títulos de sección y los valores conocidos siguen el idioma de la interfaz; el texto libre del resultado permanece en el idioma original del análisis." },
+  fr: { saveOptional: "L’enregistrement est facultatif et désactivé par défaut.", resultLanguageNote: "Les titres de section et les valeurs connues suivent la langue de l’interface ; le texte libre du résultat reste dans la langue d’analyse d’origine." },
+  tr: { saveOptional: "Kaydetme isteğe bağlıdır ve varsayılan olarak kapalıdır.", resultLanguageNote: "Bölüm başlıkları ve bilinen değerler arayüz dilini izler; serbest sonuç metni özgün analiz dilinde kalır." },
+};
+
 /* Result content is generated in the analysis language. When the UI
    language changes afterwards, known document types and fact labels are
    relabelled locally (no new AI call, no data loss); free text such as
@@ -2632,19 +2641,53 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["رقم مرجعي", "reference number", "aktenzeichen", "número de referencia", "numéro de référence", "referans numarası"], labels: { ar: "رقم مرجعي", en: "Reference number", de: "Aktenzeichen", es: "Número de referencia", fr: "Numéro de référence", tr: "Referans numarası" } },
   { aliases: ["مهلة الإلغاء", "notice period", "kündigungsfrist", "plazo de preaviso", "délai de préavis", "ihbar süresi"], labels: { ar: "مهلة الإلغاء", en: "Notice period", de: "Kündigungsfrist", es: "Plazo de preaviso", fr: "Délai de préavis", tr: "İhbar süresi" } },
   { aliases: ["مستند", "document", "dokument", "documento", "belge"], labels: { ar: "مستند", en: "Document", de: "Dokument", es: "Documento", fr: "Document", tr: "Belge" } },
+  { aliases: ["finance", "financial", "finance center", "financial findings", "المالية", "المركز المالي", "finanzen", "finanzzentrum", "finanzas", "centro financiero", "centre financier", "finans", "finans merkezi"], labels: { ar: "المركز المالي", en: "Finance Center", de: "Finanzzentrum", es: "Centro financiero", fr: "Centre financier", tr: "Finans Merkezi" } },
+  { aliases: ["legal", "legal risk", "legal risks", "legal risk radar", "القانونية", "رادار المخاطر القانونية", "rechtlich", "rechtliches risiko radar", "legal risks radar", "radar de riesgos legales", "risques juridiques", "radar des risques juridiques", "hukuki", "hukuki risk radarı"], labels: { ar: "رادار المخاطر القانونية", en: "Legal Risk Radar", de: "Rechtliches Risiko-Radar", es: "Radar de riesgos legales", fr: "Radar des risques juridiques", tr: "Hukuki Risk Radarı" } },
+  { aliases: ["actions", "action engine", "suggested actions", "الإجراءات", "محرك الإجراءات", "aktionen", "aktions engine", "acciones", "motor de acciones", "moteur d action", "eylemler", "eylem motoru"], labels: { ar: "محرك الإجراءات", en: "Action Engine", de: "Aktions-Engine", es: "Motor de acciones", fr: "Moteur d’action", tr: "Eylem Motoru" } },
+  { aliases: ["summary", "plain language summary", "الملخص", "الملخص بلغة بسيطة", "zusammenfassung", "resumen", "résumé", "özet"], labels: { ar: "الملخص بلغة بسيطة", en: "Plain-language summary", de: "Zusammenfassung in einfacher Sprache", es: "Resumen en lenguaje sencillo", fr: "Résumé en langage simple", tr: "Sade dille özet" } },
+  { aliases: ["key facts", "extracted facts", "الحقائق المستخرجة", "extrahierte fakten", "datos extraídos", "éléments extraits", "çıkarılan bilgiler"], labels: { ar: "الحقائق المستخرجة", en: "Extracted facts", de: "Extrahierte Fakten", es: "Datos extraídos", fr: "Éléments extraits", tr: "Çıkarılan bilgiler" } },
+  { aliases: ["deadlines", "المهل", "fristen", "plazos", "échéances", "son tarihler"], labels: { ar: "المهل", en: "Deadlines", de: "Fristen", es: "Plazos", fr: "Échéances", tr: "Son tarihler" } },
+  { aliases: ["low", "منخفضة", "منخفض", "niedrig", "bajo", "baja", "faible", "düşük"], labels: { ar: "منخفضة", en: "Low", de: "Niedrig", es: "Bajo", fr: "Faible", tr: "Düşük" } },
+  { aliases: ["medium", "متوسطة", "متوسط", "mittel", "medio", "media", "moyen", "moyenne", "orta"], labels: { ar: "متوسطة", en: "Medium", de: "Mittel", es: "Medio", fr: "Moyen", tr: "Orta" } },
+  { aliases: ["high", "عالية", "عالي", "hoch", "alto", "alta", "élevé", "élevée", "yüksek"], labels: { ar: "عالية", en: "High", de: "Hoch", es: "Alto", fr: "Élevé", tr: "Yüksek" } },
+  { aliases: ["unknown", "undetermined", "غير محددة", "غير محدد", "unbestimmt", "desconocido", "indéterminé", "bilinmiyor"], labels: { ar: "غير محددة", en: "Undetermined", de: "Unbestimmt", es: "Indeterminado", fr: "Indéterminé", tr: "Belirsiz" } },
+  { aliases: ["critical", "حرجة", "kritisch", "crítico", "critique", "kritik"], labels: { ar: "حرجة", en: "Critical", de: "Kritisch", es: "Crítico", fr: "Critique", tr: "Kritik" } },
+  { aliases: ["open", "مفتوح", "offen", "abierto", "ouvert", "açık"], labels: { ar: "مفتوح", en: "Open", de: "Offen", es: "Abierto", fr: "Ouvert", tr: "Açık" } },
+  { aliases: ["done", "completed", "منجز", "تم الإنجاز", "erledigt", "completado", "terminé", "tamamlandı"], labels: { ar: "منجز", en: "Done", de: "Erledigt", es: "Completado", fr: "Terminé", tr: "Tamamlandı" } },
+  { aliases: ["snoozed", "مؤجل", "zurückgestellt", "pospuesto", "reporté", "ertelendi"], labels: { ar: "مؤجل", en: "Snoozed", de: "Zurückgestellt", es: "Pospuesto", fr: "Reporté", tr: "Ertelendi" } },
+  { aliases: ["overdue", "متأخر", "überfällig", "vencido", "en retard", "gecikmiş"], labels: { ar: "متأخر", en: "Overdue", de: "Überfällig", es: "Vencido", fr: "En retard", tr: "Gecikmiş" } },
+  { aliases: ["pending", "قيد الانتظار", "ausstehend", "pendiente", "en attente", "bekliyor"], labels: { ar: "قيد الانتظار", en: "Pending", de: "Ausstehend", es: "Pendiente", fr: "En attente", tr: "Bekliyor" } },
+  { aliases: ["party", "طرف", "partei", "parte", "partie", "taraf"], labels: { ar: "طرف", en: "Party", de: "Partei", es: "Parte", fr: "Partie", tr: "Taraf" } },
+  { aliases: ["amount", "مبلغ", "betrag", "importe", "montant", "tutar"], labels: { ar: "مبلغ", en: "Amount", de: "Betrag", es: "Importe", fr: "Montant", tr: "Tutar" } },
+  { aliases: ["date", "تاريخ", "datum", "fecha", "tarih"], labels: { ar: "تاريخ", en: "Date", de: "Datum", es: "Fecha", fr: "Date", tr: "Tarih" } },
+  { aliases: ["deadline", "مهلة", "frist", "plazo", "échéance", "son tarih"], labels: { ar: "مهلة", en: "Deadline", de: "Frist", es: "Plazo", fr: "Échéance", tr: "Son tarih" } },
+  { aliases: ["reference", "مرجع", "referenz", "referencia", "référence", "referans"], labels: { ar: "مرجع", en: "Reference", de: "Referenz", es: "Referencia", fr: "Référence", tr: "Referans" } },
+  { aliases: ["other", "أخرى", "andere", "otro", "autre", "diğer"], labels: { ar: "أخرى", en: "Other", de: "Andere", es: "Otro", fr: "Autre", tr: "Diğer" } },
+  { aliases: ["auto", "auto detect", "اكتشاف تلقائي", "automatisch", "automático", "automatique", "otomatik"], labels: { ar: "اكتشاف تلقائي", en: "Auto-detect", de: "Automatisch", es: "Automático", fr: "Automatique", tr: "Otomatik" } },
+  { aliases: ["full", "شامل", "umfassend", "completo", "complet", "kapsamlı"], labels: { ar: "شامل", en: "Full", de: "Umfassend", es: "Completo", fr: "Complet", tr: "Kapsamlı" } },
+  { aliases: ["now", "الآن", "jetzt", "ahora", "maintenant", "şimdi"], labels: { ar: "الآن", en: "Now", de: "Jetzt", es: "Ahora", fr: "Maintenant", tr: "Şimdi" } },
+  { aliases: ["soon", "قريبًا", "bald", "pronto", "bientôt", "yakında"], labels: { ar: "قريبًا", en: "Soon", de: "Bald", es: "Pronto", fr: "Bientôt", tr: "Yakında" } },
+  { aliases: ["later", "لاحقًا", "später", "más tarde", "plus tard", "sonra"], labels: { ar: "لاحقًا", en: "Later", de: "Später", es: "Más tarde", fr: "Plus tard", tr: "Sonra" } },
 ];
 
 function normalizeResultLabel(value: string): string {
   return value.toLocaleLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-function localizeResultLabel(value: string, lang: Lang): string {
+function localizeKnownResultValue(value: string, lang: Lang): string {
   const normalized = normalizeResultLabel(value);
   if (!normalized) return value;
   const exact = RESULT_LABELS.find((entry) =>
     entry.aliases.some((alias) => normalizeResultLabel(alias) === normalized),
   );
-  if (exact) return exact.labels[lang];
+  return exact ? exact.labels[lang] : value.trim();
+}
+
+function localizeResultLabel(value: string, lang: Lang): string {
+  const normalized = normalizeResultLabel(value);
+  if (!normalized) return value;
+  const exact = localizeKnownResultValue(value, lang);
+  if (exact !== value.trim()) return exact;
   const contained = RESULT_LABELS.find((entry) =>
     entry.aliases.some((alias) => {
       const a = normalizeResultLabel(alias);
@@ -2669,12 +2712,12 @@ function shareCardText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang
   ];
   if (r.suggestedActions.length > 0) {
     lines.push("", `${t.actions}:`);
-    for (const a of r.suggestedActions.slice(0, 3)) lines.push(`- ${a.title}`);
+    for (const a of r.suggestedActions.slice(0, 3)) lines.push(`- ${localizeKnownResultValue(a.title, lang)}`);
   }
   const dated = r.deadlines.filter((d) => d.dueDate);
   if (dated.length > 0) {
     lines.push("", `${t.resultDeadlines}:`);
-    for (const d of dated) lines.push(`- ${d.title}: ${d.dueDate}`);
+    for (const d of dated) lines.push(`- ${localizeKnownResultValue(d.title, lang)}: ${d.dueDate}`);
   }
   lines.push("", t.disclaimer);
   return lines.join("\n");
@@ -2759,23 +2802,23 @@ function reportText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = 
     r.summary,
     "",
     `## ${t.keyFacts}`,
-    ...r.keyFacts.map((f) => `- ${localizeResultLabel(f.label, lang)}: ${f.value}`),
+    ...r.keyFacts.map((f) => `- ${localizeResultLabel(f.label, lang)}: ${localizeKnownResultValue(f.value, lang)}`),
     "",
     `## ${t.finance}`,
-    ...r.financialFindings.map((f) => `- ${f.title}${f.amount ? ` (${f.amount})` : ""}: ${f.detail}`),
+    ...r.financialFindings.map((f) => `- ${localizeKnownResultValue(f.title, lang)}${f.amount ? ` (${f.amount})` : ""}: ${f.detail}`),
     "",
     `## ${t.legal}`,
     ...r.legalRisks.map(
-      (x) => `- [${t.severity[x.severity]}] ${x.title}: ${x.detail}${x.clauseQuote ? `\n  "${x.clauseQuote}"` : ""}`,
+      (x) => `- [${t.severity[x.severity]}] ${localizeKnownResultValue(x.title, lang)}: ${x.detail}${x.clauseQuote ? `\n  "${x.clauseQuote}"` : ""}`,
     ),
     "",
     `## ${t.actions}`,
     ...r.suggestedActions.map(
-      (a) => `- [${t.priority[a.priority]}] ${a.title}: ${a.detail}${a.dueHint ? ` (${a.dueHint})` : ""}`,
+      (a) => `- [${t.priority[a.priority]}] ${localizeKnownResultValue(a.title, lang)}: ${a.detail}${a.dueHint ? ` (${localizeKnownResultValue(a.dueHint, lang)})` : ""}`,
     ),
     "",
     `## ${t.resultDeadlines}`,
-    ...r.deadlines.map((d) => `- ${d.title}: ${d.dueDate ?? ""} — ${d.detail}`),
+    ...r.deadlines.map((d) => `- ${localizeKnownResultValue(d.title, lang)}: ${d.dueDate ?? ""} — ${d.detail}`),
     "",
     `## ${t.openQ}`,
     ...r.openQuestions.map((q) => `- ${q}`),
@@ -2904,7 +2947,7 @@ export function App() {
   const [aiConsent, setAiConsent] = useState(false);
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
-  const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string } | null>(null);
+  const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string; resultLanguage: Lang } | null>(null);
   useEffect(() => {
     if (!current) return;
     try {
@@ -3038,11 +3081,11 @@ export function App() {
   };
 
   const analyze = useMutation({
-    mutationFn: () =>
+    mutationFn: (analysisLanguage: Lang) =>
       api.analyzeDocument({
         title: title.trim(),
         docType,
-        language: lang,
+        language: analysisLanguage,
         country,
         focus,
         text,
@@ -3052,12 +3095,13 @@ export function App() {
         sourceKind: image && text.trim().length < 20 ? "image" : sourceKind,
         pageCount: sourceKind === "pdf" ? pdfInfo?.pages ?? null : null,
       }),
-    onSuccess: (data) => {
+    onSuccess: (data, analysisLanguage) => {
       setCurrent({
         id: data.analysis?.id ?? null,
         title: data.analysis?.title ?? (title.trim() || data.result.detectedType),
         result: data.result,
         sourceText: data.analysis?.sourceText ?? text,
+        resultLanguage: data.analysis?.language ?? analysisLanguage,
       });
       setCurrentLetter(null);
       setNegResult(null);
@@ -3271,7 +3315,7 @@ export function App() {
     onSuccess: (data) => {
       const a: Analysis | null = data.analysis;
       if (!a) return;
-      setCurrent({ id: a.id, title: a.title, result: a.result, sourceText: a.sourceText ?? "" });
+      setCurrent({ id: a.id, title: a.title, result: a.result, sourceText: a.sourceText ?? "", resultLanguage: a.language });
       setCountry(a.country);
       setFbRating(0); setFbComment(""); setFbSent(false); setFbAlready(false); setFbError("");
       setCurrentLetter(null);
@@ -3391,7 +3435,7 @@ export function App() {
       setFormError(documentTooLongMessage(lang));
       return;
     }
-    analyze.mutate();
+    analyze.mutate(lang);
   }
 
   function loadSample(key: keyof typeof SAMPLES) {
@@ -3781,6 +3825,10 @@ export function App() {
                 <input ref={pdfInputRef} type="file" accept=".pdf,application/pdf" className="hidden" aria-label={t.uploadPdf} onChange={onPdfFile} />
               </div>
 
+              <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
+                <ShieldCheck size={14} aria-hidden /> {RESULT_UI_TEXT[lang].saveOptional}
+              </p>
+
               {pdfInfo && (
                 <p className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--ok)] p-3 text-sm font-semibold text-[var(--ok)]">
                   <Check size={16} aria-hidden />
@@ -3963,6 +4011,7 @@ export function App() {
                   saved={current.id != null}
                   title={current.title}
                   result={current.result}
+                  resultLanguage={current.resultLanguage}
                   sourceText={current.sourceText}
                   copied={copied}
                   onCopy={async () => {
@@ -5714,10 +5763,11 @@ function SourceLink({ lang, sourceText, candidates }: {
 }
 
 function ResultView({
-  t, lang, country, saved, title, result: r, sourceText, copied, onCopy, onDownload,
+  t, lang, resultLanguage, country, saved, title, result: r, sourceText, copied, onCopy, onDownload,
 }: {
   t: (typeof T)[Lang];
   lang: Lang;
+  resultLanguage: Lang;
   country: Country;
   saved: boolean;
   title: string;
@@ -5772,7 +5822,7 @@ function ResultView({
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">{t.resultTitle}</h2>
-          <p className="mt-0.5 truncate font-semibold text-[var(--dim)]">{title}</p>
+          <p className="mt-0.5 truncate font-semibold text-[var(--dim)]"><bdi>{title}</bdi></p>
           <ModuleNote id="result" lang={lang} />
           {r.detectedType && (
             <p className="mt-1 text-sm text-[var(--dim)]">
@@ -5793,8 +5843,14 @@ function ResultView({
         </div>
       </div>
 
+      {resultLanguage !== lang && (
+        <p className="mt-3 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold leading-relaxed text-[var(--dim)]">
+          {RESULT_UI_TEXT[lang].resultLanguageNote}
+        </p>
+      )}
+
       <h3 className="mt-5 font-bold text-[var(--accent)]">{t.summary}</h3>
-      <p className="mt-1.5 whitespace-pre-wrap leading-relaxed">{r.summary}</p>
+      <p className="mt-1.5 whitespace-pre-wrap leading-relaxed"><bdi>{r.summary}</bdi></p>
 
       {r.keyFacts.length > 0 && (
         <>
@@ -5811,7 +5867,7 @@ function ResultView({
                   {t.factKinds[f.kind]}
                 </span>
                 <bdi className="text-sm font-semibold">{localizeResultLabel(f.label, lang)}</bdi>
-                <bdi className="ms-auto text-sm font-bold tabular-nums">{f.value}</bdi>
+                <bdi className="ms-auto text-sm font-bold tabular-nums">{localizeKnownResultValue(f.value, lang)}</bdi>
                 <span className="w-full">
                   <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.value]} />
                 </span>
@@ -5831,10 +5887,10 @@ function ResultView({
           {r.financialFindings.map((f, i) => (
             <li key={i} className="rounded-lg border border-[var(--border)] p-3">
               <p className="flex flex-wrap items-baseline gap-2 font-bold">
-                {f.title}
-                {f.amount && <span className="ms-auto tabular-nums text-[var(--accent)]">{f.amount}</span>}
+                <bdi>{localizeKnownResultValue(f.title, lang)}</bdi>
+                {f.amount && <bdi className="ms-auto tabular-nums text-[var(--accent)]">{f.amount}</bdi>}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{f.detail}</p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{f.detail}</bdi></p>
               <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.amount]} />
             </li>
           ))}
@@ -5853,16 +5909,16 @@ function ResultView({
             <li key={i} className="rounded-lg border p-3" style={{ borderColor: riskColor(x.severity) }}>
               <p className="flex flex-wrap items-baseline gap-2 font-bold">
                 <AlertTriangle size={15} color={riskColor(x.severity)} aria-hidden />
-                {x.title}
+                <bdi>{localizeKnownResultValue(x.title, lang)}</bdi>
                 <span className="ms-auto rounded-full px-2 py-0.5 text-xs font-bold" style={{ color: riskColor(x.severity), border: `1px solid ${riskColor(x.severity)}` }}>
                   {t.severity[x.severity]}
                 </span>
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{x.detail}</p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{x.detail}</bdi></p>
               {x.clauseQuote && (
                 <blockquote className="mt-2 rounded-md bg-[var(--accent-soft)] p-2.5 text-sm italic leading-relaxed">
                   <span className="mb-1 block text-xs font-bold not-italic text-[var(--dim)]">{t.clause}</span>
-                  „{x.clauseQuote}“
+                  <bdi>„{x.clauseQuote}“</bdi>
                 </blockquote>
               )}
               <SourceLink lang={lang} sourceText={sourceText} candidates={[x.clauseQuote]} />
@@ -5964,12 +6020,12 @@ function ResultView({
               </span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-baseline gap-2 font-bold">
-                  {a.title}
+                  <bdi>{localizeKnownResultValue(a.title, lang)}</bdi>
                   <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
-                    {t.priority[a.priority]}{a.dueHint ? ` · ${a.dueHint}` : ""}
+                    {t.priority[a.priority]}{a.dueHint ? <>{" · "}<bdi>{localizeKnownResultValue(a.dueHint, lang)}</bdi></> : ""}
                   </span>
                 </span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{a.detail}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]"><bdi>{a.detail}</bdi></span>
               </span>
             </li>
           ))}
@@ -5981,7 +6037,7 @@ function ResultView({
           <h3 className="mt-6 font-bold text-[var(--accent)]">{t.openQ}</h3>
           <ul className="mt-1.5 list-disc space-y-1 ps-5 text-sm leading-relaxed text-[var(--dim)]">
             {r.openQuestions.map((q, i) => (
-              <li key={i}>{q}</li>
+              <li key={i}><bdi>{q}</bdi></li>
             ))}
           </ul>
         </>
@@ -5995,7 +6051,7 @@ function ResultView({
           <ul className="mt-2 space-y-2.5">
             {r.deadlines.map((d, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-[var(--border)] p-3">
-                <span className="font-bold">{d.title}</span>
+                <span className="font-bold"><bdi>{localizeKnownResultValue(d.title, lang)}</bdi></span>
                 {d.dueDate && (
                   <span
                     className="rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
@@ -6007,7 +6063,7 @@ function ResultView({
                     {fmtDate(lang, d.dueDate)} · {dueLabel(t, d.dueDate)}
                   </span>
                 )}
-                <span className="w-full text-sm leading-relaxed text-[var(--dim)]">{d.detail}</span>
+                <span className="w-full text-sm leading-relaxed text-[var(--dim)]"><bdi>{d.detail}</bdi></span>
                 <span className="w-full">
                   <SourceLink lang={lang} sourceText={sourceText} candidates={[d.sourceQuote, d.dueDate]} />
                 </span>

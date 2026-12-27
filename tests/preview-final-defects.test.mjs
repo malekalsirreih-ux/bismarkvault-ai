@@ -32,3 +32,51 @@ test("rating summary keeps spaces and singular/plural in six languages", () => {
   assert.match(app, /return `\$\{t\.feedbackAverage\}: \$\{average\.toFixed\(1\)\} \/ 5 · \$\{count\} \$\{label\}`;/);
   assert.match(app, /<span>\{ratingSummaryText\(t, ratingSummaryQuery\.data\.average, ratingSummaryQuery\.data\.count\)\}<\/span>/);
 });
+
+test("known result enums localize exactly and free-text language is disclosed", () => {
+  assert.match(app, /"finance", "financial", "finance center"/);
+  assert.match(app, /"low", "منخفضة"/);
+  assert.match(app, /function localizeKnownResultValue\(value: string, lang: Lang\)/);
+  assert.match(app, /localizeKnownResultValue\(f\.title, lang\)/);
+  assert.match(app, /localizeKnownResultValue\(x\.title, lang\)/);
+  assert.match(app, /localizeKnownResultValue\(a\.title, lang\)/);
+  assert.match(app, /localizeKnownResultValue\(d\.title, lang\)/);
+  assert.equal((app.match(/resultLanguageNote: "/g) ?? []).length, 6);
+  assert.match(app, /resultLanguage !== lang/);
+  assert.match(app, /resultLanguage: data\.analysis\?\.language \?\? analysisLanguage/);
+  assert.match(app, /resultLanguage: a\.language/);
+  assert.match(app, /<bdi>\{r\.summary\}<\/bdi>/);
+});
+
+test("saving optional line is visible outside folded options in six languages", () => {
+  assert.equal((app.match(/saveOptional: "/g) ?? []).length, 6);
+  assert.match(app, /الحفظ اختياري وغير مفعّل افتراضيًا/);
+  assert.match(app, /Saving is optional and off by default/);
+  const line = app.indexOf("RESULT_UI_TEXT[lang].saveOptional");
+  const options = app.indexOf('<details className="bv-options">');
+  assert.ok(line > 0 && options > line, "save line must render before folded options");
+});
+
+test("upload labels do not imply analysis and file selection never sends", () => {
+  for (const label of [
+    'uploadPdf: "رفع ملف PDF"',
+    'uploadPdf: "Upload a PDF file"',
+    'uploadPdf: "PDF-Datei hochladen"',
+    'uploadPdf: "Subir un archivo PDF"',
+    'uploadPdf: "Téléverser un fichier PDF"',
+    'uploadPdf: "PDF dosyası yükleyin"',
+  ]) assert.ok(app.includes(label), label);
+  assert.doesNotMatch(app, /uploadPdf: "[^"]*(analyze|analys|analizar|analyser|تحليله|analiz edin)/i);
+  for (const [start, end] of [
+    ["async function onTextFile", "async function onImageFile"],
+    ["async function onImageFile", "async function onPdfFile"],
+    ["async function onPdfFile", "function startAnalyze"],
+  ]) {
+    const body = app.slice(app.indexOf(start), app.indexOf(end));
+    assert.match(body, /setAiConsent\(false\)/, start);
+    assert.doesNotMatch(body, /analyze\.mutate|api\.analyzeDocument|startAnalyze\(\)/, start);
+  }
+  const startBody = app.slice(app.indexOf("function startAnalyze"), app.indexOf("function loadSample"));
+  assert.ok(startBody.indexOf("if (!aiConsent)") < startBody.indexOf("analyze.mutate(lang)"));
+  assert.match(app, /capture="environment"[^>]*onChange=\{onImageFile\}/);
+});
