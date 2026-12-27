@@ -410,14 +410,16 @@ var resultSchema = z.object({
     z.object({
       label: z.string(),
       value: z.string(),
-      kind: z.enum(["party", "amount", "date", "deadline", "reference", "other"])
+      kind: z.enum(["party", "amount", "date", "deadline", "reference", "other"]),
+      sourceQuote: z.string().nullable().default(null)
     })
   ),
   financialFindings: z.array(
     z.object({
       title: z.string(),
       detail: z.string(),
-      amount: z.string().nullable()
+      amount: z.string().nullable(),
+      sourceQuote: z.string().nullable().default(null)
     })
   ),
   legalRisks: z.array(
@@ -441,7 +443,8 @@ var resultSchema = z.object({
     z.object({
       title: z.string(),
       dueDate: z.string().nullable(),
-      detail: z.string()
+      detail: z.string(),
+      sourceQuote: z.string().nullable().default(null)
     })
   ).default([])
 });
@@ -524,6 +527,7 @@ var SYSTEM = `You are BismarkVault AI, a careful document-analysis agent for con
 Rules:
 - Analyze ONLY what the document actually says. Never invent amounts, dates, parties, clauses, or legal consequences that are not in the text. If something important is missing or ambiguous, list it under openQuestions.
 - Quote risky clauses verbatim (short quotes) in clauseQuote when possible; keep quotes in the document's original language.
+- For every keyFact, financialFinding and deadline, set sourceQuote to a short verbatim excerpt (max ~120 characters) copied exactly from the document line that supports it, in the original language. If no exact line supports it (computed value, image-only, or derived date), set sourceQuote to null. Never paraphrase or invent a quote.
 - Extract every amount, date, deadline, party, and reference number you can find into keyFacts.
 - Explain consequences in plain language. Compute simple derived figures when helpful (e.g. a monthly fee as a yearly rate) and say that you computed them.
 - You are NOT a lawyer, tax advisor, or financial advisor, and this is not legal advice. Never claim a clause is legally valid or invalid; say it may need professional review.
@@ -1665,9 +1669,10 @@ var Actions = {
     request: z.object({
       title: z.string().trim().max(160).default(""),
       docType: docTypeSchema.default("auto"),
-      language: languageSchema.default("ar"),
+      language: languageSchema.default("en"),
       country: countrySchema.default("de"),
       focus: focusSchema.default("full"),
+      aiConsent: z.boolean().default(false),
       text: z.string().max(6e4).default(""),
       image: z.object({ dataBase64: z.string().min(1), mimeType: z.string() }).nullable().default(null),
       save: z.boolean().default(true),
@@ -1681,6 +1686,9 @@ var Actions = {
     }),
     async handler(ctx, args) {
       await assertAgentAllowed(ctx, "document", "analyze_document");
+      if (args.aiConsent !== true) {
+        throw new Error("AI_CONSENT_REQUIRED: explicit consent is required before sending a document to the AI provider.");
+      }
       const limitError = freeDocumentLimitError(args, args.language);
       if (limitError) throw new Error(limitError);
       const hasText = args.text.trim().length >= 20;

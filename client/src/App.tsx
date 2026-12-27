@@ -29,6 +29,7 @@ import { GUIDE_STEPS, GUIDE_TEXT, ModuleNote } from "./ModuleExplainer";
 import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
+import { findSourceExcerpt } from "./source-links";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -316,6 +317,33 @@ const TRUST_NEAR: Record<Lang, [string, string, string]> = {
   es: ["Sin guardar, el documento y el resultado no se almacenan", "Borra cualquier análisis guardado o todo el historial en la Bóveda", "La IA puede equivocarse: revisa el original antes de decidir"],
   fr: ["Sans enregistrement, document et résultat ne sont pas conservés", "Supprimez une analyse ou tout l’historique dans le Coffre", "L’IA peut se tromper — vérifiez l’original avant de décider"],
   tr: ["Kaydetme kapalıyken belge ve sonuç saklanmaz", "Kayıtlı analizi veya tüm geçmişi Kasadan silin", "Yapay zekâ yanılabilir — karar öncesi aslı kontrol edin"],
+};
+
+/* Explicit consent gate: nothing is sent to the AI provider before the
+   user ticks this box for the current document. */
+const AI_CONSENT: Record<Lang, { label: string; required: string }> = {
+  ar: { label: "أوافق على إرسال هذا المستند/النص/الصورة إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لغرض التحليل فقط. أفهم أنني يجب ألا أرسل كلمات مرور أو أرقامًا سرية.", required: "يلزم تأكيد الموافقة قبل إرسال المستند للتحليل." },
+  en: { label: "I agree that this document/text/image is sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) for analysis only. I understand I must not send passwords or secret numbers.", required: "Please confirm consent before the document is sent for analysis." },
+  de: { label: "Ich stimme zu, dass dieses Dokument/dieser Text/dieses Bild nur zur Analyse an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet wird. Ich sende keine Passwörter oder Geheimzahlen.", required: "Bitte bestätigen Sie die Einwilligung, bevor das Dokument zur Analyse gesendet wird." },
+  es: { label: "Acepto que este documento/texto/imagen se envíe a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para el análisis. No enviaré contraseñas ni números secretos.", required: "Confirma el consentimiento antes de enviar el documento para su análisis." },
+  fr: { label: "J’accepte que ce document/texte/image soit envoyé à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour l’analyse. Je n’enverrai ni mots de passe ni numéros secrets.", required: "Veuillez confirmer le consentement avant l’envoi du document pour analyse." },
+  tr: { label: "Bu belge/metin/görüntünün yalnızca analiz için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum. Şifre veya gizli numara göndermeyeceğim.", required: "Belge analize gönderilmeden önce onayı işaretleyin." },
+};
+const SOURCE_LINK: Record<Lang, { show: string; hide: string; title: string; notFound: string }> = {
+  ar: { show: "اعرض المصدر في النص", hide: "إخفاء المصدر", title: "من النص الأصلي", notFound: "لم يُعثر على هذا البند حرفيًا في النص الأصلي (قد يكون محسوبًا أو من صورة) — راجع الأصل بنفسك." },
+  en: { show: "Show source in text", hide: "Hide source", title: "From the original text", notFound: "Not found verbatim in the original text (it may be computed or from an image) — check the original yourself." },
+  de: { show: "Quelle im Text zeigen", hide: "Quelle ausblenden", title: "Aus dem Originaltext", notFound: "Nicht wörtlich im Originaltext gefunden (evtl. berechnet oder aus einem Bild) — bitte Original selbst prüfen." },
+  es: { show: "Mostrar fuente en el texto", hide: "Ocultar fuente", title: "Del texto original", notFound: "No se encontró literalmente en el texto original (puede ser calculado o de una imagen): revisa el original." },
+  fr: { show: "Afficher la source dans le texte", hide: "Masquer la source", title: "Extrait du texte original", notFound: "Introuvable mot pour mot dans le texte original (calculé ou issu d’une image) — vérifiez l’original." },
+  tr: { show: "Kaynağı metinde göster", hide: "Kaynağı gizle", title: "Orijinal metinden", notFound: "Orijinal metinde birebir bulunamadı (hesaplanmış veya görüntüden olabilir) — aslı kendiniz kontrol edin." },
+};
+const DEADLINE_ALERT: Record<Lang, { title: string; in7: string; tomorrow: string; today: string; honest: string; open: string }> = {
+  ar: { title: "تنبيه مواعيد قريبة", in7: "يستحق خلال 7 أيام", tomorrow: "يستحق غدًا", today: "يستحق اليوم", honest: "تنبيه داخل الموقع فقط — لا إشعارات بريد أو هاتف منا. نزّل ملف التقويم (.ics) ليذكّرك هاتفك قبل 7 أيام ويوم واحد.", open: "افتح القبو" },
+  en: { title: "Upcoming deadline alert", in7: "due within 7 days", tomorrow: "due tomorrow", today: "due today", honest: "In-site alert only — we send no email or phone notifications. Download the calendar file (.ics) so your phone reminds you 7 days and 1 day before.", open: "Open the Vault" },
+  de: { title: "Fristenwarnung", in7: "fällig innerhalb von 7 Tagen", tomorrow: "morgen fällig", today: "heute fällig", honest: "Nur Hinweis auf dieser Website — keine E-Mail- oder Handy-Benachrichtigungen von uns. Kalenderdatei (.ics) herunterladen, damit Ihr Handy 7 Tage und 1 Tag vorher erinnert.", open: "Tresor öffnen" },
+  es: { title: "Alerta de fechas próximas", in7: "vence en 7 días", tomorrow: "vence mañana", today: "vence hoy", honest: "Alerta solo en el sitio: no enviamos correos ni notificaciones al teléfono. Descarga el archivo de calendario (.ics) para que tu teléfono te recuerde 7 días y 1 día antes.", open: "Abrir la Bóveda" },
+  fr: { title: "Alerte d’échéances proches", in7: "échéance sous 7 jours", tomorrow: "échéance demain", today: "échéance aujourd’hui", honest: "Alerte sur le site uniquement — aucun e-mail ni notification téléphonique de notre part. Téléchargez le fichier calendrier (.ics) pour un rappel 7 jours et 1 jour avant.", open: "Ouvrir le Coffre" },
+  tr: { title: "Yaklaşan son tarih uyarısı", in7: "7 gün içinde doluyor", tomorrow: "yarın doluyor", today: "bugün doluyor", honest: "Yalnızca site içi uyarı — e-posta veya telefon bildirimi göndermiyoruz. Telefonunuz 7 gün ve 1 gün önce hatırlatsın diye takvim dosyasını (.ics) indirin.", open: "Kasayı aç" },
 };
 
 
@@ -2603,8 +2631,8 @@ export function App() {
   const [lang, setLang] = useState<Lang>(() => {
     try {
       const saved = window.localStorage.getItem("bv-lang");
-      return saved === "en" || saved === "de" || saved === "es" || saved === "fr" || saved === "tr" || saved === "ar" ? saved : "ar";
-    } catch { return "ar"; }
+      return saved === "en" || saved === "de" || saved === "es" || saved === "fr" || saved === "tr" || saved === "ar" ? saved : "en";
+    } catch { return "en"; }
   });
   const t = T[lang];
   const [country, setCountry] = useState<Country>(() => {
@@ -2662,6 +2690,7 @@ export function App() {
   const [focus, setFocus] = useState<Focus>("full");
   const [text, setText] = useState("");
   const [save, setSave] = useState(true);
+  const [aiConsent, setAiConsent] = useState(false);
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
   const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string } | null>(null);
@@ -2784,6 +2813,7 @@ export function App() {
         text,
         image: image ? { dataBase64: image.dataBase64, mimeType: image.mimeType } : null,
         save,
+        aiConsent,
         sourceKind: image && text.trim().length < 20 ? "image" : sourceKind,
         pageCount: sourceKind === "pdf" ? pdfInfo?.pages ?? null : null,
       }),
@@ -3005,6 +3035,7 @@ export function App() {
       return;
     }
     setText(content);
+    setAiConsent(false);
     setSourceKind("text");
     setPdfInfo(null);
     if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, ""));
@@ -3043,6 +3074,7 @@ export function App() {
         URL.revokeObjectURL(url);
       }
       setImage({ dataBase64, mimeType, preview: URL.createObjectURL(file), name: file.name });
+      setAiConsent(false);
       setFormError("");
     } catch {
       setFormError(t.errorGeneric);
@@ -3073,6 +3105,7 @@ export function App() {
         return;
       }
       setText(cleaned);
+      setAiConsent(false);
       setSourceKind("pdf");
       setPdfInfo({ name: file.name, pages: totalPages });
       setImage(null);
@@ -3090,6 +3123,10 @@ export function App() {
       setFormError(t.tooShort);
       return;
     }
+    if (!aiConsent) {
+      setFormError(AI_CONSENT[lang].required);
+      return;
+    }
     if (
       text.trim().length > MAX_FREE_TEXT_CHARS ||
       (sourceKind === "pdf" && (pdfInfo?.pages ?? 0) > MAX_FREE_PAGES)
@@ -3104,6 +3141,7 @@ export function App() {
     const s = SAMPLES[key];
     setTitle(s.title);
     setText(s.text);
+    setAiConsent(false);
     setImage(null);
     setSourceKind("text");
     setPdfInfo(null);
@@ -3130,6 +3168,11 @@ export function App() {
   const followups = currentDetail.data?.analysis?.followups ?? [];
   const deadlines = deadlinesQuery.data?.deadlines ?? [];
   const openDeadlineCount = deadlines.filter((d) => d.status === "open").length;
+  // In-site deadline alerts: open deadlines due within 7 days (incl. today
+  // and tomorrow). No email/push exists — the .ics file carries phone alarms.
+  const deadlineAlerts = deadlines.filter(
+    (d) => d.status === "open" && daysUntil(d.dueDate) >= 0 && daysUntil(d.dueDate) <= 7,
+  );
   const savedLetters = lettersQuery.data?.letters ?? [];
   const cases = casesQuery.data?.cases ?? [];
   const timeline = timelineQuery.data ?? null;
@@ -3257,6 +3300,27 @@ export function App() {
       )}
 
       <main className="bv-main">
+        {!vaultBlocked && deadlineAlerts.length > 0 && view !== "history" && (
+          <div role="alert" className="bv-deadline-alert">
+            <BellRing size={20} color="var(--warn)" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">{DEADLINE_ALERT[lang].title}</p>
+              <ul className="mt-1 space-y-0.5 text-sm">
+                {deadlineAlerts.slice(0, 3).map((d) => (
+                  <li key={d.id}>
+                    <span className="font-semibold">{d.title}</span>{" — "}
+                    {daysUntil(d.dueDate) === 0 ? DEADLINE_ALERT[lang].today : daysUntil(d.dueDate) === 1 ? DEADLINE_ALERT[lang].tomorrow : DEADLINE_ALERT[lang].in7}
+                    {" · "}{fmtDate(lang, d.dueDate)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{DEADLINE_ALERT[lang].honest}</p>
+            </div>
+            <button type="button" onClick={() => setView("history")} className="shrink-0 rounded-full border border-[var(--accent)] px-3.5 py-2 text-sm font-bold text-[var(--accent)]">
+              {DEADLINE_ALERT[lang].open}
+            </button>
+          </div>
+        )}
         {view === "analyze" && (
           <>
             <section data-guide="hero" aria-label={t.heroTitle} className="bv-hero bv-scene">
@@ -3352,7 +3416,7 @@ export function App() {
                   aria-label={t.pasteLabel}
                   value={text}
                   {...FIELDS.analyzeDocument.text}
-                  onChange={(e) => setText(e.target.value)}
+                  onChange={(e) => { setText(e.target.value); setAiConsent(false); }}
                   placeholder={t.pastePh}
                   rows={9}
                   className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal leading-relaxed"
@@ -3369,7 +3433,7 @@ export function App() {
                   <button
                     type="button"
                     aria-label={t.removeImg}
-                    onClick={() => setImage(null)}
+                    onClick={() => { setImage(null); setAiConsent(false); }}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)]"
                   >
                     <X size={16} aria-hidden />
@@ -3530,6 +3594,17 @@ export function App() {
                   {formError}
                 </p>
               )}
+
+              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--accent)] p-3">
+                <input
+                  type="checkbox"
+                  checked={aiConsent}
+                  onChange={(e) => { setAiConsent(e.target.checked); if (e.target.checked) setFormError(""); }}
+                  aria-label={AI_CONSENT[lang].label}
+                  className="mt-1 h-5 w-5 shrink-0 accent-[#c9a227]"
+                />
+                <span className="text-sm font-semibold leading-relaxed">{AI_CONSENT[lang].label}</span>
+              </label>
 
               <ul className="bv-trust-near" aria-label={t.privacyTitle}>
                 {TRUST_NEAR[lang].map((line, i) => (
@@ -4605,6 +4680,7 @@ export function App() {
                 )}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{t.deadlinesSub}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{DEADLINE_ALERT[lang].honest}</p>
               <ModuleNote id="deadlines" lang={lang} />
               {deadlines.length === 0 ? (
                 <p className="mt-3 rounded-lg border border-dashed border-[var(--border)] p-4 text-center text-sm text-[var(--dim)]">
@@ -5228,6 +5304,41 @@ export function App() {
   );
 }
 
+function SourceLink({ lang, sourceText, candidates }: {
+  lang: Lang;
+  sourceText: string;
+  candidates: (string | null | undefined)[];
+}) {
+  const [open, setOpen] = useState(false);
+  const match = useMemo(
+    () => (open ? findSourceExcerpt(sourceText, candidates) : null),
+    [open, sourceText, candidates],
+  );
+  const label = SOURCE_LINK[lang];
+  return (
+    <span className="block">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="mt-1.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-bold text-[var(--accent)]"
+      >
+        <FileSearch size={13} aria-hidden /> {open ? label.hide : label.show}
+      </button>
+      {open && (
+        match ? (
+          <blockquote className="bv-source-excerpt">
+            <span className="mb-1 block text-xs font-bold text-[var(--dim)]">{label.title}</span>
+            <mark>{match.line}</mark>
+          </blockquote>
+        ) : (
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">{label.notFound}</p>
+        )
+      )}
+    </span>
+  );
+}
+
 function ResultView({
   t, lang, country, saved, title, result: r, sourceText, copied, onCopy, onDownload,
 }: {
@@ -5327,6 +5438,9 @@ function ResultView({
                 </span>
                 <span className="text-sm font-semibold">{f.label}</span>
                 <span className="ms-auto text-sm font-bold tabular-nums">{f.value}</span>
+                <span className="w-full">
+                  <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.value]} />
+                </span>
               </div>
             ))}
           </div>
@@ -5347,6 +5461,7 @@ function ResultView({
                 {f.amount && <span className="ms-auto tabular-nums text-[var(--accent)]">{f.amount}</span>}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{f.detail}</p>
+              <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.amount]} />
             </li>
           ))}
         </ul>
@@ -5376,6 +5491,7 @@ function ResultView({
                   „{x.clauseQuote}“
                 </blockquote>
               )}
+              <SourceLink lang={lang} sourceText={sourceText} candidates={[x.clauseQuote]} />
               <button
                 type="button"
                 disabled={xrayMutation.isPending}
@@ -5518,6 +5634,9 @@ function ResultView({
                   </span>
                 )}
                 <span className="w-full text-sm leading-relaxed text-[var(--dim)]">{d.detail}</span>
+                <span className="w-full">
+                  <SourceLink lang={lang} sourceText={sourceText} candidates={[d.sourceQuote, d.dueDate]} />
+                </span>
               </li>
             ))}
           </ul>

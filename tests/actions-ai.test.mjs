@@ -101,6 +101,7 @@ async function analyze(args = {}) {
       save: true,
       sourceKind: "text",
       pageCount: null,
+      aiConsent: true,
       ...args,
     },
   };
@@ -155,4 +156,12 @@ test("invalid client payload returns validation details", async () => {
   assert.equal(status, 400);
   assert.equal(body.code, "INVALID_REQUEST");
   assert.equal(body.details[0].path[0], "language");
+});
+
+test("analyzeDocument refuses without explicit AI consent", async () => {
+  mode = "fenced";
+  providerCalls = 0;
+  const { status } = await analyze({ aiConsent: false });
+  assert.notEqual(status, 200);
+  assert.equal(providerCalls, 0);
 });

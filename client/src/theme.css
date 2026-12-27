@@ -2721,3 +2721,17 @@ body { font-size: 17px; line-height: 1.65; }
   .bv-topbar-inner { flex-wrap: nowrap; gap: var(--bv-space-2); padding-inline: var(--bv-space-3); }
   .bv-menu-btn, .bv-topbar.is-compact .bv-menu-btn { padding-inline: var(--bv-space-3); }
 }
+
+/* Deadline alert banner + source excerpt (consent/source/deadline update). */
+.bv-deadline-alert {
+  display: flex; gap: var(--bv-space-3); align-items: flex-start;
+  margin: var(--bv-space-4) auto 0; max-width: 72rem;
+  border: 1px solid var(--warn); border-radius: var(--bv-radius-nested);
+  background: var(--surface); padding: var(--bv-space-4);
+}
+.bv-source-excerpt {
+  margin-top: var(--bv-space-2); border-radius: 12px;
+  background: var(--accent-soft); padding: var(--bv-space-3);
+  font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.bv-source-excerpt mark { background: transparent; color: inherit; font-weight: 600; }
