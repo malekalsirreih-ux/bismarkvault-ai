@@ -74,8 +74,8 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     cta: "افتح مركز السيطرة والكبح",
     items: [
       ["السيطرة", "أنت تختار ما تشاركه، وهل يُحفظ، ومتى يُحذف."],
-      ["الكبح", "كل نتيجة مهمة تُربط بنصّها داخل المستند لتراجعها بنفسك."],
-      ["التوقف", "تستطيع إيقاف الحفظ أو حذف المحفوظ قبل أي خطوة خارجية."],
+      ["الكبح", "لا إجراء مهم دون موافقتك الصريحة؛ تستطيع إيقافه قبل التنفيذ."],
+      ["التوقف الطارئ", "زر واحد يوقف إجراءات الذكاء فورًا عند الحاجة."],
     ],
   },
   en: {
@@ -84,8 +84,8 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     cta: "Open the Control & Brake Center",
     items: [
       ["Control", "You choose what to share, whether it is saved, and when it is deleted."],
-      ["The brake", "Important findings point back to the wording in your document."],
-      ["Stop", "Turn saving off or delete saved items before any outside step."],
+      ["The brake", "No important action without your explicit approval; stop it before it runs."],
+      ["Emergency stop", "One button pauses AI actions instantly when needed."],
     ],
   },
   de: {
@@ -94,8 +94,8 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     cta: "Kontroll- & Bremszentrum öffnen",
     items: [
       ["Kontrolle", "Sie wählen, was Sie teilen, ob es gespeichert wird und wann es gelöscht wird."],
-      ["Die Bremse", "Wichtige Ergebnisse verweisen auf die Formulierung in Ihrem Dokument."],
-      ["Stopp", "Speicherung ausschalten oder Gespeichertes löschen, bevor Sie handeln."],
+      ["Die Bremse", "Keine wichtige Aktion ohne Ihre ausdrückliche Freigabe; vorher stoppbar."],
+      ["Notstopp", "Ein Knopf pausiert KI-Aktionen sofort, wenn nötig."],
     ],
   },
   es: {
@@ -104,8 +104,8 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     cta: "Abrir el centro de control y freno",
     items: [
       ["Control", "Tú eliges qué compartir, si se guarda y cuándo se borra."],
-      ["El freno", "Los hallazgos importantes remiten al texto de tu documento."],
-      ["Parada", "Desactiva el guardado o borra lo guardado antes de actuar fuera."],
+      ["El freno", "Ninguna acción importante sin tu aprobación explícita; puedes detenerla antes."],
+      ["Parada de emergencia", "Un botón pausa las acciones de IA al instante."],
     ],
   },
   fr: {
@@ -114,8 +114,8 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     cta: "Ouvrir le centre de contrôle et de freinage",
     items: [
       ["Contrôle", "Vous choisissez quoi partager, si c’est enregistré et quand c’est supprimé."],
-      ["Le frein", "Les résultats importants renvoient au texte de votre document."],
-      ["Arrêt", "Désactivez l’enregistrement ou supprimez avant toute démarche externe."],
+      ["Le frein", "Aucune action importante sans votre accord explicite ; arrêtable avant exécution."],
+      ["Arrêt d’urgence", "Un bouton met les actions IA en pause immédiatement."],
     ],
   },
   tr: {
@@ -124,8 +124,8 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     cta: "Kontrol ve Fren Merkezini aç",
     items: [
       ["Kontrol", "Neyi paylaşacağınızı, kaydedilip kaydedilmeyeceğini ve ne zaman silineceğini siz seçersiniz."],
-      ["Fren", "Önemli bulgular belgenizdeki ifadeye geri işaret eder."],
-      ["Durdurma", "Dış adım atmadan önce kaydetmeyi kapatın veya kayıtlıları silin."],
+      ["Fren", "Açık onayınız olmadan önemli eylem yok; çalışmadan durdurabilirsiniz."],
+      ["Acil durdurma", "Tek düğme yapay zekâ eylemlerini anında duraklatır."],
     ],
   },
 };
@@ -2694,7 +2694,7 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["القسط", "installment", "rate", "cuota", "mensualité", "taksit"], labels: { ar: "القسط", en: "Installment", de: "Rate", es: "Cuota", fr: "Mensualité", tr: "Taksit" } },
   { aliases: ["قطع الخدمة", "service cut-off", "sperrung", "corte del servicio", "coupure du service", "hizmet kesintisi"], labels: { ar: "قطع الخدمة", en: "Service cut-off", de: "Sperrung", es: "Corte del servicio", fr: "Coupure du service", tr: "Hizmet kesintisi" } },
   { aliases: ["المصدر داخل المستند", "source in the document", "quelle im dokument", "fuente en el documento", "source dans le document", "belgedeki kaynak"], labels: { ar: "المصدر داخل المستند", en: "Source in the document", de: "Quelle im Dokument", es: "Fuente en el documento", fr: "Source dans le document", tr: "Belgedeki kaynak" } },
-  { aliases: ["المصدر", "source", "quelle", "fuente", "kaynak"], labels: { ar: "المصدر", en: "Source", de: "Quelle", es: "Fuente", fr: "Source", tr: "Kaynak" } },
+  { aliases: ["المُصدر", "المصدر", "issuer", "source", "aussteller", "emisor", "émetteur", "düzenleyen"], labels: { ar: "المُصدر", en: "Issuer", de: "Aussteller", es: "Emisor", fr: "Émetteur", tr: "Düzenleyen" } },
   { aliases: ["العميل", "customer", "client", "kunde", "kundin", "cliente", "müşteri"], labels: { ar: "العميل", en: "Customer", de: "Kunde", es: "Cliente", fr: "Client", tr: "Müşteri" } },
   { aliases: ["المزود", "provider", "anbieter", "proveedor", "fournisseur", "sağlayıcı"], labels: { ar: "المزود", en: "Provider", de: "Anbieter", es: "Proveedor", fr: "Fournisseur", tr: "Sağlayıcı" } },
   { aliases: ["مبلغ الفاتورة الإجمالي", "total invoice amount", "gesamtbetrag der rechnung", "importe total de la factura", "montant total de la facture", "toplam fatura tutarı"], labels: { ar: "مبلغ الفاتورة الإجمالي", en: "Total invoice amount", de: "Gesamtbetrag der Rechnung", es: "Importe total de la factura", fr: "Montant total de la facture", tr: "Toplam fatura tutarı" } },
@@ -3053,7 +3053,8 @@ export function App() {
   }
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
-  const [cameraMsg, setCameraMsg] = useState("");
+  const [cameraMsg, setCameraMsg] = useState<"" | "opening" | "cancelled" | "failed">("");
+  const cameraTimerRef = useRef<number | null>(null);
   const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string; resultLanguage: Lang } | null>(null);
   useEffect(() => {
     if (!current) return;
@@ -3461,16 +3462,20 @@ export function App() {
   useEffect(() => {
     const input = camInputRef.current;
     if (!input) return;
-    const onCancel = () => setCameraMsg(CAMERA_MSG[lang].cancelled);
+    const onCancel = () => { if (cameraTimerRef.current) window.clearTimeout(cameraTimerRef.current); setCameraMsg("cancelled"); };
     input.addEventListener("cancel", onCancel);
     return () => input.removeEventListener("cancel", onCancel);
   }, [lang]);
 
   function openCamera() {
-    setCameraMsg(CAMERA_MSG[lang].opening);
+    setCameraMsg("opening");
     const input = camInputRef.current;
-    if (!input) { setCameraMsg(CAMERA_MSG[lang].cancelled); return; }
-    try { input.click(); } catch { setCameraMsg(CAMERA_MSG[lang].cancelled); }
+    if (!input) { setCameraMsg("cancelled"); return; }
+    if (cameraTimerRef.current) window.clearTimeout(cameraTimerRef.current);
+    cameraTimerRef.current = window.setTimeout(() => {
+      setCameraMsg((current) => (current === "opening" ? "cancelled" : current));
+    }, 12000);
+    try { input.click(); } catch { window.clearTimeout(cameraTimerRef.current); setCameraMsg("cancelled"); }
   }
 
   async function onImageFile(e: ChangeEvent<HTMLInputElement>) {
@@ -3508,7 +3513,7 @@ export function App() {
       setCameraMsg("");
             setFormError("");
     } catch {
-      setCameraMsg(CAMERA_MSG[lang].failed);
+      setCameraMsg("failed");
     }
   }
 
@@ -3667,7 +3672,7 @@ export function App() {
       <header className={`bv-topbar${barCompact ? " is-compact" : ""}`}>
         <div className="bv-topbar-inner">
           <MenuButton lang={lang} open={menuOpen} onClick={() => setMenuOpen(true)} />
-          <button type="button" onClick={() => setView("analyze")} aria-label="BismarkVault AI" className="bv-brand">
+          <button type="button" dir="ltr" onClick={() => { setView("analyze"); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="BismarkVault AI" className="bv-brand">
             <span className="bv-brand-mark bv-brand-logo">
               <img src={bismarkVaultLogo} alt="" width={38} height={38} />
             </span>
@@ -3955,7 +3960,7 @@ export function App() {
                 <input ref={pdfInputRef} type="file" accept=".pdf,application/pdf" className="hidden" aria-label={t.uploadPdf} onChange={onPdfFile} />
               </div>
 
-              {cameraMsg && <p role="status" aria-live="polite" className="bv-camera-msg mt-2 rounded-lg border border-[var(--accent)] p-3 text-sm font-semibold">{cameraMsg}</p>}
+              {cameraMsg && <p role="status" aria-live="polite" className="bv-camera-msg mt-2 rounded-lg border border-[var(--accent)] p-3 text-sm font-semibold"><bdi>{CAMERA_MSG[lang][cameraMsg]}</bdi></p>}
               <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
                 <ShieldCheck size={14} aria-hidden /> {RESULT_UI_TEXT[lang].saveOptional}
               </p>
@@ -4090,13 +4095,13 @@ export function App() {
 
               <ul className="bv-trust-near" aria-label={t.privacyTitle}>
                 {TRUST_NEAR[lang].map((line, i) => (
-                  <li key={line}>{i === 0 ? <ShieldCheck size={17} aria-hidden /> : i === 1 ? <Trash2 size={17} aria-hidden /> : <Scale size={17} aria-hidden />}<bdi dir="ltr">{line}</bdi></li>
+                  <li key={line}>{i === 0 ? <ShieldCheck size={17} aria-hidden /> : i === 1 ? <Trash2 size={17} aria-hidden /> : <Scale size={17} aria-hidden />}<bdi>{line}</bdi></li>
                 ))}
               </ul>
               <button
                 type="button"
                 onClick={startAnalyze}
-                disabled={analyze.isPending}
+                disabled={analyze.isPending || !aiConsent || (!text.trim() && !image)}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3.5 text-base font-bold text-[var(--on-accent)] disabled:opacity-60"
               >
                 <Sparkles size={20} aria-hidden />
@@ -4317,7 +4322,7 @@ export function App() {
                       <button
                         type="submit"
                         disabled={ask.isPending || question.trim().length < 2}
-                        className="flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-50"
+                        className="bv-assistant-submit flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-50"
                       >
                         <Send size={16} aria-hidden /> {ask.isPending ? ASSISTANT_TEXT[lang].asking : ASSISTANT_TEXT[lang].ask}
                       </button>
@@ -4598,7 +4603,7 @@ export function App() {
                     {DARK_SCENE[lang].items.map(([name, line]) => (
                       <li key={name}>
                         <strong>{name}</strong>
-                        <bdi dir="ltr">{line}</bdi>
+                        <bdi>{line}</bdi>
                       </li>
                     ))}
                   </ul>

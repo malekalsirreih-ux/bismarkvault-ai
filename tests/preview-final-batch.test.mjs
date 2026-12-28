@@ -9,10 +9,10 @@ test("formal proof light, storm dark consistent",()=>{
 });
 test("consent colon space and compact repeats",()=>{
  assert.match(consent,/الاصطناعي:  أوافق/);
- assert.match(consent,/bv-ai-consent-compact/);
+ assert.match(consent,/if \(!isPrimary\) return null;/);
 });
 test("labels and shadda and direction",()=>{
- assert.match(app,/aliases: \["المصدر", "source"/);
+ assert.match(app,/aliases: \["المُصدر", "المصدر", "issuer", "source"/);
  assert.match(app,/aliases: \["العميل", "customer"/);
  assert.match(app,/كاشف الاحتيال والتصيّد/);
  assert.match(css,/\.bv-scene-index \{[^}]*direction: ltr/);

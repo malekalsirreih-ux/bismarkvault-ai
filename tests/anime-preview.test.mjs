@@ -203,7 +203,7 @@ test("build warnings addressed: allowScripts, cache-dir env, lazy pdf chunk", as
 });
 
 test("camera button photographs a paper into the same image analysis path", () => {
-  assert.match(app, /function openCamera\(\)/); assert.match(app, /CAMERA_MSG\[lang\]\.opening/); assert.match(app, /addEventListener\(\"cancel\"/);
+  assert.match(app, /function openCamera\(\)/); assert.match(app, /CAMERA_MSG\[lang\]\[cameraMsg\]/); assert.match(app, /addEventListener\(\"cancel\"/);
   assert.match(app, /<input ref=\{camInputRef\} type="file" accept="image\/\*" capture="environment"[^>]*onChange=\{onImageFile\}/);
   assert.match(app, /\{t\.cameraDoc\}/);
   assert.match(app, /\{t\.retakePhoto\}/);

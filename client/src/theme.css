@@ -4068,3 +4068,127 @@ html { scroll-padding-top: 168px !important; }
 @media (min-width: 820px) {
   .bv-footer-cols { grid-template-columns: 1.1fr 1fr .9fr !important; }
 }
+
+/* === Final focused repair 28 Dec 2026 (d1f4dd1 defects) ===
+   One decisive layer: mode variables drive every surface, so Shield,
+   Tools, cards, inputs and footer cannot drift white-on-white or
+   black-on-black again. Identity unchanged. */
+.bv-app {
+  --bg:#fffdf7; --bg-2:#f7f5ef; --surface:#ffffff; --surface2:#fffaf0;
+  --text:#171410; --dim:#4a4438; --faint:#6b6355; --border:#d8cdb4;
+  --border-soft:#e7dfca; --accent:#8a6508; --accent-soft:#f7ead0;
+  --on-accent:#ffffff; --danger:#b42318; --warn:#8a5a00; --ok:#137333;
+  background:var(--bg) !important; color:var(--text) !important;
+}
+.bv-app.bv-anime {
+  --bg:#05070d; --bg-2:#0a0d18; --surface:#10141f; --surface2:#171c2a;
+  --text:#f7f2e4; --dim:#d8cfb2; --faint:#b8ad8f; --border:#4a3f22;
+  --border-soft:#332b18; --accent:#f3d27a; --accent-soft:#2a2110;
+  --on-accent:#171410; --danger:#ff9a8a; --warn:#ffd27a; --ok:#7ee2a0;
+  background:#05070d !important; color:var(--text) !important;
+}
+/* Header opaque in both modes; brand LTR isolated and visible. */
+.bv-topbar {
+  background:var(--bg) !important; color:var(--text) !important;
+  border-bottom:1px solid var(--border) !important; opacity:1 !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+.bv-brand { direction:ltr !important; unicode-bidi:isolate; color:var(--text) !important; }
+.bv-wordmark { direction:ltr !important; unicode-bidi:isolate; color:var(--text) !important; white-space:nowrap; }
+.bv-app.bv-anime .bv-wordmark { color:#ffffff !important; text-shadow:0 1px 8px rgba(0,0,0,.8); }
+.bv-app.bv-anime .bv-brand-logo {
+  background:radial-gradient(circle,#fff3c4,#d4a017) !important;
+  border:1px solid #f3d27a !important; border-radius:12px; padding:2px;
+}
+.bv-nav-link, .bv-menu-btn { color:var(--text) !important; }
+.bv-topbar .bv-lang button { background:var(--surface) !important; color:var(--text) !important; border:1px solid var(--border); }
+.bv-topbar .bv-lang button.is-active { background:#141414 !important; color:#f3d27a !important; }
+/* Every card/input in Shield/Tools follows mode variables. */
+.bv-app section, .bv-app article, .bv-app li, .bv-app label,
+.bv-app .bg-\[var\(--surface\)\], .bv-app .bg-\[var\(--surface2\)\],
+.bv-app .bg-\[var\(--bg\)\], .bv-app .bg-\[var\(--accent-soft\)\] {
+  border-color:var(--border);
+}
+.bv-app.bv-anime section, .bv-app.bv-anime article {
+  background-color:var(--surface) !important; color:var(--text) !important;
+}
+.bv-app.bv-anime .bg-\[var\(--surface\)\],
+.bv-app.bv-anime .bg-\[var\(--surface2\)\],
+.bv-app.bv-anime .bg-\[var\(--bg\)\] { background-color:var(--surface2) !important; color:var(--text) !important; }
+.bv-app.bv-anime .bg-\[var\(--accent-soft\)\] { background-color:var(--accent-soft) !important; color:var(--text) !important; }
+.bv-app.bv-anime input, .bv-app.bv-anime textarea, .bv-app.bv-anime select {
+  background:#0d111c !important; color:#ffffff !important;
+  border:1px solid var(--border) !important; caret-color:#f3d27a;
+}
+.bv-app.bv-anime input::placeholder, .bv-app.bv-anime textarea::placeholder { color:#b8ad8f !important; opacity:1; }
+.bv-app.bv-anime h1,.bv-app.bv-anime h2,.bv-app.bv-anime h3,.bv-app.bv-anime h4,
+.bv-app.bv-anime p,.bv-app.bv-anime li,.bv-app.bv-anime span,.bv-app.bv-anime label,
+.bv-app.bv-anime strong { color:inherit; }
+.bv-app.bv-anime .text-\[var\(--dim\)\] { color:var(--dim) !important; }
+.bv-app.bv-anime .text-\[var\(--accent\)\] { color:#f3d27a !important; }
+.bv-app.bv-anime .text-\[var\(--danger\)\] { color:var(--danger) !important; }
+.bv-app.bv-anime .text-\[var\(--warn\)\] { color:var(--warn) !important; }
+.bv-app.bv-anime .text-\[var\(--ok\)\] { color:var(--ok) !important; }
+/* Risk/progress tracks: empty is visibly empty at 0 in both modes. */
+.bv-risk-track { display:block; background:rgba(120,105,70,.28) !important; border:1px solid var(--border); }
+.bv-app.bv-anime .bv-risk-track { background:#232a3d !important; border-color:#4a3f22; }
+.bv-risk-fill { min-width:0; transition:width .3s ease; }
+.bv-risk-fill.is-low { background:#1e9e4a !important; }
+.bv-risk-fill.is-medium { background:#e8a100 !important; }
+.bv-risk-fill.is-high { background:#d92d20 !important; }
+.bv-risk-fill.is-progress { background:#d4a017 !important; }
+/* Formal compact: title max ~3 lines, tighter scenes and Shield. */
+.bv-app:not(.bv-anime) .bv-hero h1 {
+  font-size:clamp(34px,3.6vw,54px) !important; line-height:1.22 !important; max-width:22ch !important;
+}
+[dir="rtl"] .bv-app:not(.bv-anime) .bv-hero h1 {
+  font-size:clamp(32px,3.3vw,50px) !important; line-height:1.45 !important; max-width:24ch !important;
+}
+.bv-app:not(.bv-anime) .bv-hero { padding-block:18px 20px !important; }
+.bv-app:not(.bv-anime) .bv-scene-proof,
+.bv-app:not(.bv-anime) .bv-scene-gray,
+.bv-app:not(.bv-anime) .bv-scene-dark { padding-block:20px 24px !important; margin-top:8px !important; }
+.bv-app:not(.bv-anime) section { margin-top:14px; }
+.bv-app:not(.bv-anime) .bv-main > section { padding-block:16px; }
+/* Privacy + country cards: no clipped edges in Arabic either mode. */
+.bv-trust-near { overflow:visible !important; padding:2px; }
+.bv-trust-near li {
+  overflow:visible !important; white-space:normal; overflow-wrap:break-word;
+  background:var(--surface2) !important; color:var(--text) !important;
+  border:1px solid var(--border); border-radius:14px; padding:10px 12px;
+}
+.bv-options, .bv-composer, .bv-scene { overflow:visible !important; }
+.bv-options button[aria-pressed] { overflow:visible; white-space:normal; overflow-wrap:break-word; min-height:44px; }
+/* Scene index attached to its section, never clipped. */
+.bv-scene-index {
+  position:relative !important; inset:auto !important; transform:none !important;
+  display:inline-flex !important; margin:0 0 12px !important;
+  background:var(--surface2) !important; color:var(--accent) !important;
+  border:1px solid var(--border);
+}
+[dir="rtl"] .bv-scene-index { direction:ltr !important; }
+/* Bidi isolation for quotes, percents, counts and German lines. */
+blockquote, .bv-proof-line, .bv-hero-doc-line {
+  direction:ltr !important; unicode-bidi:isolate !important; text-align:left !important;
+}
+.bv-char-count, .bv-storm-seals strong, .bv-hero-chip strong {
+  direction:ltr !important; unicode-bidi:isolate !important;
+}
+.bv-hero h1 .bv-hero-dot { unicode-bidi:isolate; }
+/* Disabled states unmistakable; assistant submit readable. */
+.bv-app button:disabled { opacity:.45 !important; cursor:not-allowed !important; filter:grayscale(.35); }
+.bv-assistant-submit:disabled { background:var(--surface2) !important; color:var(--dim) !important; border:1px solid var(--border); opacity:1 !important; }
+/* Footer compact, no long empty column. */
+.bv-footer { padding-block:22px 16px !important; margin-top:12px !important; background:var(--bg-2) !important; color:var(--text) !important; }
+.bv-footer-cols { gap:18px 28px !important; align-items:start; }
+.bv-footer-col { gap:2px !important; min-height:0 !important; }
+.bv-footer-mission { margin-bottom:12px !important; }
+.bv-footer-bottom { margin-top:14px !important; padding-top:10px !important; }
+.bv-app.bv-anime .bv-footer-col button,
+.bv-app.bv-anime .bv-footer-col a,
+.bv-app.bv-anime .bv-footer-bottom { color:var(--dim) !important; }
+@media (max-width:900px) {
+  .bv-app:not(.bv-anime) .bv-hero h1,
+  [dir="rtl"] .bv-app:not(.bv-anime) .bv-hero h1 { font-size:32px !important; max-width:24ch !important; }
+  .bv-footer-cols { grid-template-columns:1fr !important; gap:14px !important; }
+}

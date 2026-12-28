@@ -1036,9 +1036,9 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
               {t.idAreas.map((area, i) => (
                 <li key={area} className="flex items-center gap-2 text-xs">
                   <span className="w-32 shrink-0 truncate font-semibold">{area}</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--border)]" dir="ltr">
-                    <span className={`block h-full rounded-full ${(areaRisk[i] ?? 0) >= 60 ? "bg-[var(--danger)]" : (areaRisk[i] ?? 0) >= 30 ? "bg-[var(--warn)]" : "bg-[var(--ok)]"}`}
-                      style={{ width: `${areaRisk[i] ?? 0}%` }} />
+                  <span className="bv-risk-track h-2.5 flex-1 overflow-hidden rounded-full" dir="ltr" role="img" aria-label={`${area}: ${areaRisk[i] ?? 0}%`}>
+                    <span className={`bv-risk-fill block h-full rounded-full ${(areaRisk[i] ?? 0) >= 60 ? "is-high" : (areaRisk[i] ?? 0) >= 30 ? "is-medium" : "is-low"}`}
+                      style={{ width: `${Math.min(100, Math.max(0, areaRisk[i] ?? 0))}%` }} />
                   </span>
                   <span className="w-10 shrink-0 text-[var(--dim)]" dir="ltr">{areaRisk[i] === null || areaRisk[i] === undefined ? "—" : `${areaRisk[i]}%`}</span>
                 </li>
@@ -1066,7 +1066,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                           : "border-[var(--danger)] bg-[var(--accent-soft)] font-bold"
                         : "border-[var(--border)] bg-[var(--surface2)]"
                     }`}>
-                    {opt}
+                    {answers[i] === oi ? "✓ " : ""}{opt}
                   </button>
                 ))}
               </div>
@@ -1204,8 +1204,8 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
             {t.bpReset}
           </button>
         </div>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--border)]" dir="ltr" role="img" aria-label={fmt(t.bpProgress, { done: bpDone, total: 10 })}>
-          <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${bpDone * 10}%` }} />
+        <div className="bv-risk-track mt-2 h-2.5 overflow-hidden rounded-full" dir="ltr" role="img" aria-label={fmt(t.bpProgress, { done: bpDone, total: 10 })}>
+          <div className="bv-risk-fill is-progress h-full rounded-full" style={{ width: `${bpDone * 10}%` }} />
         </div>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {t.bpChecklist.map((item, i) => (

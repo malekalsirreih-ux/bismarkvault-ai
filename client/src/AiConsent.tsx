@@ -79,24 +79,7 @@ export function AiConsentGate({ lang }: { lang: string }) {
     };
   }, []);
   const g = GRANTED[lang] ?? GRANTED.en!;
-  if (!isPrimary) {
-    return (
-      <div className="bv-ai-consent bv-ai-consent-compact mt-2 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold">
-        <label className="flex cursor-pointer items-center gap-2.5">
-          <input type="checkbox" checked={checked} aria-label={LABEL[lang] ?? LABEL.en}
-            onChange={(e) => setAiConsentSession(e.target.checked)}
-            className="h-5 w-5 shrink-0 accent-[var(--accent)]" />
-          <span>{checked ? g.active : (LABEL[lang]?.split(":")[0] ?? "AI consent")}</span>
-        </label>
-        {checked && (
-          <button type="button" onClick={() => setAiConsentSession(false)}
-            className="min-h-11 font-bold text-[var(--danger)] underline underline-offset-2">
-            {g.revoke}
-          </button>
-        )}
-      </div>
-    );
-  }
+  if (!isPrimary) return null;
   if (checked) {
     return (
       <div className="bv-ai-consent mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
