@@ -582,6 +582,20 @@ var LATE_CHARGE_TEXT = {
   fr: { title: "P\xE9nalit\xE9 de retard explicite dans le texte", detail: "Le document indique une p\xE9nalit\xE9, des frais ou des int\xE9r\xEAts de retard explicites ; v\xE9rifiez le taux et l\u2019applicabilit\xE9 avant de payer ou signer.", note: "Note : le texte indique une p\xE9nalit\xE9 de retard explicite ; dire qu\u2019il n\u2019y a aucun risque pr\xE9cis serait faux." },
   tr: { title: "Metinde a\xE7\u0131k gecikme \xFCcreti", detail: "Belge a\xE7\u0131k bir gecikme \xFCcreti, cezas\u0131 veya faizi belirtiyor; \xF6demeden veya imzalamadan \xF6nce oran\u0131n\u0131 ve uygulanabilirli\u011Fini kontrol edin.", note: "Not: Metin a\xE7\u0131k bir gecikme \xFCcreti belirtiyor; belirli risk yok demek do\u011Fru olmaz." }
 };
+function stripUnverifiedSourceQuotes(result, sourceText) {
+  const hay = sourceText.replace(/\s+/g, " ").trim();
+  const keep = (q) => {
+    if (!q) return null;
+    const needle = q.replace(/\s+/g, " ").trim();
+    return needle.length >= 4 && hay.includes(needle) ? q : null;
+  };
+  return {
+    ...result,
+    keyFacts: result.keyFacts.map((f) => ({ ...f, sourceQuote: keep(f.sourceQuote) })),
+    financialFindings: result.financialFindings.map((f) => ({ ...f, sourceQuote: keep(f.sourceQuote) })),
+    deadlines: result.deadlines.map((d) => ({ ...d, sourceQuote: keep(d.sourceQuote) }))
+  };
+}
 function guardLateChargeRisk(result, sourceText, language) {
   if (!sourceText || !LATE_CHARGE_RE.test(sourceText)) return result;
   const line = sourceText.split(/\r?\n/).map((l) => l.trim()).find((l) => LATE_CHARGE_RE.test(l)) ?? "";
@@ -683,6 +697,11 @@ function requireOwner(ctx) {
     );
   }
 }
+function requireAiConsent(aiConsent) {
+  if (aiConsent !== true) {
+    throw new Error("AI_CONSENT_REQUIRED: explicit consent is required before sending content to the AI provider.");
+  }
+}
 var AGENT_KEYS = [
   "document",
   "shield",
@@ -771,13 +790,14 @@ async function assertAgentAllowed(ctx, key, actionLabel) {
   if (agent?.requiresApproval) {
     const db2 = ctx.db();
     const approved = await db2.select().from(approvalRequests).where(eq(approvalRequests.agentKey, key)).orderBy(asc(approvalRequests.id));
-    const ready2 = approved.find((r) => r.status === "approved");
+    const ready2 = approved.find((r) => r.status === "approved" && r.actionLabel === actionLabel);
     if (ready2) {
       await db2.update(approvalRequests).set({ status: "consumed" }).where(eq(approvalRequests.id, ready2.id));
       await logAudit(ctx, "approval_consumed", key, actionLabel);
+      await logAudit(ctx, "agent_action_started", key, actionLabel);
       return;
     }
-    const pending = approved.find((r) => r.status === "pending");
+    const pending = approved.find((r) => r.status === "pending" && r.actionLabel === actionLabel);
     if (!pending) {
       await db2.insert(approvalRequests).values({ agentKey: key, actionLabel });
       await logAudit(ctx, "approval_requested", key, actionLabel);
@@ -787,6 +807,7 @@ async function assertAgentAllowed(ctx, key, actionLabel) {
       "\u064A\u0644\u0632\u0645 \u0645\u0648\u0627\u0641\u0642\u0629 \u0628\u0634\u0631\u064A\u0629 \u0642\u0628\u0644 \u0647\u0630\u0627 \u0627\u0644\u0625\u062C\u0631\u0627\u0621. \u0637\u0644\u0628 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0628\u0627\u0646\u062A\u0638\u0627\u0631\u0643 \u0641\u064A \u0645\u0631\u0643\u0632 \u0627\u0644\u0633\u064A\u0637\u0631\u0629 \u0648\u0627\u0644\u0643\u0628\u062D \u2014 \u0648\u0627\u0641\u0642 \u0647\u0646\u0627\u0643 \u062B\u0645 \u0623\u0639\u062F \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629. / Human approval required: approve the pending request in the Control & Brake Center, then retry."
     );
   }
+  await logAudit(ctx, "agent_action_started", key, actionLabel);
 }
 async function assertAgentRunning(ctx, key, actionLabel) {
   const control = await loadControl(ctx);
@@ -809,7 +830,8 @@ var flagshipRequest = z.object({
   language: languageSchema.default("ar"),
   country: countrySchema.default("de"),
   text: z.string().max(4e4).default(""),
-  digest: z.string().max(12e3).default("")
+  digest: z.string().max(12e3).default(""),
+  aiConsent: z.boolean().default(false)
 });
 async function documentContext(ctx, args) {
   const limitError = freeDocumentLimitError({ text: args.text }, args.language ?? "ar");
@@ -1734,7 +1756,7 @@ var Actions = {
       aiConsent: z.boolean().default(false),
       text: z.string().max(6e4).default(""),
       image: z.object({ dataBase64: z.string().min(1), mimeType: z.string() }).nullable().default(null),
-      save: z.boolean().default(true),
+      save: z.boolean().default(false),
       sourceKind: z.enum(["text", "image", "pdf"]).default("text"),
       pageCount: z.number().int().min(0).max(1e4).nullable().default(null)
     }),
@@ -1744,10 +1766,8 @@ var Actions = {
       saved: z.boolean()
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "document", "analyze_document");
-      if (args.aiConsent !== true) {
-        throw new Error("AI_CONSENT_REQUIRED: explicit consent is required before sending a document to the AI provider.");
-      }
       const limitError = freeDocumentLimitError(args, args.language);
       if (limitError) throw new Error(limitError);
       const hasText = args.text.trim().length >= 20;
@@ -1781,7 +1801,8 @@ ${args.text.trim()}
           ]
         } : {}
       });
-      const result = guardLateChargeRisk(rawResult, hasText ? args.text : "", args.language);
+      const verifiedResult = hasText ? stripUnverifiedSourceQuotes(rawResult, args.text) : rawResult;
+      const result = guardLateChargeRisk(verifiedResult, hasText ? args.text : "", args.language);
       if (!args.save || !canAccessVault(ctx)) {
         return { analysis: null, result, saved: false };
       }
@@ -1921,9 +1942,7 @@ ${args.text.trim()}
       })
     }),
     async handler(ctx, args) {
-      if (args.aiConsent !== true) {
-        throw new Error("AI_CONSENT_REQUIRED: explicit consent is required before sending document content to the AI provider.");
-      }
+      requireAiConsent(args.aiConsent);
       requireOwner(ctx);
       await assertAgentAllowed(ctx, "document", "ask_follow_up");
       const existing = await loadAnalysis(ctx, args.analysisId);
@@ -1987,9 +2006,7 @@ Answer from the document only. If the document does not answer it, say so clearl
       saved: z.boolean()
     }),
     async handler(ctx, args) {
-      if (args.aiConsent !== true) {
-        throw new Error("AI_CONSENT_REQUIRED: explicit consent is required before sending document content to the AI provider.");
-      }
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "document", "ask_document_assistant");
       let sourceText = null;
       let result = null;
@@ -2080,10 +2097,12 @@ Source: \u201C${sourceQuote}\u201D` : answer;
       senderAddress: z.string().trim().max(300).default(""),
       recipientName: z.string().trim().max(160).default(""),
       recipientAddress: z.string().trim().max(300).default(""),
-      note: z.string().trim().max(1500).default("")
+      note: z.string().trim().max(1500).default(""),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({ letter: letterOut }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       requireOwner(ctx);
       await assertAgentAllowed(ctx, "letters", "generate_letter");
       const existing = await loadAnalysis(ctx, args.analysisId);
@@ -2278,7 +2297,8 @@ ${recipient}` : "Recipient: take the company/authority name and address from the
     description: "Checks a suspicious message, invoice, or letter for scam/phishing signals and returns a verdict, the red flags found, and exactly what to do and not do.",
     request: z.object({
       text: z.string().trim().min(10).max(3e4),
-      language: languageSchema.default("ar")
+      language: languageSchema.default("ar"),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({
       verdict: z.enum(["likely_scam", "suspicious", "likely_legit", "unclear"]),
@@ -2297,6 +2317,7 @@ ${recipient}` : "Recipient: take the company/authority name and address from the
       verifySteps: z.array(z.string())
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "shield", "check_scam");
       if (args.text.length > MAX_FREE_TEXT_CHARS) throw new Error(documentTooLongMessage(args.language));
       const schemaOut = z.object({
@@ -2338,7 +2359,8 @@ ${args.text}
       newTitle: z.string().trim().max(120).default(""),
       oldText: z.string().trim().min(20).max(4e4),
       newText: z.string().trim().min(20).max(4e4),
-      language: languageSchema.default("ar")
+      language: languageSchema.default("ar"),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({
       summary: z.string(),
@@ -2356,6 +2378,7 @@ ${args.text}
       recommendation: z.string()
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "document", "compare_documents");
       if (args.oldText.length > MAX_FREE_TEXT_CHARS || args.newText.length > MAX_FREE_TEXT_CHARS) {
         throw new Error(documentTooLongMessage(args.language));
@@ -2397,7 +2420,8 @@ ${args.newText}
     description: "Explains an official German letter in very simple language with urgency triage (act now / this week / just file it), what they want, amounts, deadlines, consequences, steps, and a glossary of German terms.",
     request: z.object({
       text: z.string().trim().min(20).max(4e4),
-      language: languageSchema.default("ar")
+      language: languageSchema.default("ar"),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({
       triage: z.enum(["act_now", "this_week", "file_only"]),
@@ -2412,6 +2436,7 @@ ${args.newText}
       germanTerms: z.array(z.object({ term: z.string(), meaning: z.string() }))
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "document", "explain_letter");
       if (args.text.length > MAX_FREE_TEXT_CHARS) throw new Error(documentTooLongMessage(args.language));
       const schemaOut = z.object({
@@ -2450,7 +2475,8 @@ ${args.text}
       language: languageSchema.default("ar"),
       country: countrySchema.default("de"),
       note: z.string().trim().max(1500).default(""),
-      senderName: z.string().trim().max(120).default("")
+      senderName: z.string().trim().max(120).default(""),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({
       talkingPoints: z.array(z.string()),
@@ -2461,6 +2487,7 @@ ${args.text}
       fallbackPlan: z.string()
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       requireOwner(ctx);
       await assertAgentAllowed(ctx, "letters", "negotiate");
       const existing = await loadAnalysis(ctx, args.analysisId);
@@ -2515,7 +2542,7 @@ ${existing.sourceText.slice(0, 25e3)}
   }),
   findSubscriptions: defineAction({
     description: "Scans all saved analyses for recurring costs and subscriptions, listing amounts, renewal dates, yearly cost, and concrete savings actions.",
-    request: z.object({ language: languageSchema.default("ar") }),
+    request: z.object({ language: languageSchema.default("ar"), aiConsent: z.boolean().default(false) }),
     response: z.object({
       summary: z.string(),
       totalMonthly: z.string().nullable(),
@@ -2534,6 +2561,7 @@ ${existing.sourceText.slice(0, 25e3)}
       savingsIdeas: z.array(z.string())
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "subscriptions", "find_subscriptions");
       if (!canAccessVault(ctx)) return { summary: "", totalMonthly: null, items: [], savingsIdeas: [] };
       const db2 = ctx.db();
@@ -2763,6 +2791,7 @@ ${digest.slice(0, 5e4)}`
     request: flagshipRequest,
     response: councilOut,
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "council", "convene_council");
       const context = await documentContext(ctx, args);
       return ctx.inference.complete(
@@ -2790,6 +2819,7 @@ ${digest.slice(0, 5e4)}`
     request: flagshipRequest,
     response: simulationOut,
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "council", "simulate_future");
       const context = await documentContext(ctx, args);
       return ctx.inference.complete(
@@ -2817,10 +2847,12 @@ ${digest.slice(0, 5e4)}`
       clauseTitle: z.string().trim().max(200).default(""),
       language: languageSchema.default("ar"),
       country: countrySchema.default("de"),
-      contextText: z.string().max(2e4).default("")
+      contextText: z.string().max(2e4).default(""),
+      aiConsent: z.boolean().default(false)
     }),
     response: xrayOut,
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "council", "clause_xray");
       if (args.contextText.trim().length > MAX_FREE_TEXT_CHARS) throw new Error(documentTooLongMessage(args.language));
       return ctx.inference.complete(
@@ -3028,7 +3060,8 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
     request: z.object({
       url: z.string().trim().min(4).max(2048),
       claimedSender: z.string().trim().max(200).default(""),
-      language: languageSchema.default("ar")
+      language: languageSchema.default("ar"),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({
       host: z.string(),
@@ -3048,6 +3081,7 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
       verifySteps: z.array(z.string())
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "shield", "check_link");
       const raw = args.url;
       let parsed = null;
@@ -3130,7 +3164,8 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
       evidence: z.string().trim().max(2e4).default(""),
       context: z.string().trim().max(2e3).default(""),
       localFindings: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
-      language: languageSchema.default("ar")
+      language: languageSchema.default("ar"),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({
       verdict: z.enum(["likely_compromised", "suspicious", "likely_benign", "unclear"]),
@@ -3155,6 +3190,7 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
       recovery: z.array(z.string())
     }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       await assertAgentAllowed(ctx, "shield", "analyze_breach");
       const sectorPlaybook = {
         mobile: "Sector: a personal mobile phone. Consider account takeover (Apple/Google ID), SIM-swap/eSIM fraud, stalkerware/spyware, malicious configuration profiles or device-management, sideloaded/unknown apps, accessibility-service abuse, session theft, and ordinary causes (OS update, failing battery, legitimate app behavior, carrier issues). Containment must be sequenced safely: change critical passwords and revoke sessions from a SEPARATE clean device first; contact the carrier about SIM/eSIM changes; check account devices/sessions, forwarding, recovery contacts, installed profiles/apps and app permissions; update the OS; consider airplane mode only to stop active exfiltration while noting it also blocks remote wipe/location. Warn against factory reset before evidence is preserved when a crime or stalking is possible, and mention personal-safety planning if stalkerware by someone known is plausible. A browser tool cannot scan the phone; never claim it did.",
@@ -3261,6 +3297,7 @@ ${args.evidence}
     request: z.object({ language: languageSchema.default("ar") }),
     response: z.object({ panel: threatPanelSchema, cached: z.boolean() }),
     async handler(ctx, args) {
+      requireOwner(ctx);
       const db2 = ctx.db();
       const key = `threat:v1:${args.language}`;
       const rows = await db2.select().from(weatherCache).where(eq(weatherCache.cacheKey, key));
@@ -4383,10 +4420,12 @@ ${(r.snippet ?? "").slice(0, 700)}`
       purpose: z.string().trim().min(3).max(1e3),
       tone: z.enum(["formal", "friendly", "firm"]).default("friendly"),
       channel: z.enum(["email", "message"]).default("email"),
-      language: languageSchema.default("ar")
+      language: languageSchema.default("ar"),
+      aiConsent: z.boolean().default(false)
     }),
     response: z.object({ draft: opsDraftOut }),
     async handler(ctx, args) {
+      requireAiConsent(args.aiConsent);
       requireOwner(ctx);
       await assertAgentRunning(ctx, "operations", "generate_ops_draft");
       const draftSchema = z.object({ subject: z.string(), body: z.string() });

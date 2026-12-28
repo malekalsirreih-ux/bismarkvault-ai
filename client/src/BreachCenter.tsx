@@ -8,6 +8,7 @@ FlaskConical, Scale, Archive, BellRing, Wrench,
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
+import { AiConsentGate, hasAiConsent } from "./AiConsent";
 import { ModuleNote } from "./ModuleExplainer";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -940,6 +941,7 @@ export function BreachCenter({ lang }: { lang: BreachLang }) {
         context: (mask ? maskSensitive(context) : context).trim(),
         localFindings: findings.map((f) => `${t.patterns[f.id]}: ${f.count}`),
         language: lang,
+        aiConsent: hasAiConsent(),
       }),
     onSuccess: (data) => { setResult(data); setError(""); },
     onError: () => { setResult(null); setError(t.analyzeError); },
@@ -1089,6 +1091,7 @@ export function BreachCenter({ lang }: { lang: BreachLang }) {
           <FlaskConical size={18} className="text-[var(--accent)]" aria-hidden /> {t.evidenceTitle}
         </h4>
         <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{t.evidenceSub}</p>
+        <AiConsentGate lang={lang} />
         <ModuleNote id="breachEvidence" lang={lang} />
         <textarea
           {...FIELDS.analyzeBreach.evidence}

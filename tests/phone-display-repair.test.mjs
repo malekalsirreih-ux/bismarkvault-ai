@@ -54,5 +54,5 @@ test("arabic day counts use correct plural forms", () => {
 test("late-charge guard and prompt rule exist", () => {
   assert.match(server, /function guardLateChargeRisk/);
   assert.match(server, /never say there are no risks/);
-  assert.match(server, /guardLateChargeRisk\(rawResult/);
+  assert.match(server, /guardLateChargeRisk\(verifiedResult/);
 });

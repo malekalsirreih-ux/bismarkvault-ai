@@ -8,6 +8,7 @@ import {
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
+import { AiConsentGate, hasAiConsent } from "./AiConsent";
 
 const FIELDS = actionFields<typeof Actions>();
 import type { BvView } from "./MenuSlider";
@@ -796,9 +797,9 @@ export function ControlCenter({
         /^https?:\/\/\S+$/i.test(trimmed) ||
         (/^\S+\.[a-z]{2,}(\/\S*)?$/i.test(trimmed) && !trimmed.includes(" "));
       if (looksLikeUrl) {
-        return api.checkLink({ url: trimmed, claimedSender: "", language: lang });
+        return api.checkLink({ url: trimmed, claimedSender: "", language: lang, aiConsent: hasAiConsent() });
       }
-      return api.checkScam({ text: trimmed, language: lang });
+      return api.checkScam({ text: trimmed, language: lang, aiConsent: hasAiConsent() });
     },
     onSuccess: (r) => {
       setShieldResult(r);
@@ -1050,6 +1051,7 @@ export function ControlCenter({
           <ShieldAlert size={20} className="text-[var(--accent)]" aria-hidden /> {t.shieldTitle}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{t.shieldNote}</p>
+        <AiConsentGate lang={lang} />
         <label className="sr-only" htmlFor="bv-control-shield">{t.shieldTitle}</label>
         <textarea
           id="bv-control-shield"

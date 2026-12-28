@@ -35,6 +35,7 @@ import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 import { findSourceExcerpt } from "./source-links";
+import { AiConsentGate, hasAiConsent } from "./AiConsent";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -3170,6 +3171,7 @@ export function App() {
         recipientName: recipientName.trim(),
         recipientAddress: recipientAddress.trim(),
         note: letterNote.trim(),
+        aiConsent: hasAiConsent(),
       }),
     onSuccess: (data) => {
       setCurrentLetter(data.letter);
@@ -3212,7 +3214,7 @@ export function App() {
   });
 
   const scamMut = useMutation({
-    mutationFn: () => api.checkScam({ text: scamText.trim(), language: lang }),
+    mutationFn: () => api.checkScam({ text: scamText.trim(), language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => setScamResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
@@ -3225,19 +3227,20 @@ export function App() {
         oldText: cmpOld.trim(),
         newText: cmpNew.trim(),
         language: lang,
+        aiConsent: hasAiConsent(),
       }),
     onSuccess: (data) => setCmpResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const explainMut = useMutation({
-    mutationFn: () => api.explainLetter({ text: expText.trim(), language: lang }),
+    mutationFn: () => api.explainLetter({ text: expText.trim(), language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => setExpResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const subsMut = useMutation({
-    mutationFn: () => api.findSubscriptions({ language: lang }),
+    mutationFn: () => api.findSubscriptions({ language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => setSubsResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
@@ -3251,6 +3254,7 @@ export function App() {
         country,
         note: negNote.trim(),
         senderName: senderName.trim(),
+        aiConsent: hasAiConsent(),
       }),
     onSuccess: (data) => {
       setNegResult(data);
@@ -4557,6 +4561,7 @@ export function App() {
               <Wrench size={24} color="var(--accent)" aria-hidden /> {t.toolsTitle}
             </h2>
             <p className="mt-2 leading-relaxed text-[var(--dim)]">{t.toolsSub}</p>
+            <AiConsentGate lang={lang} />
               <ModuleNote id="tools" lang={lang} />
             {toolsError && (
               <p role="alert" className="mt-3 rounded-lg border border-[var(--danger)] p-3 text-sm font-semibold text-[var(--danger)]">
@@ -5828,7 +5833,7 @@ function ResultView({
   const [clauseCopied, setClauseCopied] = useState(false);
   const xrayMutation = useMutation({
     mutationFn: (args: { index: number; clause: string; clauseTitle: string }) =>
-      api.clauseXray({ clause: args.clause, clauseTitle: args.clauseTitle, language: lang, country, contextText: sourceText }),
+      api.clauseXray({ clause: args.clause, clauseTitle: args.clauseTitle, language: lang, country, contextText: sourceText, aiConsent: hasAiConsent() }),
     onSuccess: (data, args) => {
       setXray({ index: args.index, data });
       setXrayError(false);
@@ -5865,6 +5870,7 @@ function ResultView({
   }
   return (
     <section aria-label={t.resultTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4 sm:p-6">
+      <AiConsentGate lang={lang} />
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">{t.resultTitle}</h2>
@@ -6242,9 +6248,10 @@ function CouncilPanel({
     country,
     text: sourceText,
     digest: analysisDigest(title, result),
+    aiConsent: hasAiConsent(),
   };
   const convene = useMutation({
-    mutationFn: () => api.conveneCouncil(payload),
+    mutationFn: () => api.conveneCouncil({ ...payload, aiConsent: hasAiConsent() }),
     onSuccess: (data) => {
       setCouncil(data);
       setError("");
@@ -6252,7 +6259,7 @@ function CouncilPanel({
     onError: () => setError(t.flagshipError),
   });
   const simulate = useMutation({
-    mutationFn: () => api.simulateFuture(payload),
+    mutationFn: () => api.simulateFuture({ ...payload, aiConsent: hasAiConsent() }),
     onSuccess: (data) => {
       setSim(data);
       setError("");
@@ -6275,6 +6282,7 @@ function CouncilPanel({
           <Users size={22} color="var(--accent)" aria-hidden /> {t.councilTitle}
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{t.councilSub}</p>
+        <AiConsentGate lang={lang} />
               <ModuleNote id="council" lang={lang} />
         <div className="mt-4 grid grid-cols-2 gap-2" role="tablist" aria-label={t.councilTitle}>
           {(

@@ -7,6 +7,7 @@ import {
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
+import { AiConsentGate, hasAiConsent } from "./AiConsent";
 import type { BvView } from "./MenuSlider";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -936,7 +937,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
     mutationFn: (args: { analysisId: number; kind: TemplateKind }) =>
       api.generateLetter({
         analysisId: args.analysisId, kind: args.kind, language: lang, country: "de",
-        senderName: "", senderAddress: "", recipientName: "", recipientAddress: "", note: "",
+        senderName: "", senderAddress: "", recipientName: "", recipientAddress: "", note: "", aiConsent: hasAiConsent(),
       }),
     onSuccess: (r) => { setAiLetter(r.letter); setNotice(""); },
     onError: onErr,
@@ -1094,6 +1095,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
 
               <h4 className="mt-6 font-bold">{t.templatesTitle}</h4>
               <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{t.templateNote}</p>
+              <AiConsentGate lang={lang} />
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <select aria-label={t.templatesTitle} className={`${inputCls} mt-0 flex-1`} value={templateKind}
                   onChange={(e) => setTemplateKind(e.target.value as TemplateKind)}>

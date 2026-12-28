@@ -9,6 +9,7 @@ Server, Ban, Activity, ListChecks, Gauge, Router, Globe, Fingerprint,
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
+import { AiConsentGate, hasAiConsent } from "./AiConsent";
 import { ShieldAdvanced } from "./ShieldAdvanced";
 import { BreachCenter } from "./BreachCenter";
 import { ModuleNote } from "./ModuleExplainer";
@@ -932,7 +933,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
   const [linkResult, setLinkResult] = useState<LinkResult | null>(null);
   const [linkError, setLinkError] = useState("");
   const linkMut = useMutation({
-    mutationFn: () => api.checkLink({ url: linkUrl.trim(), claimedSender: linkSender.trim(), language: lang }),
+    mutationFn: () => api.checkLink({ url: linkUrl.trim(), claimedSender: linkSender.trim(), language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => { setLinkResult(data); setLinkError(""); },
     onError: () => { setLinkResult(null); setLinkError(t.linkError); },
   });
@@ -1240,6 +1241,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
           <Link2 size={20} className="text-[var(--accent)]" aria-hidden /> {t.linkTitle}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{t.linkSub}</p>
+        <AiConsentGate lang={lang} />
         <ModuleNote id="link" lang={lang} />
         <div className="mt-4 space-y-2">
           <input

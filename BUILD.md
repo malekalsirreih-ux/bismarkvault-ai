@@ -37,3 +37,23 @@ and writes static legal pages `dist/impressum.html`, `dist/datenschutz.html`,
 final direct URLs only (`/`, `/impressum`, `/datenschutz`, `/agb`).
 `vercel.json` uses `cleanUrls` and excludes the legal paths from the SPA
 rewrite; footer legal entries are real links. No Next.js, no design change.
+
+## Agent contracts (28 Dec 2026, Google Five-Day AI Agents ideas, no ADK)
+
+Applied without migrating to ADK and without new cost: fixed agent
+scenarios in `tests/agent-contracts.test.mjs` (agents-cli style);
+explicit `aiConsent=true` contract on every action that sends user
+content to the AI provider, checked before human approval is consumed
+and before any provider call, with a six-language session consent gate
+(`client/src/AiConsent.tsx`, sessionStorage only, withdrawable);
+human approval bound to the exact action label; audit entries for
+blocked/approved/started agent actions; explicit memory scopes in
+`AGENT_CONTRACTS` (short-term = current document/input only, long-term
+= owner vault only when saved and authenticated, vault fails closed,
+public assistant never reads a saved analysis by id, saving opt-in
+by default in the server contract too); main-analysis source quotes
+verified verbatim against the document text, invented quotes stripped
+to null; threat-weather refresh is owner-only because it triggers
+provider cost. Specialized agents (document, shield, letters,
+council, money, legal, operations) remain under the Control & Brake
+Center; no design, language, Impressum, or user-data change.

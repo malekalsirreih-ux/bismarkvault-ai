@@ -8,6 +8,7 @@ import {
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
+import { AiConsentGate, hasAiConsent } from "./AiConsent";
 import type { BvView } from "./MenuSlider";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -744,7 +745,7 @@ export function Operations({ lang, onNavigate }: { lang: Lang; onNavigate: (v: B
   });
   const genDraftMut = useMutation({
     mutationFn: () => api.generateOpsDraft({
-      client: dClient.trim(), purpose: purpose.trim(), tone, channel: dChannel, language: lang,
+      client: dClient.trim(), purpose: purpose.trim(), tone, channel: dChannel, language: lang, aiConsent: hasAiConsent(),
     }),
     onSuccess: async () => { setPurpose(""); await done(); },
     onError: onErr,
@@ -904,6 +905,7 @@ export function Operations({ lang, onNavigate }: { lang: Lang; onNavigate: (v: B
                 <Sparkles size={16} aria-hidden /> {genDraftMut.isPending ? t.generating : `${t.aiDraft} — ${t.generate}`}
               </button>
             </div>
+            <AiConsentGate lang={lang} />
             <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{t.aiDraftNote}</p>
             <label className={`${labelCls} mt-4`}>{t.body}
               <textarea {...FIELDS.addOpsDraft.body} className={inputCls} rows={5} value={dBody} onChange={(e) => setDBody(e.target.value)} />
