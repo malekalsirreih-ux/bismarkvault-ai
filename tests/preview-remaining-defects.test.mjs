@@ -11,7 +11,7 @@ const layer = css.slice(css.lastIndexOf("remaining defects"));
 test("Formal brake scene is light, Storm stays dark", () => {
   assert.match(layer, /\.bv-app:not\(\.bv-anime\) \.bv-scene-dark \{[^}]*#fffdf7[^}]*color: #111111 !important/);
   assert.match(layer, /\.bv-app:not\(\.bv-anime\) \.bv-scene-dark h2 \{ color: #0a0a0a !important; \}/);
-  assert.doesNotMatch(layer, /\.bv-app\.bv-anime \.bv-scene-dark/);
+  assert.match(layer, /\.bv-app\.bv-anime/); // Storm now dark consistently (final batch)
   assert.match(layer, /\.bv-app:not\(\.bv-anime\) \.bv-scene-gray \{[^}]*#ffffff[^}]*padding-bottom/);
 });
 

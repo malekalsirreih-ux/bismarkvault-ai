@@ -36,7 +36,7 @@ export function useAiConsent(): boolean {
 }
 
 const LABEL: Record<string, string> = {
-  ar: "موافقة جلسة واحدة لكل أدوات الذكاء الاصطناعي: أوافق على إرسال المحتوى الذي أدخله هنا إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لأدوات الذكاء الاصطناعي في هذه الجلسة فقط. لن أرسل كلمات مرور أو أرقامًا سرية.",
+  ar: "موافقة جلسة واحدة لكل أدوات الذكاء الاصطناعي:  أوافق على إرسال المحتوى الذي أدخله هنا إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لأدوات الذكاء الاصطناعي في هذه الجلسة فقط. لن أرسل كلمات مرور أو أرقامًا سرية.",
   en: "One session consent for all AI tools: I agree that the content I enter here is sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) for the AI tools in this session only. I will not send passwords or secret numbers.",
   de: "Eine Sitzungseinwilligung für alle KI-Werkzeuge: Ich stimme zu, dass der hier eingegebene Inhalt nur für die KI-Werkzeuge in dieser Sitzung an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet wird. Keine Passwörter oder Geheimnummern.",
   es: "Un único consentimiento de sesión para todas las herramientas de IA: Acepto que el contenido que introduzco aquí se envíe a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para las herramientas de IA de esta sesión. Sin contraseñas ni números secretos.",
@@ -53,8 +53,14 @@ const GRANTED: Record<string, { active: string; revoke: string }> = {
   tr: { active: "Bu oturum için yapay zekâ onayı etkin.", revoke: "Onayı geri çek" },
 };
 
+let fullGateClaimed = false;
 export function AiConsentGate({ lang }: { lang: string }) {
   const checked = useAiConsent();
+  const [isFull] = useState(() => {
+    if (fullGateClaimed) return false;
+    fullGateClaimed = true;
+    return true;
+  });
   if (checked) {
     const g = GRANTED[lang] ?? GRANTED.en!;
     return (
@@ -68,6 +74,17 @@ export function AiConsentGate({ lang }: { lang: string }) {
           {g.revoke}
         </button>
       </div>
+    );
+  }
+  if (!isFull) {
+    const g = GRANTED[lang] ?? GRANTED.en!;
+    return (
+      <label className="bv-ai-consent bv-ai-consent-compact mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold">
+        <input type="checkbox" checked={checked} aria-label={LABEL[lang] ?? LABEL.en}
+          onChange={(e) => setAiConsentSession(e.target.checked)}
+          className="h-5 w-5 shrink-0 accent-[var(--accent)]" />
+        <span>{g.active.replace(/\.$/, "")} — {LABEL[lang]?.split(":")[0] ?? "AI consent"}</span>
+      </label>
     );
   }
   return (

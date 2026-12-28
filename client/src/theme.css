@@ -3859,3 +3859,80 @@ html { scroll-padding-top: 152px; }
   letter-spacing: 0 !important; word-spacing: .06em;
   white-space: pre-wrap; line-height: 1.85; overflow-wrap: break-word;
 }
+
+/* Preview repair 28 Dec 2026 (final batch): Formal light/compact with no
+   black blocks; Storm Dragon dark consistently beyond the hero. */
+.bv-app:not(.bv-anime) .bv-proof,
+.bv-app:not(.bv-anime) .bv-proof-doc,
+.bv-app:not(.bv-anime) .bv-proof-detail,
+.bv-app:not(.bv-anime) .bv-proof-finding,
+.bv-app:not(.bv-anime) .bv-proof-line,
+.bv-app:not(.bv-anime) .bv-proof-toggle {
+  background: #ffffff !important; color: #171410 !important; forced-color-adjust: none;
+}
+.bv-app:not(.bv-anime) .bv-proof { padding: clamp(16px,2.6vw,26px); margin-top: 18px; }
+.bv-app:not(.bv-anime) .bv-proof-doc { background: #fffaf0 !important; }
+.bv-app:not(.bv-anime) .bv-proof-detail { background: #fffaf0 !important; min-height: 0; }
+.bv-app:not(.bv-anime) .bv-proof-detail p { color: #3f3a30 !important; }
+.bv-app:not(.bv-anime) .bv-proof-finding.is-active,
+.bv-app:not(.bv-anime) .bv-proof-line.is-active { background: #f7ead0 !important; color: #4a3803 !important; }
+.bv-app:not(.bv-anime) .bv-proof-toggle button.is-on,
+.bv-app:not(.bv-anime) .bv-proof-use,
+.bv-app:not(.bv-anime) .bv-topbar .bv-lang button.is-active {
+  background: linear-gradient(135deg,#f3d27a,#d4a017) !important; color: #171410 !important;
+}
+.bv-app:not(.bv-anime) .bv-scene-proof,
+.bv-app:not(.bv-anime) .bv-scene-gray,
+.bv-app:not(.bv-anime) .bv-scene-dark { padding-block: clamp(28px,4vw,48px) !important; margin-top: 14px !important; }
+.bv-app:not(.bv-anime) .bv-footer { padding-block: 28px 20px !important; margin-top: 14px !important; }
+.bv-app:not(.bv-anime) section { scroll-margin-top: 140px; }
+
+/* Storm Dragon: dark world throughout, readable cards and controls. */
+.bv-app.bv-anime { background: #05070d !important; color: #f5f1e6 !important; }
+.bv-app.bv-anime .bv-main,
+.bv-app.bv-anime .bv-scene-proof,
+.bv-app.bv-anime .bv-scene-gray,
+.bv-app.bv-anime .bv-scene-dark,
+.bv-app.bv-anime .bv-footer {
+  background: linear-gradient(180deg,#05070d,#0a0d18 55%,#05070d) !important; color: #f5f1e6 !important;
+}
+.bv-app.bv-anime .bv-topbar, .bv-app.bv-anime .bv-topbar.is-compact,
+.bv-app.bv-anime .bv-drawer, .bv-app.bv-anime .bv-news-ticker {
+  background: rgba(5,7,13,.96) !important; color: #f5f1e6 !important; border-color: rgba(243,210,122,.4) !important;
+}
+.bv-app.bv-anime .bv-ticker-item, .bv-app.bv-anime .bv-ticker-item strong,
+.bv-app.bv-anime .bv-nav-link, .bv-app.bv-anime .bv-brand { color: #f5f1e6 !important; }
+.bv-app.bv-anime .bv-proof, .bv-app.bv-anime .bv-composer,
+.bv-app.bv-anime .bv-result-anchor, .bv-app.bv-anime .bv-assistant,
+.bv-app.bv-anime [class*="rounded"][class*="border"] {
+  background-color: #10141f !important; color: #f5f1e6 !important; border-color: rgba(243,210,122,.32) !important;
+}
+.bv-app.bv-anime h1, .bv-app.bv-anime h2, .bv-app.bv-anime h3,
+.bv-app.bv-anime p, .bv-app.bv-anime li, .bv-app.bv-anime label,
+.bv-app.bv-anime .bv-proof-detail, .bv-app.bv-anime .bv-proof-finding,
+.bv-app.bv-anime .bv-proof-line { color: #f5f1e6 !important; }
+.bv-app.bv-anime .bv-proof-doc, .bv-app.bv-anime .bv-proof-detail { background: #171c2a !important; }
+.bv-app.bv-anime input, .bv-app.bv-anime textarea, .bv-app.bv-anime select {
+  background: #0d111c !important; color: #f5f1e6 !important; border-color: rgba(243,210,122,.35) !important;
+}
+.bv-app.bv-anime .bv-ai-consent { background: #171c2a !important; color: #f5f1e6 !important; }
+
+/* Scene index: readable, LTR numerals, no RTL reversal/duplication look. */
+.bv-scene-index {
+  direction: ltr; unicode-bidi: isolate; font-size: 13px; font-weight: 800;
+  letter-spacing: .12em; color: #7c5c06 !important;
+  background: rgba(255,250,240,.88); padding: 5px 9px; border-radius: 999px;
+}
+.bv-app.bv-anime .bv-scene-index { color: #f3d27a !important; background: rgba(5,7,13,.72); }
+.bv-scene-index span { direction: ltr; unicode-bidi: isolate; }
+
+/* German/LTR document text isolated inside Arabic UI; € stays with amount. */
+.bv-proof-doc, .bv-proof-line, .bv-proof-detail blockquote {
+  direction: ltr; unicode-bidi: isolate; text-align: left;
+}
+.bv-proof-doc-label { text-align: start; }
+textarea[dir="auto"], .bv-doc-text { unicode-bidi: plaintext; }
+
+/* Risk gauge never escapes its text block. */
+.bv-result-anchor [role="img"] { max-width: 100%; overflow: hidden; }
+.bv-result-anchor [role="img"] > div { max-width: 100%; }

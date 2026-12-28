@@ -262,10 +262,10 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
             return findingIndex >= 0 ? (
               <button key={line} type="button" aria-pressed={isActive} className={`bv-proof-line${isActive ? " is-active" : ""}`}
                 onClick={() => { setSelected(findingIndex); setMode("after"); }}>
-                <span>{line}</span>
+                <bdi dir="ltr">{line}</bdi>
               </button>
             ) : (
-              <p key={line} className="bv-proof-line is-title"><span>{line}</span></p>
+              <p key={line} className="bv-proof-line is-title"><bdi dir="ltr">{line}</bdi></p>
             );
           })}
         </div>
@@ -538,7 +538,7 @@ const T = {
     navTools: "الأدوات",
     toolsTitle: "أدوات إضافية",
     toolsSub: "أدوات مجانية لمواقف محددة: كشف الاحتيال، مقارنة العقود، شرح الخطابات، إخفاء البيانات الحساسة، ومراجعة الاشتراكات.",
-    scamTitle: "كاشف الاحتيال والتصيد",
+    scamTitle: "كاشف الاحتيال والتصيّد",
     scamSub: "الصق الرسالة المشبوهة كما وصلتك. ستحصل على تقييم واضح: ما تفعله الآن، وما لا تفعله أبدًا.",
     scamPh: "الصق هنا نص الرسالة المشبوهة كاملًا مع اسم المرسل والروابط كما وصلتك…",
     scamBtn: "افحص الاحتيال", scamBusy: "جارٍ الفحص…", scamSample: "جرّب رسالة احتيال نموذجية",
@@ -2686,6 +2686,9 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["القسط", "installment", "rate", "cuota", "mensualité", "taksit"], labels: { ar: "القسط", en: "Installment", de: "Rate", es: "Cuota", fr: "Mensualité", tr: "Taksit" } },
   { aliases: ["قطع الخدمة", "service cut-off", "sperrung", "corte del servicio", "coupure du service", "hizmet kesintisi"], labels: { ar: "قطع الخدمة", en: "Service cut-off", de: "Sperrung", es: "Corte del servicio", fr: "Coupure du service", tr: "Hizmet kesintisi" } },
   { aliases: ["المصدر داخل المستند", "source in the document", "quelle im dokument", "fuente en el documento", "source dans le document", "belgedeki kaynak"], labels: { ar: "المصدر داخل المستند", en: "Source in the document", de: "Quelle im Dokument", es: "Fuente en el documento", fr: "Source dans le document", tr: "Belgedeki kaynak" } },
+  { aliases: ["المصدر", "source", "quelle", "fuente", "kaynak"], labels: { ar: "المصدر", en: "Source", de: "Quelle", es: "Fuente", fr: "Source", tr: "Kaynak" } },
+  { aliases: ["العميل", "customer", "client", "kunde", "kundin", "cliente", "müşteri"], labels: { ar: "العميل", en: "Customer", de: "Kunde", es: "Cliente", fr: "Client", tr: "Müşteri" } },
+  { aliases: ["الطرف", "the party", "contracting party", "vertragspartei", "la parte", "la partie", "tarafı"], labels: { ar: "الطرف", en: "Party", de: "Vertragspartei", es: "Parte", fr: "Partie", tr: "Taraf" } },
 ];
 
 function normalizeResultLabel(value: string): string {
@@ -4048,7 +4051,7 @@ export function App() {
 
               <ul className="bv-trust-near" aria-label={t.privacyTitle}>
                 {TRUST_NEAR[lang].map((line, i) => (
-                  <li key={line}>{i === 0 ? <ShieldCheck size={17} aria-hidden /> : i === 1 ? <Trash2 size={17} aria-hidden /> : <Scale size={17} aria-hidden />}<span>{line}</span></li>
+                  <li key={line}>{i === 0 ? <ShieldCheck size={17} aria-hidden /> : i === 1 ? <Trash2 size={17} aria-hidden /> : <Scale size={17} aria-hidden />}<bdi dir="ltr">{line}</bdi></li>
                 ))}
               </ul>
               <button
@@ -4553,7 +4556,7 @@ export function App() {
                     {DARK_SCENE[lang].items.map(([name, line]) => (
                       <li key={name}>
                         <strong>{name}</strong>
-                        <span>{line}</span>
+                        <bdi dir="ltr">{line}</bdi>
                       </li>
                     ))}
                   </ul>
