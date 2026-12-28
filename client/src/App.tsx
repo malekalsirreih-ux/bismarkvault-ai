@@ -2953,15 +2953,35 @@ export function App() {
   const [fbError, setFbError] = useState("");
   const [view, setView] = useState<BvView>("analyze");
 
-  // Scene transition: every section starts at its top.
+  // Scene transition: every section starts at its top, except the Analyze
+  // nav entry, which must land on the analysis (intake) section itself.
   const firstViewRef = useRef(true);
+  const pendingIntakeRef = useRef(false);
   useEffect(() => {
     if (firstViewRef.current) {
       firstViewRef.current = false;
       return;
     }
+    if (view === "analyze" && pendingIntakeRef.current) {
+      pendingIntakeRef.current = false;
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[data-guide="intake"]')?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [view]);
+  function goAnalyze() {
+    if (view === "analyze") {
+      document.querySelector<HTMLElement>('[data-guide="intake"]')?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    } else {
+      pendingIntakeRef.current = true;
+      setView("analyze");
+    }
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   // Glass top bar condenses into an icon rail once the reader scrolls.
   const [barCompact, setBarCompact] = useState(false);
@@ -3008,6 +3028,13 @@ export function App() {
   const [question, setQuestion] = useState("");
   const assistantConsent = aiConsent;
   const [assistantError, setAssistantError] = useState("");
+  // Granting the unified session consent at any surface clears stale
+  // consent-required errors shown at the other surfaces.
+  useEffect(() => {
+    if (!aiConsent) return;
+    setFormError((prev) => (Object.values(AI_CONSENT).some((c) => c.required === prev) ? "" : prev));
+    setAssistantError((prev) => (Object.values(ASSISTANT_TEXT).some((c) => c.consentRequired === prev) ? "" : prev));
+  }, [aiConsent]);
   const [assistantMessages, setAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
   useEffect(() => {
     setAssistantError("");
@@ -3607,7 +3634,7 @@ export function App() {
                 type="button"
                 aria-label={label}
                 aria-pressed={view === v}
-                onClick={() => setView(v)}
+                onClick={() => (v === "analyze" ? goAnalyze() : setView(v))}
                 className={`bv-nav-link${view === v ? " is-active" : ""}`}
               >
                 <NavIcon size={17} aria-hidden className="bv-nav-icon" />
@@ -3638,7 +3665,7 @@ export function App() {
           view={view}
           historyBadge={openDeadlineCount ? String(openDeadlineCount) : stats.total ? String(stats.total) : ""}
           onClose={() => setMenuOpen(false)}
-          onNavigate={setView}
+          onNavigate={(v) => (v === "analyze" ? goAnalyze() : setView(v))}
           onLang={changeLanguage}
           onTour={() => setTourStep(0)}
         />
@@ -4010,6 +4037,15 @@ export function App() {
                 />
                 <span className="text-sm font-semibold leading-relaxed">{AI_CONSENT[lang].label}</span>
               </label>
+              {aiConsent && (
+                <button
+                  type="button"
+                  onClick={() => setAiConsentSession(false)}
+                  className="mt-2 flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--danger)] px-3.5 py-2 text-sm font-bold text-[var(--danger)]"
+                >
+                  <X size={15} aria-hidden /> {ASSISTANT_TEXT[lang].revokeConsent}
+                </button>
+              )}
 
               <ul className="bv-trust-near" aria-label={t.privacyTitle}>
                 {TRUST_NEAR[lang].map((line, i) => (
@@ -4090,6 +4126,7 @@ export function App() {
                   title={current.title}
                   result={current.result}
                   sourceText={current.sourceText}
+                  resultLanguage={current.resultLanguage}
                 />
 
 
@@ -4161,7 +4198,7 @@ export function App() {
                   )}
                 </section>
 
-                <section aria-label={ASSISTANT_TEXT[lang].title} className="bv-assistant mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
+                <section id="bv-assistant" aria-label={ASSISTANT_TEXT[lang].title} className="bv-assistant mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
                   <h3 className="flex items-center gap-2 text-base font-bold">
                     <MessageCircleQuestion size={19} color="var(--accent)" aria-hidden /> {ASSISTANT_TEXT[lang].title}
                   </h3>
@@ -5678,7 +5715,7 @@ export function App() {
           <p className="font-display bv-footer-mission">{t.mission}</p>
           <div className="bv-footer-cols">
             <nav aria-label="Main" className="bv-footer-col">
-              <button type="button" onClick={() => setView("analyze")}>{t.navAnalyze}</button>
+              <button type="button" onClick={goAnalyze}>{t.navAnalyze}</button>
               <button type="button" onClick={() => setView("control")}>{{ ar: "مركز السيطرة والكبح", en: "Control & Brake Center", de: "Kontroll- & Bremszentrum", es: "Centro de control y freno", fr: "Centre de contrôle et de freinage", tr: "Kontrol ve Fren Merkezi" }[lang]}</button>
               <button type="button" onClick={() => setView("shield")}>{{ ar: "الدرع", en: "Shield", de: "Schild", es: "Escudo", fr: "Bouclier", tr: "Kalkan" }[lang]}</button>
               <button type="button" onClick={() => setView("money")}>{{ ar: "المال", en: "Money", de: "Geld", es: "Dinero", fr: "Argent", tr: "Para" }[lang]}</button>
@@ -6222,8 +6259,17 @@ function stanceColor(stance: string): string {
         : "var(--dim)";
 }
 
+const SCENARIO_LABEL: Record<Lang, Record<string, string>> = {
+  ar: { do_nothing: "لا تفعل شيئًا", cancel_first_chance: "الإلغاء عند أول فرصة", negotiate: "التفاوض", switch: "التبديل", act_now: "تصرّف الآن" },
+  en: { do_nothing: "Do nothing", cancel_first_chance: "Cancel at first chance", negotiate: "Negotiate", switch: "Switch", act_now: "Act now" },
+  de: { do_nothing: "Nichts tun", cancel_first_chance: "Bei erster Gelegenheit kündigen", negotiate: "Verhandeln", switch: "Wechseln", act_now: "Jetzt handeln" },
+  es: { do_nothing: "No hacer nada", cancel_first_chance: "Cancelar en la primera oportunidad", negotiate: "Negociar", switch: "Cambiar", act_now: "Actuar ahora" },
+  fr: { do_nothing: "Ne rien faire", cancel_first_chance: "Résilier à la première occasion", negotiate: "Négocier", switch: "Changer", act_now: "Agir maintenant" },
+  tr: { do_nothing: "Hiçbir şey yapma", cancel_first_chance: "İlk fırsatta feshet", negotiate: "Pazarlık yap", switch: "Değiştir", act_now: "Şimdi harekete geç" },
+};
+
 function CouncilPanel({
-  t, lang, country, analysisId, title, result, sourceText,
+  t, lang, country, analysisId, title, result, sourceText, resultLanguage,
 }: {
   t: (typeof T)[Lang];
   lang: Lang;
@@ -6232,6 +6278,7 @@ function CouncilPanel({
   title: string;
   result: Result;
   sourceText: string;
+  resultLanguage: Lang;
 }) {
   const [tab, setTab] = useState<"council" | "sim">("council");
   const [council, setCouncil] = useState<CouncilResult | null>(null);
@@ -6277,6 +6324,9 @@ function CouncilPanel({
           <Users size={22} color="var(--accent)" aria-hidden /> {t.councilTitle}
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{t.councilSub}</p>
+        {resultLanguage !== lang && (council || sim) && (
+          <p className="mt-1.5 text-xs font-semibold text-[var(--dim)]">{RESULT_UI_TEXT[lang].resultLanguageNote}</p>
+        )}
         <AiConsentGate lang={lang} />
               <ModuleNote id="council" lang={lang} />
         <div className="mt-4 grid grid-cols-2 gap-2" role="tablist" aria-label={t.councilTitle}>
@@ -6484,7 +6534,7 @@ function CouncilPanel({
                           return (
                             <div key={s.kind}>
                               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                                <span className="font-semibold">{s.label}</span>
+                                <span className="font-semibold">{SCENARIO_LABEL[lang][s.kind] ?? s.label}</span>
                                 {sim.bestKind === s.kind && (
                                   <span className="rounded-full border border-[var(--ok)] px-2 py-0.5 text-xs font-bold text-[var(--ok)]">
                                     {t.bestScenario}
@@ -6518,7 +6568,7 @@ function CouncilPanel({
                     <article key={s.kind} className="rounded-lg border border-[var(--border)] p-3.5">
                       <p className="flex flex-wrap items-center gap-2 font-bold">
                         <span className="h-3 w-3 rounded-full" style={{ background: scenarioColor(s.kind) }} aria-hidden />
-                        {s.label}
+                        {SCENARIO_LABEL[lang][s.kind] ?? s.label}
                         {sim.bestKind === s.kind && (
                           <span className="rounded-full border border-[var(--ok)] px-2 py-0.5 text-xs font-bold text-[var(--ok)]">
                             {t.bestScenario}

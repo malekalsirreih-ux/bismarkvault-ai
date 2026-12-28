@@ -3685,3 +3685,76 @@ html { scroll-padding-top: 152px; }
   .bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
   .bv-result-anchor { scroll-margin-top: 128px; }
 }
+
+/* Preview repair 28 Dec 2026 (second batch): Formal hero/gap black in
+   forced-dark/auto-darken browsers, ticker clipped at narrow widths,
+   Arabic diacritics colliding in the hero title, assistant heading
+   clipped under the sticky header. One final layer, identity unchanged:
+   Storm Dragon stays dark, Formal stays white/gold. */
+/* 1+7) Formal surfaces are explicitly light and exempt from forced-dark
+   inversion, including the scene between composer card and result, so
+   no black hero and no black gap can appear in Formal. */
+.bv-app:not(.bv-anime) .bv-hero,
+.bv-app:not(.bv-anime) .bv-scene-proof,
+.bv-app:not(.bv-anime) .bv-scene-gray,
+.bv-app:not(.bv-anime) .bv-composer,
+.bv-app:not(.bv-anime) .bv-result-anchor,
+.bv-app:not(.bv-anime) .bv-assistant {
+  forced-color-adjust: none;
+}
+.bv-app:not(.bv-anime) .bv-hero {
+  background: linear-gradient(180deg, #fffaf0 0%, #ffffff 62%, #fffdf7 100%) !important;
+  color: #111111 !important;
+}
+.bv-app:not(.bv-anime) .bv-hero-copy {
+  background: transparent !important; color: #111111 !important;
+  border: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.bv-app:not(.bv-anime) .bv-hero h1 { color: #0a0a0a !important; }
+.bv-app:not(.bv-anime) .bv-hero-sub,
+.bv-app:not(.bv-anime) .bv-free-note,
+.bv-app:not(.bv-anime) .bv-hero-limit { color: #424245 !important; }
+.bv-app:not(.bv-anime) .bv-scene-gray {
+  background: linear-gradient(180deg, #f5f5f7, #efeff2) !important;
+  color: #111111 !important;
+  padding-block: clamp(40px, 6vw, 72px) clamp(28px, 4vw, 44px);
+}
+.bv-app:not(.bv-anime) .bv-scene-proof {
+  background: linear-gradient(180deg, #f7f5ef, #ffffff 34%, #f5f5f7) !important;
+  color: #111111 !important;
+}
+.bv-app:not(.bv-anime) .bv-result-anchor {
+  background: #ffffff !important; color: #111111 !important;
+  margin-top: 0; padding-top: clamp(20px, 3vw, 32px);
+}
+/* 2) Ticker at narrow widths: no edge mask, no horizontal clipping of
+   the track; it wraps to a readable static two-line English strip. */
+@media (max-width: 900px) {
+  .bv-app .bv-news-ticker {
+    mask-image: none !important; -webkit-mask-image: none !important;
+    overflow: visible !important; height: auto !important;
+    border-radius: 22px !important;
+  }
+  .bv-app .bv-ticker-track {
+    animation: none !important; transform: none !important;
+    flex-wrap: wrap; width: 100%;
+  }
+  .bv-app .bv-ticker-group { flex-wrap: wrap; row-gap: 2px; }
+  .bv-app .bv-ticker-group[aria-hidden="true"] { display: none !important; }
+  .bv-app .bv-ticker-item { white-space: normal; padding-block: 4px; }
+}
+/* 5) Assistant (and every anchored heading) clears the sticky header
+   with extra room for the floating bar at phone widths. */
+.bv-assistant, #bv-assistant { scroll-margin-top: 168px; }
+.bv-assistant > h3 { scroll-margin-top: 168px; }
+@media (max-width: 900px) {
+  .bv-assistant, #bv-assistant, .bv-assistant > h3 { scroll-margin-top: 144px; }
+}
+/* 8) Arabic hero title: room for shadda/diacritics, no line collision. */
+[dir="rtl"] .bv-hero h1 {
+  line-height: 1.62 !important;
+  padding-block: 0.12em;
+  overflow: visible;
+}
+[dir="rtl"] .bv-app.bv-anime .bv-hero h1 { line-height: 1.55 !important; }
