@@ -146,7 +146,7 @@ test("storm artwork cannot hide hero content behind it", () => {
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-hero-grid \{[\s\S]*position: relative; z-index: 2;/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero-copy,\s*\.bv-app\.bv-anime \.bv-storm-seals \{[\s\S]*position: relative; z-index: 3;/);
   assert.match(css, /#000 128px, #000 calc\(100% - 128px\)/);
-  assert.equal(app.match(/\+5% \$\{ANIME_TEXT\[lang\]\.perMonth\}/g)?.length, 2);
+  assert.equal(app.match(/<bdi dir=\"ltr\">\+5%<\/bdi>/g)?.length, 2);
 });
 
 test("helmet stays inside hero, seals are buttons, no internal Preview note", async () => {
@@ -203,7 +203,7 @@ test("build warnings addressed: allowScripts, cache-dir env, lazy pdf chunk", as
 });
 
 test("camera button photographs a paper into the same image analysis path", () => {
-  assert.match(app, /camInputRef\.current\?\.click\(\)/);
+  assert.match(app, /function openCamera\(\)/); assert.match(app, /CAMERA_MSG\[lang\]\.opening/); assert.match(app, /addEventListener\(\"cancel\"/);
   assert.match(app, /<input ref=\{camInputRef\} type="file" accept="image\/\*" capture="environment"[^>]*onChange=\{onImageFile\}/);
   assert.match(app, /\{t\.cameraDoc\}/);
   assert.match(app, /\{t\.retakePhoto\}/);

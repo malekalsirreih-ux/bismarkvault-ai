@@ -262,10 +262,10 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
             return findingIndex >= 0 ? (
               <button key={line} type="button" aria-pressed={isActive} className={`bv-proof-line${isActive ? " is-active" : ""}`}
                 onClick={() => { setSelected(findingIndex); setMode("after"); }}>
-                <bdi dir="ltr">{line}</bdi>
+                <bdi>{line}</bdi>
               </button>
             ) : (
-              <p key={line} className="bv-proof-line is-title"><bdi dir="ltr">{line}</bdi></p>
+              <p key={line} className="bv-proof-line is-title"><bdi>{line}</bdi></p>
             );
           })}
         </div>
@@ -334,6 +334,14 @@ const OPTIONS_LABEL: Record<Lang, string> = {
   ar: "خيارات إضافية — العنوان والنوع والدولة والحفظ", en: "More options — title, type, country, saving",
   de: "Weitere Optionen — Titel, Typ, Land, Speicherung", es: "Más opciones: título, tipo, país, guardado",
   fr: "Plus d’options — titre, type, pays, enregistrement", tr: "Diğer seçenekler — başlık, tür, ülke, kaydetme",
+};
+const CAMERA_MSG: Record<Lang, { opening: string; cancelled: string; failed: string }> = {
+  ar: { opening: "جارٍ فتح الكاميرا… إن لم تظهر، اسمح بإذن الكاميرا في المتصفح أو استخدم رفع صورة. لن يُرسل شيء تلقائيًا.", cancelled: "أُلغي التصوير أو تعذر فتح الكاميرا. اسمح بإذن الكاميرا أو استخدم رفع صورة.", failed: "تعذرت قراءة الصورة. جرّب التصوير مجددًا أو ارفع صورة أوضح." },
+  en: { opening: "Opening the camera… If nothing appears, allow camera permission in your browser or use image upload. Nothing is sent automatically.", cancelled: "Capture was cancelled or the camera could not open. Allow camera permission or use image upload.", failed: "The image could not be read. Retake it or upload a clearer image." },
+  de: { opening: "Kamera wird geöffnet… Falls nichts erscheint, Kameraerlaubnis im Browser erlauben oder Bild hochladen. Nichts wird automatisch gesendet.", cancelled: "Aufnahme abgebrochen oder Kamera konnte nicht geöffnet werden. Erlaubnis erteilen oder Bild hochladen.", failed: "Das Bild konnte nicht gelesen werden. Erneut aufnehmen oder klareres Bild hochladen." },
+  es: { opening: "Abriendo la cámara… Si no aparece, permite el acceso a la cámara o sube una imagen. Nada se envía automáticamente.", cancelled: "Captura cancelada o no se pudo abrir la cámara. Permite el acceso o sube una imagen.", failed: "No se pudo leer la imagen. Repite la foto o sube una más clara." },
+  fr: { opening: "Ouverture de l’appareil photo… Si rien n’apparaît, autorisez la caméra ou importez une image. Rien n’est envoyé automatiquement.", cancelled: "Capture annulée ou caméra inaccessible. Autorisez la caméra ou importez une image.", failed: "Image illisible. Reprenez la photo ou importez une image plus nette." },
+  tr: { opening: "Kamera açılıyor… Bir şey görünmezse kamera izni verin veya görsel yükleyin. Hiçbir şey otomatik gönderilmez.", cancelled: "Çekim iptal edildi veya kamera açılamadı. İzin verin veya görsel yükleyin.", failed: "Görsel okunamadı. Yeniden çekin veya daha net bir görsel yükleyin." },
 };
 const TRUST_NEAR: Record<Lang, [string, string, string]> = {
   ar: ["إيقاف الحفظ يعني عدم تخزين المستند أو النتيجة", "احذف أي تحليل محفوظ أو السجل كاملًا من القبو", "الذكاء الاصطناعي قد يخطئ — راجع الأصل قبل القرار"],
@@ -2688,6 +2696,18 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["المصدر داخل المستند", "source in the document", "quelle im dokument", "fuente en el documento", "source dans le document", "belgedeki kaynak"], labels: { ar: "المصدر داخل المستند", en: "Source in the document", de: "Quelle im Dokument", es: "Fuente en el documento", fr: "Source dans le document", tr: "Belgedeki kaynak" } },
   { aliases: ["المصدر", "source", "quelle", "fuente", "kaynak"], labels: { ar: "المصدر", en: "Source", de: "Quelle", es: "Fuente", fr: "Source", tr: "Kaynak" } },
   { aliases: ["العميل", "customer", "client", "kunde", "kundin", "cliente", "müşteri"], labels: { ar: "العميل", en: "Customer", de: "Kunde", es: "Cliente", fr: "Client", tr: "Müşteri" } },
+  { aliases: ["المزود", "provider", "anbieter", "proveedor", "fournisseur", "sağlayıcı"], labels: { ar: "المزود", en: "Provider", de: "Anbieter", es: "Proveedor", fr: "Fournisseur", tr: "Sağlayıcı" } },
+  { aliases: ["مبلغ الفاتورة الإجمالي", "total invoice amount", "gesamtbetrag der rechnung", "importe total de la factura", "montant total de la facture", "toplam fatura tutarı"], labels: { ar: "مبلغ الفاتورة الإجمالي", en: "Total invoice amount", de: "Gesamtbetrag der Rechnung", es: "Importe total de la factura", fr: "Montant total de la facture", tr: "Toplam fatura tutarı" } },
+  { aliases: ["فائدة الدفع المتأخر", "late payment interest", "verzugszinsen bei verspäteter zahlung", "interés por pago tardío", "intérêts de retard de paiement", "geç ödeme faizi"], labels: { ar: "فائدة الدفع المتأخر", en: "Late payment interest", de: "Verzugszinsen", es: "Interés por pago tardío", fr: "Intérêts de retard de paiement", tr: "Geç ödeme faizi" } },
+  { aliases: ["رسوم إعادة التوصيل", "reconnection fee", "entsperrgebühr", "cargo de reconexión", "frais de reconnexion", "yeniden bağlantı ücreti"], labels: { ar: "رسوم إعادة التوصيل", en: "Reconnection fee", de: "Entsperrgebühr", es: "Cargo de reconexión", fr: "Frais de reconnexion", tr: "Yeniden bağlantı ücreti" } },
+  { aliases: ["قطع تلقائي", "automatic disconnection", "automatische sperrung", "desconexión automática", "coupure automatique", "otomatik kesinti"], labels: { ar: "قطع تلقائي", en: "Automatic disconnection", de: "Automatische Sperrung", es: "Desconexión automática", fr: "Coupure automatique", tr: "Otomatik kesinti" } },
+  { aliases: ["رسوم تأخير عالية", "high late fees", "hohe verzugskosten", "cargos altos por retraso", "frais de retard élevés", "yüksek gecikme ücretleri"], labels: { ar: "رسوم تأخير عالية", en: "High late fees", de: "Hohe Verzugskosten", es: "Cargos altos por retraso", fr: "Frais de retard élevés", tr: "Yüksek gecikme ücretleri" } },
+  { aliases: ["ادفع الفاتورة", "pay the invoice", "rechnung bezahlen", "pagar la factura", "payer la facture", "faturayı ödeyin"], labels: { ar: "ادفع الفاتورة", en: "Pay the invoice", de: "Rechnung bezahlen", es: "Pagar la factura", fr: "Payer la facture", tr: "Faturayı ödeyin" } },
+  { aliases: ["موعد استحقاق الدفع", "payment due date", "fälligkeit der zahlung", "fecha de vencimiento del pago", "date d’échéance du paiement", "ödeme vade tarihi"], labels: { ar: "موعد استحقاق الدفع", en: "Payment due date", de: "Fälligkeit der Zahlung", es: "Fecha de vencimiento del pago", fr: "Date d’échéance du paiement", tr: "Ödeme vade tarihi" } },
+  { aliases: ["مهلة القطع", "disconnection deadline", "sperrfrist", "plazo de desconexión", "délai avant coupure", "kesinti son tarihi"], labels: { ar: "مهلة القطع", en: "Disconnection deadline", de: "Sperrfrist", es: "Plazo de desconexión", fr: "Délai avant coupure", tr: "Kesinti son tarihi" } },
+  { aliases: ["فاتورة تجريبية", "beispielrechnung", "sample invoice", "factura de ejemplo", "facture d’exemple", "örnek fatura"], labels: { ar: "فاتورة تجريبية", en: "Sample invoice", de: "Beispielrechnung", es: "Factura de ejemplo", fr: "Facture d’exemple", tr: "Örnek fatura" } },
+  { aliases: ["عقد تجريبي", "beispielvertrag", "sample contract", "contrato de ejemplo", "contrat d’exemple", "örnek sözleşme"], labels: { ar: "عقد تجريبي", en: "Sample contract", de: "Beispielvertrag", es: "Contrato de ejemplo", fr: "Contrat d’exemple", tr: "Örnek sözleşme" } },
+  { aliases: ["خطاب رسمي تجريبي", "beispiel behördenbrief", "sample official letter", "carta oficial de ejemplo", "lettre officielle d’exemple", "örnek resmi yazı"], labels: { ar: "خطاب رسمي تجريبي", en: "Sample official letter", de: "Beispiel Behördenbrief", es: "Carta oficial de ejemplo", fr: "Lettre officielle d’exemple", tr: "Örnek resmi yazı" } },
   { aliases: ["الطرف", "the party", "contracting party", "vertragspartei", "la parte", "la partie", "tarafı"], labels: { ar: "الطرف", en: "Party", de: "Vertragspartei", es: "Parte", fr: "Partie", tr: "Taraf" } },
 ];
 
@@ -3033,6 +3053,7 @@ export function App() {
   }
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
+  const [cameraMsg, setCameraMsg] = useState("");
   const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string; resultLanguage: Lang } | null>(null);
   useEffect(() => {
     if (!current) return;
@@ -3437,6 +3458,21 @@ export function App() {
     setFormError("");
   }
 
+  useEffect(() => {
+    const input = camInputRef.current;
+    if (!input) return;
+    const onCancel = () => setCameraMsg(CAMERA_MSG[lang].cancelled);
+    input.addEventListener("cancel", onCancel);
+    return () => input.removeEventListener("cancel", onCancel);
+  }, [lang]);
+
+  function openCamera() {
+    setCameraMsg(CAMERA_MSG[lang].opening);
+    const input = camInputRef.current;
+    if (!input) { setCameraMsg(CAMERA_MSG[lang].cancelled); return; }
+    try { input.click(); } catch { setCameraMsg(CAMERA_MSG[lang].cancelled); }
+  }
+
   async function onImageFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -3469,9 +3505,10 @@ export function App() {
         URL.revokeObjectURL(url);
       }
       setImage({ dataBase64, mimeType, preview: URL.createObjectURL(file), name: file.name });
+      setCameraMsg("");
             setFormError("");
     } catch {
-      setFormError(t.errorGeneric);
+      setCameraMsg(CAMERA_MSG[lang].failed);
     }
   }
 
@@ -3762,7 +3799,7 @@ export function App() {
                     {[
                       { label: PROOF[lang].items[0]?.[0], value: <strong dir="ltr">450,00 €</strong>, action: () => goToProofFinding(0) },
                       { label: PROOF[lang].items[1]?.[0], value: <strong dir="ltr">15.01.2027</strong>, action: () => goToProofFinding(1) },
-                      { label: PROOF[lang].items[2]?.[0], value: <strong>{`+5% ${ANIME_TEXT[lang].perMonth}`}</strong>, action: () => goToProofFinding(2) },
+                      { label: PROOF[lang].items[2]?.[0], value: <strong><bdi dir="ltr">+5%</bdi> <bdi>{ANIME_TEXT[lang].perMonth}</bdi></strong>, action: () => goToProofFinding(2) },
                       { label: ANIME_TEXT[lang].control, value: <strong>{ANIME_TEXT[lang].yours}</strong>, action: () => setView("control") },
                     ].map((seal) => (
                       <button key={seal.label} type="button" className="bv-storm-seal" onClick={seal.action} aria-label={`${seal.label} — ${PROOF[lang].see}`}>
@@ -3811,7 +3848,7 @@ export function App() {
                   </div>
                   <div className="bv-hero-chip bv-hero-chip-c">
                     <small>{PROOF[lang].items[2]?.[0]}</small>
-                    <strong>{`+5% ${ANIME_TEXT[lang].perMonth}`}</strong>
+                    <strong><bdi dir="ltr">+5%</bdi> <bdi>{ANIME_TEXT[lang].perMonth}</bdi></strong>
                   </div>
                 </div>
               </div>
@@ -3845,13 +3882,14 @@ export function App() {
               <label className="mt-4 block text-sm font-semibold">
                 {t.pasteLabel}
                 <textarea
+                  dir="auto"
                   aria-label={t.pasteLabel}
                   value={text}
                   {...FIELDS.analyzeDocument.text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={t.pastePh}
                   rows={9}
-                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal leading-relaxed"
+                  className="bv-doc-text mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal leading-relaxed"
                 />
               </label>
               <p className="mt-1 text-end text-xs tabular-nums text-[var(--dim)]">
@@ -3865,7 +3903,7 @@ export function App() {
                   <button
                     type="button"
                     aria-label={t.retakePhoto}
-                    onClick={() => camInputRef.current?.click()}
+                    onClick={openCamera}
                     className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] px-3.5 py-2 text-sm font-bold text-[var(--accent)]"
                   >
                     <Camera size={16} aria-hidden /> {t.retakePhoto}
@@ -3899,7 +3937,7 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => camInputRef.current?.click()}
+                  onClick={openCamera}
                   className="flex min-h-11 justify-center text-center leading-snug items-center gap-2 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]"
                 >
                   <Camera size={18} aria-hidden /> {t.cameraDoc}
@@ -3917,6 +3955,7 @@ export function App() {
                 <input ref={pdfInputRef} type="file" accept=".pdf,application/pdf" className="hidden" aria-label={t.uploadPdf} onChange={onPdfFile} />
               </div>
 
+              {cameraMsg && <p role="status" aria-live="polite" className="bv-camera-msg mt-2 rounded-lg border border-[var(--accent)] p-3 text-sm font-semibold">{cameraMsg}</p>}
               <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
                 <ShieldCheck size={14} aria-hidden /> {RESULT_UI_TEXT[lang].saveOptional}
               </p>
@@ -4208,6 +4247,9 @@ export function App() {
                   <p className="mt-1 text-xs font-semibold text-[var(--dim)]">
                     {current.id != null && !vaultBlocked ? ASSISTANT_TEXT[lang].savedNote : ASSISTANT_TEXT[lang].currentNote}
                   </p>
+                  {(followups.length > 0 || assistantMessages.length > 0) && current.resultLanguage !== lang && (
+                    <p className="mt-2 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold leading-relaxed text-[var(--dim)]">{RESULT_UI_TEXT[lang].resultLanguageNote}</p>
+                  )}
                   <ModuleNote id="followup" lang={lang} />
                   {(followups.length > 0 || assistantMessages.length > 0) && (
                     <div className="mt-3 space-y-3" aria-live="polite">
@@ -5891,7 +5933,7 @@ function ResultView({
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">{t.resultTitle}</h2>
-          <p className="mt-0.5 truncate font-semibold text-[var(--dim)]"><bdi>{title}</bdi></p>
+          <p className="mt-0.5 truncate font-semibold text-[var(--dim)]"><bdi>{localizeResultLabel(title, lang)}</bdi></p>
           <ModuleNote id="result" lang={lang} />
           {r.detectedType && (
             <p className="mt-1 text-sm text-[var(--dim)]">

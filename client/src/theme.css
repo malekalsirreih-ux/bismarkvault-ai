@@ -3936,3 +3936,135 @@ textarea[dir="auto"], .bv-doc-text { unicode-bidi: plaintext; }
 /* Risk gauge never escapes its text block. */
 .bv-result-anchor [role="img"] { max-width: 100%; overflow: hidden; }
 .bv-result-anchor [role="img"] > div { max-width: 100%; }
+
+/* === Focus repair 28 Dec 2026 (Malek: ركز ركز) — one final layer.
+   Storm Dragon dark/readable everywhere; Formal light/compact;
+   ticker stays English by Malek's order. === */
+/* Sticky header never covers content while scrolling. */
+html { scroll-padding-top: 168px !important; }
+.bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+.bv-result-anchor, #bv-assistant { scroll-margin-top: 168px !important; }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 144px !important; }
+  .bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+  .bv-result-anchor, #bv-assistant { scroll-margin-top: 144px !important; }
+}
+.bv-topbar { z-index: 60; }
+/* Scene index 01-04: fully inside, never clipped/isolated. */
+.bv-scene { position: relative; overflow: visible; }
+.bv-scene-index {
+  position: relative; z-index: 5; display: inline-flex; align-items: center; gap: 8px;
+  margin: 0 0 14px; max-width: 100%; white-space: nowrap; overflow: visible;
+}
+.bv-hero .bv-scene-index { margin-top: 18px; }
+/* Bidi: percent + Arabic suffix, hero stat cards keep order. */
+.bv-storm-seals strong, .bv-hero-chip strong { unicode-bidi: isolate; }
+[dir="rtl"] .bv-storm-seals, [dir="rtl"] .bv-hero-chip { direction: rtl; }
+/* Shield rows align label/description; risk bar + badge aligned;
+   fact rows fill width, no half-empty rows. */
+.bv-dark-principles li {
+  display: grid; grid-template-columns: minmax(110px, .38fr) 1fr;
+  gap: 8px 18px; align-items: baseline; text-align: start;
+}
+@media (max-width: 640px) { .bv-dark-principles li { grid-template-columns: 1fr; gap: 2px; } }
+.bv-result-anchor [role="img"] { display: block; width: 100%; }
+.bv-result-anchor li > p:first-child { align-items: center; }
+.bv-result-anchor .overflow-hidden.rounded-lg > div { justify-content: flex-start; width: 100%; }
+/* German document isolated LTR in Arabic UI; € with amount. */
+.bv-doc-text { direction: auto; unicode-bidi: plaintext; text-align: start; }
+.bv-proof-doc, .bv-proof-line, .bv-proof-detail blockquote, .bv-hero-doc {
+  direction: ltr !important; unicode-bidi: isolate; text-align: left !important;
+}
+.bv-camera-msg { color: var(--text); background: var(--accent-soft); }
+
+/* --- Storm Dragon: example + result dark and readable --- */
+.bv-app.bv-anime .bv-scene-proof, .bv-app.bv-anime .bv-scene-gray,
+.bv-app.bv-anime .bv-result-anchor, .bv-app.bv-anime .bv-assistant {
+  background: linear-gradient(180deg,#070a14,#0d1120 55%,#070a14) !important;
+  color: #f7f2e4 !important;
+}
+.bv-app.bv-anime .bv-proof, .bv-app.bv-anime .bv-proof-doc,
+.bv-app.bv-anime .bv-proof-detail, .bv-app.bv-anime .bv-proof-finding,
+.bv-app.bv-anime .bv-proof-line, .bv-app.bv-anime .bv-composer,
+.bv-app.bv-anime .bv-result-anchor section, .bv-app.bv-anime .bv-rating,
+.bv-app.bv-anime .bv-anime-chip, .bv-app.bv-anime .bv-anime-name,
+.bv-app.bv-anime .bv-hero-doc, .bv-app.bv-anime .bv-hero-chip {
+  background: #141a2c !important; color: #f7f2e4 !important;
+  border-color: rgba(243,210,122,.38) !important;
+}
+.bv-app.bv-anime .bv-proof-finding.is-active,
+.bv-app.bv-anime .bv-proof-line.is-active {
+  background: #2a2110 !important; color: #ffe9a8 !important;
+}
+.bv-app.bv-anime .bv-proof-detail blockquote,
+.bv-app.bv-anime blockquote {
+  background: #0a0e1a !important; color: #ffe9a8 !important;
+}
+.bv-app.bv-anime .bv-proof-head h2, .bv-app.bv-anime .bv-proof-eyebrow,
+.bv-app.bv-anime .bv-proof-doc-label, .bv-app.bv-anime .bv-proof-limit,
+.bv-app.bv-anime .bv-proof-confidence { color: #f3d27a !important; }
+.bv-app.bv-anime .bv-proof-detail p, .bv-app.bv-anime .bv-proof-limit { color: #e8e0c8 !important; }
+/* Privacy/trust list: dark gold-tinted, strong white text. */
+.bv-app.bv-anime .bv-trust-near li {
+  background: #141a2c !important; color: #ffffff !important;
+  border: 1px solid rgba(243,210,122,.38);
+}
+.bv-app.bv-anime .bv-trust-near svg { color: #f3d27a !important; }
+/* Logo visible on dark: gold disc behind transparent-black mark. */
+.bv-app.bv-anime .bv-brand-logo, .bv-app.bv-anime .bv-hero-doc-head img {
+  background: radial-gradient(circle, #f7e3a1, #d4a017) !important;
+  border-radius: 50%; padding: 3px;
+}
+/* Ticker values + footer links readable on dark (ticker stays English). */
+.bv-app.bv-anime .bv-news-ticker { background: #0a0e1a !important; }
+.bv-app.bv-anime .bv-ticker-item, .bv-app.bv-anime .bv-ticker-value,
+.bv-app.bv-anime .bv-ticker-item strong { color: #ffffff !important; }
+.bv-app.bv-anime .bv-ticker-icon { color: #f3d27a !important; }
+.bv-app.bv-anime .bv-footer, .bv-app.bv-anime .bv-footer-col button,
+.bv-app.bv-anime .bv-footer-col a, .bv-app.bv-anime .bv-footer-col p,
+.bv-app.bv-anime .bv-footer-bottom, .bv-app.bv-anime .bv-footer address {
+  color: #e8e0c8 !important;
+}
+.bv-app.bv-anime .bv-footer-head, .bv-app.bv-anime .bv-footer-mission { color: #ffffff !important; }
+.bv-app.bv-anime .bv-footer-mail { color: #f3d27a !important; }
+/* Mode toggle: active state unmistakable in both modes. */
+.bv-mode-toggle button { background: #ffffff; color: #3a3325; border: 1px solid rgba(184,134,11,.5); }
+.bv-mode-toggle button.is-active {
+  background: #141414 !important; color: #f3d27a !important;
+  border-color: #f3d27a !important; box-shadow: 0 0 0 2px rgba(243,210,122,.55);
+}
+.bv-app.bv-anime .bv-mode-toggle button:not(.is-active) {
+  background: #141a2c !important; color: #cfc6ab !important;
+}
+.bv-app.bv-anime .bv-mode-label { color: #f3d27a !important; }
+/* No glaring white cards inside dark. */
+.bv-app.bv-anime [class*="bg-white"], .bv-app.bv-anime .bg-\[var\(--surface\)\],
+.bv-app.bv-anime .bg-\[var\(--bg\)\] {
+  background-color: #141a2c !important; color: #f7f2e4 !important;
+}
+.bv-app.bv-anime .text-\[var\(--dim\)\] { color: #d8cfb2 !important; }
+.bv-app.bv-anime .text-\[var\(--accent\)\] { color: #f3d27a !important; }
+
+/* --- Formal: source quote + delay-cost title readable, compact --- */
+.bv-app:not(.bv-anime) .bv-proof-detail blockquote,
+.bv-app:not(.bv-anime) blockquote {
+  background: #fff6dd !important; color: #2c2103 !important;
+}
+.bv-app:not(.bv-anime) .bv-proof-detail strong,
+.bv-app:not(.bv-anime) .bv-proof-finding.is-active { color: #5c4303 !important; }
+.bv-app:not(.bv-anime) .bv-hero { padding-block: 20px 22px !important; }
+.bv-app:not(.bv-anime) .bv-hero-stage { min-height: 300px !important; }
+.bv-app:not(.bv-anime) .bv-scene-proof,
+.bv-app:not(.bv-anime) .bv-scene-gray,
+.bv-app:not(.bv-anime) .bv-scene-dark {
+  padding-block: clamp(20px,3vw,36px) !important; margin-top: 10px !important;
+}
+.bv-app:not(.bv-anime) .bv-proof { margin-top: 10px !important; }
+.bv-app:not(.bv-anime) .bv-footer { padding-block: 22px 16px !important; margin-top: 10px !important; }
+.bv-footer-cols { gap: 22px 28px !important; }
+.bv-footer-col { gap: 2px !important; }
+.bv-footer-mission { margin-bottom: 14px !important; }
+.bv-footer-bottom { margin-top: 16px !important; padding-top: 12px !important; }
+@media (min-width: 820px) {
+  .bv-footer-cols { grid-template-columns: 1.1fr 1fr .9fr !important; }
+}

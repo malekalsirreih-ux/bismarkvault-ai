@@ -53,16 +53,51 @@ const GRANTED: Record<string, { active: string; revoke: string }> = {
   tr: { active: "Bu oturum için yapay zekâ onayı etkin.", revoke: "Onayı geri çek" },
 };
 
-let fullGateClaimed = false;
+/* Exactly one full gate is mounted at a time (the first surface claims
+   it and releases on unmount); every other surface shows only a compact
+   one-line status, so the consent box is never repeated four times.
+   Revoking anywhere hides every "active" strip immediately because all
+   surfaces subscribe to the same session event. */
+let primaryGate: symbol | null = null;
 export function AiConsentGate({ lang }: { lang: string }) {
   const checked = useAiConsent();
-  const [isFull] = useState(() => {
-    if (fullGateClaimed) return false;
-    fullGateClaimed = true;
-    return true;
-  });
+  const [isPrimary, setIsPrimary] = useState(false);
+  useEffect(() => {
+    const mine = Symbol("bv-consent-gate");
+    const claim = () => {
+      if (primaryGate === null) { primaryGate = mine; setIsPrimary(true); }
+      else if (primaryGate !== mine) setIsPrimary(false);
+    };
+    claim();
+    window.addEventListener("bv-consent-gate", claim);
+    return () => {
+      window.removeEventListener("bv-consent-gate", claim);
+      if (primaryGate === mine) {
+        primaryGate = null;
+        window.dispatchEvent(new Event("bv-consent-gate"));
+      }
+    };
+  }, []);
+  const g = GRANTED[lang] ?? GRANTED.en!;
+  if (!isPrimary) {
+    return (
+      <div className="bv-ai-consent bv-ai-consent-compact mt-2 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold">
+        <label className="flex cursor-pointer items-center gap-2.5">
+          <input type="checkbox" checked={checked} aria-label={LABEL[lang] ?? LABEL.en}
+            onChange={(e) => setAiConsentSession(e.target.checked)}
+            className="h-5 w-5 shrink-0 accent-[var(--accent)]" />
+          <span>{checked ? g.active : (LABEL[lang]?.split(":")[0] ?? "AI consent")}</span>
+        </label>
+        {checked && (
+          <button type="button" onClick={() => setAiConsentSession(false)}
+            className="min-h-11 font-bold text-[var(--danger)] underline underline-offset-2">
+            {g.revoke}
+          </button>
+        )}
+      </div>
+    );
+  }
   if (checked) {
-    const g = GRANTED[lang] ?? GRANTED.en!;
     return (
       <div className="bv-ai-consent mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
         <span className="font-semibold">{g.active}</span>
@@ -74,17 +109,6 @@ export function AiConsentGate({ lang }: { lang: string }) {
           {g.revoke}
         </button>
       </div>
-    );
-  }
-  if (!isFull) {
-    const g = GRANTED[lang] ?? GRANTED.en!;
-    return (
-      <label className="bv-ai-consent bv-ai-consent-compact mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold">
-        <input type="checkbox" checked={checked} aria-label={LABEL[lang] ?? LABEL.en}
-          onChange={(e) => setAiConsentSession(e.target.checked)}
-          className="h-5 w-5 shrink-0 accent-[var(--accent)]" />
-        <span>{g.active.replace(/\.$/, "")} — {LABEL[lang]?.split(":")[0] ?? "AI consent"}</span>
-      </label>
     );
   }
   return (
