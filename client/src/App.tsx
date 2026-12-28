@@ -3002,13 +3002,7 @@ export function App() {
       firstViewRef.current = false;
       return;
     }
-    if (view === "analyze" && pendingIntakeRef.current) {
-      pendingIntakeRef.current = false;
-      requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>('[data-guide="intake"]')?.scrollIntoView({ behavior: "auto", block: "start" });
-      });
-      return;
-    }
+    pendingIntakeRef.current = false;
     const toTop = () => window.scrollTo({ top: 0, behavior: "auto" });
     toTop();
     const raf = requestAnimationFrame(() => requestAnimationFrame(toTop));
@@ -3016,14 +3010,13 @@ export function App() {
     return () => { cancelAnimationFrame(raf); window.clearTimeout(timer); };
   }, [view]);
   function goAnalyze() {
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     if (view === "analyze") {
-      document.querySelector<HTMLElement>('[data-guide="intake"]')?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "start",
-      });
+      window.scrollTo({ top: 0, behavior });
     } else {
-      pendingIntakeRef.current = true;
+      pendingIntakeRef.current = false;
       setView("analyze");
+      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
     }
   }
   const [menuOpen, setMenuOpen] = useState(false);
@@ -4290,14 +4283,15 @@ export function App() {
                       <button
                         key={suggestion}
                         type="button"
-                        disabled={ask.isPending}
+                        disabled={ask.isPending || !assistantConsent}
+                        aria-disabled={ask.isPending || !assistantConsent}
                         onClick={() => {
                           setQuestion(suggestion);
                           if (!assistantConsent) { setAssistantError(ASSISTANT_TEXT[lang].consentRequired); return; }
                           setAssistantError("");
                           ask.mutate(suggestion);
                         }}
-                        className="min-h-11 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold"
+                        className="bv-assistant-suggestion min-h-11 rounded-full border border-[var(--border)] px-3.5 py-2 text-sm font-semibold disabled:cursor-not-allowed"
                       >
                         {suggestion}
                       </button>
@@ -5943,7 +5937,7 @@ function ResultView({
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">{t.resultTitle}</h2>
-          <p className="mt-0.5 truncate font-semibold text-[var(--dim)]"><bdi>{localizeResultLabel(title, lang)}</bdi></p>
+          <p className="bv-result-doc-title mt-0.5 truncate font-semibold text-[var(--dim)]"><bdi>{localizeResultLabel(title, lang)}</bdi></p>
           <ModuleNote id="result" lang={lang} />
           {r.detectedType && (
             <p className="mt-1 text-sm text-[var(--dim)]">
@@ -5988,7 +5982,7 @@ function ResultView({
                   {t.factKinds[f.kind]}
                 </span>
                 <bdi className="text-sm font-semibold">{localizeResultLabel(f.label, lang)}</bdi>
-                <bdi className="ms-auto text-sm font-bold tabular-nums">{localizeKnownResultValue(f.value, lang)}</bdi>
+                <bdi dir="ltr" className="bv-money ms-auto text-sm font-bold tabular-nums">{localizeKnownResultValue(f.value, lang)}</bdi>
                 <span className="w-full">
                   <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.value]} />
                 </span>
@@ -6009,7 +6003,7 @@ function ResultView({
             <li key={i} className="rounded-lg border border-[var(--border)] p-3">
               <p className="flex flex-wrap items-baseline gap-2 font-bold">
                 <bdi>{localizeKnownResultValue(f.title, lang)}</bdi>
-                {f.amount && <bdi className="ms-auto tabular-nums text-[var(--accent)]">{f.amount}</bdi>}
+                {f.amount && <bdi dir="ltr" className="bv-money ms-auto tabular-nums text-[var(--accent)]">{f.amount}</bdi>}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{f.detail}</bdi></p>
               <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.amount]} />

@@ -4280,3 +4280,91 @@ html { scroll-padding-top:176px !important; }
 /* 5) Bidi percent + Arabic suffix stays in reading order. */
 .bv-storm-seals strong, .bv-hero-chip strong { unicode-bidi:isolate; }
 .bv-storm-seals strong bdi, .bv-hero-chip strong bdi { unicode-bidi:isolate; }
+
+
+/* === Preview repair 28 Dec 2026 (66fbdde six defects) ===
+   Storm Shield inner panels dark; Analyze top + compact gaps;
+   full-width opaque header; money/title bidi; disabled suggestions.
+   Ticker stays English-only by Malek's order. */
+/* 1) Every inner Shield panel/card/row dark in Storm, readable titles. */
+.bv-app.bv-anime .bv-shield-page section,
+.bv-app.bv-anime .bv-shield-page article,
+.bv-app.bv-anime .bv-shield-page li,
+.bv-app.bv-anime .bv-shield-page label,
+.bv-app.bv-anime .bv-shield-page div[class*="rounded"],
+.bv-app.bv-anime .bv-shield-page p[class*="rounded"],
+.bv-app.bv-anime .bv-shield-page .bg-\[var\(--surface\)\],
+.bv-app.bv-anime .bv-shield-page .bg-\[var\(--surface2\)\],
+.bv-app.bv-anime .bv-shield-page .bg-\[var\(--bg\)\],
+.bv-app.bv-anime .bv-shield-page [class*="bg-white"] {
+  background-color:#121826 !important; background-image:none !important;
+  color:#f7f2e4 !important; border-color:rgba(243,210,122,.42) !important;
+}
+.bv-app.bv-anime .bv-shield-page .bg-\[var\(--accent-soft\)\] {
+  background-color:#2a2110 !important; color:#fff3c4 !important;
+}
+.bv-app.bv-anime .bv-shield-page h2,
+.bv-app.bv-anime .bv-shield-page h3,
+.bv-app.bv-anime .bv-shield-page h4,
+.bv-app.bv-anime .bv-shield-page strong { color:#ffffff !important; }
+.bv-app.bv-anime .bv-shield-page .text-\[var\(--accent\)\] { color:#ffd968 !important; }
+.bv-app.bv-anime .bv-shield-page .text-\[var\(--dim\)\] { color:#e8dfc2 !important; }
+.bv-app.bv-anime .bv-shield-page button:not(:disabled) {
+  background-color:#1a2133 !important; color:#f7f2e4 !important;
+  border-color:rgba(243,210,122,.5) !important;
+}
+.bv-app.bv-anime .bv-shield-page button.bg-\[var\(--accent\)\]:not(:disabled) {
+  background-color:#f3d27a !important; color:#171410 !important;
+}
+.bv-app.bv-anime .bv-shield-page input,
+.bv-app.bv-anime .bv-shield-page textarea,
+.bv-app.bv-anime .bv-shield-page select {
+  background-color:#0d111c !important; color:#ffffff !important;
+}
+/* 2) Compact gaps: homepage scenes and Shield honesty-to-next panel. */
+.bv-main { padding-top:0 !important; }
+.bv-app .bv-hero { margin-top:0 !important; }
+.bv-shield-page { padding-block:10px 18px !important; }
+.bv-shield-page > .bv-hero { padding-block:12px 8px !important; }
+.bv-shield-page > section { margin-top:16px !important; }
+.bv-shield-page > section:first-of-type { margin-top:10px !important; }
+.bv-app .bv-scene { margin-top:10px !important; padding-block:14px 16px !important; }
+.bv-app .bv-scene-index { margin-bottom:8px !important; }
+/* 4) Full-width sticky header: no clipped content above/behind edges. */
+.bv-topbar, .bv-topbar.is-compact {
+  position:sticky !important; top:0 !important; z-index:80 !important;
+  width:100% !important; max-width:none !important; margin:0 !important;
+  border-radius:0 !important; opacity:1 !important;
+  background:var(--bg) !important; background-image:none !important;
+  border-inline:none !important; border-top:none !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16) !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+.bv-app.bv-anime .bv-topbar, .bv-app.bv-anime .bv-topbar.is-compact {
+  background:#05070d !important; border-bottom:1px solid rgba(243,210,122,.45) !important;
+}
+.bv-topbar-inner, .bv-topbar.is-compact .bv-topbar-inner {
+  width:100% !important; max-width:1560px !important; margin-inline:auto !important;
+  box-sizing:border-box !important;
+}
+html { scroll-padding-top:84px !important; }
+.bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+.bv-result-anchor, #bv-assistant, .bv-scene-index { scroll-margin-top:84px !important; }
+@media (max-width:900px) {
+  html { scroll-padding-top:76px !important; }
+  .bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+  .bv-result-anchor, #bv-assistant, .bv-scene-index { scroll-margin-top:76px !important; }
+}
+/* 5) Small money amounts and mixed German/Arabic titles stay ordered. */
+.bv-money { direction:ltr !important; unicode-bidi:isolate !important; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.bv-result-doc-title { unicode-bidi:isolate; }
+.bv-result-doc-title bdi { unicode-bidi:isolate; }
+/* 6) Assistant suggestions visibly disabled without consent. */
+.bv-assistant-suggestion:disabled {
+  background:#e8e2d2 !important; color:#5c5546 !important;
+  border-color:#cfc4a8 !important; opacity:1 !important;
+  filter:grayscale(.55) !important; cursor:not-allowed !important;
+}
+.bv-app.bv-anime .bv-assistant-suggestion:disabled {
+  background:#232a3d !important; color:#a99f83 !important; border-color:#4a3f22 !important;
+}
