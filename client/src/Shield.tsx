@@ -9,7 +9,7 @@ Server, Ban, Activity, ListChecks, Gauge, Router, Globe, Fingerprint,
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-import { AiConsentGate, hasAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 import { ShieldAdvanced } from "./ShieldAdvanced";
 import { BreachCenter } from "./BreachCenter";
 import { ModuleNote } from "./ModuleExplainer";
@@ -852,6 +852,7 @@ function assessPassword(pw: string): { bits: number; score: number; criteria: bo
 }
 
 export function Shield({ lang }: { lang: ShieldLang }) {
+  const aiConsent = useAiConsent();
   const t = S[lang];
   const dir = lang === "ar" ? "rtl" : "ltr";
 
@@ -1271,7 +1272,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
           <button
             type="button"
             onClick={submitLink}
-            disabled={linkMut.isPending}
+            disabled={linkMut.isPending || !aiConsent}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)] disabled:opacity-60 sm:w-auto sm:px-8"
           >
             <ShieldAlert size={18} aria-hidden />

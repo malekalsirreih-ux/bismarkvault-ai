@@ -8,7 +8,7 @@ import {
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-import { AiConsentGate, hasAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 
 const FIELDS = actionFields<typeof Actions>();
 import type { BvView } from "./MenuSlider";
@@ -692,6 +692,7 @@ export function ControlCenter({
   lang: Lang;
   onNavigate: (v: BvView) => void;
 }) {
+  const aiConsent = useAiConsent();
   const t = S[lang];
   const queryClient = useQueryClient();
   const [confirmStop, setConfirmStop] = useState(false);
@@ -1065,7 +1066,7 @@ export function ControlCenter({
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            disabled={shieldMut.isPending || shieldText.trim().length < 4}
+            disabled={shieldMut.isPending || shieldText.trim().length < 4 || !aiConsent}
             onClick={() => shieldMut.mutate(shieldText)}
             className="bv-capsule min-h-11 disabled:opacity-50"
           >

@@ -372,6 +372,14 @@ const SOURCE_LINK: Record<Lang, { show: string; hide: string; title: string; not
 };
 /* Specialized assistant: document/result/deadlines/risks only, explicit
    consent for every question, no execution. */
+const RATE_LIMIT_TEXT: Record<Lang, string> = {
+  ar: "وصلت إلى حد الاستخدام المؤقت. انتظر قليلًا ثم حاول مجددًا؛ لم يُرسل طلبك الآن.",
+  en: "You reached the temporary usage limit. Please wait a little and try again; your request was not sent now.",
+  de: "Sie haben das vorübergehende Nutzungslimit erreicht. Bitte warten Sie kurz und versuchen Sie es erneut; Ihre Anfrage wurde jetzt nicht gesendet.",
+  es: "Alcanzaste el límite temporal de uso. Espera un poco e inténtalo de nuevo; tu solicitud no se envió ahora.",
+  fr: "Vous avez atteint la limite temporaire d’utilisation. Attendez un peu puis réessayez ; votre demande n’a pas été envoyée maintenant.",
+  tr: "Geçici kullanım sınırına ulaştınız. Lütfen biraz bekleyip yeniden deneyin; isteğiniz şimdi gönderilmedi.",
+};
 const ASSISTANT_TEXT: Record<Lang, {
   title: string; scope: string; consent: string; consentRequired: string; revokeConsent: string;
   placeholder: string; ask: string; asking: string; source: string;
@@ -524,7 +532,7 @@ const T = {
     deadlinesSub: "مهلك مرتبة بالأقرب. نزّل ملف تقويم (.ics) لأي موعد ليذكّرك هاتفك قبل انتهائه.",
     noDeadlines: "لا مواعيد بعد. حلّل مستندًا فيه مهلة وستظهر هنا تلقائيًا، أو أضف موعدًا يدويًا أدناه.",
     dueToday: "اليوم!", dueTomorrow: "غدًا", dueInDays: "بعد {n} يوم", overdueDays: "متأخر منذ {n} يوم",
-    markDone: "تم الإنجاز", reopen: "إعادة فتح", snooze7: "تأجيل ٧ أيام", snoozedUntil: "مؤجل حتى {date}",
+    markDone: "تم الإنجاز", reopen: "إعادة فتح", snooze7: "تأجيل 7 أيام", snoozedUntil: "مؤجل حتى {date}",
     icsBtn: "تقويم .ics", addDeadlineTitle: "إضافة موعد يدوي",
     deadlineTitlePh: "عنوان الموعد، مثال: آخر موعد للاعتراض", addBtn: "أضف الموعد",
     resultDeadlines: "المهل المكتشفة في المستند",
@@ -599,7 +607,7 @@ const T = {
     negTitle: "مساعد التفاوض",
     negSub: "نقاط قوة، نص مكالمة، ورسالة تفاوض جاهزة — لخفض السعر أو تحسين الشروط أو الخروج من العقد.",
     negGoals: { reduce_price: "خفض السعر", exit_contract: "الخروج من العقد", better_terms: "تحسين الشروط" },
-    negNote: "معلومات تساعدك في التفاوض (اختياري)", negNotePh: "مثال: عميل منذ ٣ سنوات، وجدت عرضًا أرخص بـ٢٠ يورو…",
+    negNote: "معلومات تساعدك في التفاوض (اختياري)", negNotePh: "مثال: عميل منذ 3 سنوات، وجدت عرضًا أرخص بـ20 يورو…",
     negBtn: "جهّز التفاوض", negBusy: "جارٍ التحضير…",
     talkingPoints: "نقاط قوتك في التفاوض", phoneScript: "نص المكالمة",
     negEmail: "رسالة التفاوض", fallbackPlan: "إن رفضوا: الخطة البديلة",
@@ -616,13 +624,13 @@ const T = {
     concern: "مستوى القلق", evidence: "الأدلة من المستند", watchOutLabel: "أهم تحذير",
     chiefTitle: "حكم الوكيل الرئيس",
     decision: { sign: "وقّع / اقبل", negotiate: "تفاوض قبل التوقيع", walk_away: "لا توقّع — انسحب" },
-    chiefConfidence: "الثقة", topMoves: "أهم ٣ خطوات الآن", redTeamAnswer: "كيف تُبطل هجوم فريق الخصم",
+    chiefConfidence: "الثقة", topMoves: "أهم 3 خطوات الآن", redTeamAnswer: "كيف تُبطل هجوم فريق الخصم",
     simTitle: "محاكاة المستقبل: ماذا سيكلفك هذا المستند؟",
-    simSub: "التكلفة بعد سنة و٣ و٥ سنوات في ثلاثة سيناريوهات: لا تفعل شيئًا، ألغِ عند أول فرصة، أو تفاوض.",
+    simSub: "التكلفة بعد سنة و3 و5 سنوات في ثلاثة سيناريوهات: لا تفعل شيئًا، ألغِ عند أول فرصة، أو تفاوض.",
     simulateBtn: "شغّل المحاكاة", simulating: "جارٍ حساب السنوات القادمة…",
-    after1y: "بعد سنة", after3y: "بعد ٣ سنوات", after5y: "بعد ٥ سنوات",
+    after1y: "بعد سنة", after3y: "بعد 3 سنوات", after5y: "بعد 5 سنوات",
     assumptions: "الافتراضات وراء الأرقام", bestScenario: "الأفضل لك",
-    maxSaving: "أقصى توفير خلال ٥ سنوات", keyDates: "تواريخ حاسمة", riskNoteLabel: "المخاطرة",
+    maxSaving: "أقصى توفير خلال 5 سنوات", keyDates: "تواريخ حاسمة", riskNoteLabel: "المخاطرة",
     simNoNumbers: "لا أرقام كافية في المستند لحساب هذا السيناريو بصدق.",
     xrayBtn: "أشعة سينية للبند", xrayTitle: "الأشعة السينية للبند", xrayLoading: "جارٍ فحص البند…",
     plainMeaning: "ماذا يعني فعلًا؟", worstCase: "أسوأ سيناريو واقعي",
@@ -639,14 +647,14 @@ const T = {
     countryLabel: "حزمة الدولة",
     countryHint: "تحدد العملة والمهل الشائعة وصيغة الرسائل.",
     countries: { de: "ألمانيا", gulf: "السعودية / الخليج", eu: "الاتحاد الأوروبي (عام)", us: "أمريكا", uk: "بريطانيا" },
-    countryDesc: { de: "يورو · اعتراض وإلغاء وبريد مسجل", gulf: "ريال/عملات خليجية · رسائل عربية وتواريخ هجرية", eu: "يورو · انسحاب ١٤ يومًا وحماية بيانات", us: "دولار · قانون الولاية وبريد معتمد", uk: "جنيه إسترليني · مهلة تراجع وأمين مظالم" },
+    countryDesc: { de: "يورو · اعتراض وإلغاء وبريد مسجل", gulf: "ريال/عملات خليجية · رسائل عربية وتواريخ هجرية", eu: "يورو · انسحاب 14 يومًا وحماية بيانات", us: "دولار · قانون الولاية وبريد معتمد", uk: "جنيه إسترليني · مهلة تراجع وأمين مظالم" },
     countryNote: "إرشاد عام وليس استشارة قانونية. تحقق من المهل المهمة لدى مختص محلي.",
     tourBtn: "جولة إرشادية", tourSkip: "تخطَّ الجولة", tourNext: "التالي", tourBack: "السابق", tourDone: "ابدأ الاستخدام",
     tourSteps: [
-      ["١ · حلّل أي مستند", "الصق نصًا أو ارفع PDF أو صوّر عقدًا أو فاتورة أو خطابًا رسميًا. اختر لغتك وحزمة الدولة أولًا — فالتحليل يتبعهما. الحفظ غير مفعّل افتراضيًا للخصوصية."],
-      ["٢ · مجلس الوكلاء وفريق الخصم", "بعد التحليل يحاكم خمسة وكلاء متخصصين المستند — ومنهم فريق خصم عدائي يدافع عن الطرف الآخر. ومحاكاة المستقبل تُريك ما قد يكلفك بعد سنة و٣ و٥ سنوات."],
-      ["٣ · مهل تحميك", "المهل المكتشفة تصل إلى القبو مع الأيام المتبقية والتأجيل وتنزيل تقويم (.ics) لينبّهك هاتفك قبل انتهاء الوقت."],
-      ["٤ · رسائل جاهزة للإرسال", "ولّد رسالة إلغاء أو اعتراض أو تمديد أو استفسار بصيغة حزمة دولتك، راجع ما بين [القوسين]، وقّع، وأرسل مع إثبات إرسال."],
+      ["1 · حلّل أي مستند", "الصق نصًا أو ارفع PDF أو صوّر عقدًا أو فاتورة أو خطابًا رسميًا. اختر لغتك وحزمة الدولة أولًا — فالتحليل يتبعهما. الحفظ غير مفعّل افتراضيًا للخصوصية."],
+      ["2 · مجلس الوكلاء وفريق الخصم", "بعد التحليل يحاكم خمسة وكلاء متخصصين المستند — ومنهم فريق خصم عدائي يدافع عن الطرف الآخر. ومحاكاة المستقبل تُريك ما قد يكلفك بعد سنة و3 و5 سنوات."],
+      ["3 · مهل تحميك", "المهل المكتشفة تصل إلى القبو مع الأيام المتبقية والتأجيل وتنزيل تقويم (.ics) لينبّهك هاتفك قبل انتهاء الوقت."],
+      ["4 · رسائل جاهزة للإرسال", "ولّد رسالة إلغاء أو اعتراض أو تمديد أو استفسار بصيغة حزمة دولتك، راجع ما بين [القوسين]، وقّع، وأرسل مع إثبات إرسال."],
     ] as [string, string][],
     feedbackTitle: "هل كان هذا التحليل مفيدًا؟",
     feedbackSub: "قيّمه بلا اسم أو بريد. يُحفظ فقط عدد النجوم وتعليقك الاختياري ولغتك — دون نص مستندك. التعليقات للمالك فقط، ويظهر علنًا المتوسط والعدد فقط.",
@@ -3046,6 +3054,18 @@ export function App() {
   // not grant or withdraw consent. The single session consent covers the
   // analysis, result council/assistant and tools until withdrawn.
   function changeLanguage(next: Lang) {
+    const translateError = (prev: string) => {
+      if (!prev) return prev;
+      if (Object.values(RATE_LIMIT_TEXT).includes(prev)) return RATE_LIMIT_TEXT[next];
+      const generic = (Object.keys(T) as Lang[]).find((l) => T[l].errorGeneric === prev || prev.startsWith(`${T[l].errorGeneric} (`));
+      if (generic) return prev.includes("(") ? `${T[next].errorGeneric} ${prev.slice(prev.indexOf("("))}` : T[next].errorGeneric;
+      if (Object.values(AI_CONSENT).some((c) => c.required === prev)) return AI_CONSENT[next].required;
+      if (Object.values(ASSISTANT_TEXT).some((c) => c.consentRequired === prev)) return ASSISTANT_TEXT[next].consentRequired;
+      return prev;
+    };
+    setFormError(translateError);
+    setToolsError(translateError);
+    setAssistantError(translateError);
     setLang(next);
   }
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
@@ -3187,6 +3207,7 @@ export function App() {
   // Server limit rejections carry the 10,000-character marker in every
   // language; show the localized limit message instead of a generic error.
   const limitOrGeneric = (e: unknown) => {
+    if (e instanceof Error && /RATE_LIMIT/.test(e.message)) return RATE_LIMIT_TEXT[lang];
     if (e instanceof Error && /10[.,\s]000/.test(e.message)) return documentTooLongMessage(lang);
     const code = e instanceof Error ? e.message.match(/\(([A-Z][A-Z0-9_]+)\)$/)?.[1] : undefined;
     return code ? `${t.errorGeneric} (${code})` : t.errorGeneric;
@@ -3281,12 +3302,14 @@ export function App() {
   });
 
   const scamMut = useMutation({
+    onMutate: () => setToolsError(""),
     mutationFn: () => api.checkScam({ text: scamText.trim(), language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => setScamResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const compareMut = useMutation({
+    onMutate: () => setToolsError(""),
     mutationFn: () =>
       api.compareDocuments({
         oldTitle: "",
@@ -3301,18 +3324,21 @@ export function App() {
   });
 
   const explainMut = useMutation({
+    onMutate: () => setToolsError(""),
     mutationFn: () => api.explainLetter({ text: expText.trim(), language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => setExpResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const subsMut = useMutation({
+    onMutate: () => setToolsError(""),
     mutationFn: () => api.findSubscriptions({ language: lang, aiConsent: hasAiConsent() }),
     onSuccess: (data) => setSubsResult(data),
     onError: (e) => setToolsError(limitOrGeneric(e)),
   });
 
   const negMut = useMutation({
+    onMutate: () => setToolsError(""),
     mutationFn: () =>
       api.negotiate({
         analysisId: current?.id ?? 0,
@@ -3368,6 +3394,7 @@ export function App() {
   }, [analyze.isPending, t.pipeline.length]);
 
   const ask = useMutation({
+    onMutate: () => setAssistantError(""),
     mutationFn: (override?: string) => {
       const sendCurrent = current?.id == null || vaultBlocked;
       const history = [
@@ -4363,28 +4390,28 @@ export function App() {
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <label className="block text-sm font-semibold">
                           {t.senderName}
-                          <input aria-label={t.senderName} value={senderName} {...FIELDS.generateLetter.senderName} onChange={(e) => setSenderName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
+                          <input dir="ltr" aria-label={t.senderName} value={senderName} {...FIELDS.generateLetter.senderName} onChange={(e) => setSenderName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
                         </label>
                         <label className="block text-sm font-semibold">
                           {t.senderAddress}
-                          <input aria-label={t.senderAddress} value={senderAddress} {...FIELDS.generateLetter.senderAddress} onChange={(e) => setSenderAddress(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
+                          <input dir="ltr" aria-label={t.senderAddress} value={senderAddress} {...FIELDS.generateLetter.senderAddress} onChange={(e) => setSenderAddress(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
                         </label>
                         <label className="block text-sm font-semibold">
                           {t.recipientName}
-                          <input aria-label={t.recipientName} value={recipientName} {...FIELDS.generateLetter.recipientName} onChange={(e) => setRecipientName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
+                          <input dir="ltr" aria-label={t.recipientName} value={recipientName} {...FIELDS.generateLetter.recipientName} onChange={(e) => setRecipientName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
                         </label>
                         <label className="block text-sm font-semibold">
                           {t.recipientAddress}
-                          <input aria-label={t.recipientAddress} value={recipientAddress} {...FIELDS.generateLetter.recipientAddress} onChange={(e) => setRecipientAddress(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
+                          <input dir="ltr" aria-label={t.recipientAddress} value={recipientAddress} {...FIELDS.generateLetter.recipientAddress} onChange={(e) => setRecipientAddress(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal" />
                         </label>
                       </div>
                       <label className="mt-3 block text-sm font-semibold">
                         {t.letterNote}
-                        <textarea aria-label={t.letterNote} value={letterNote} {...FIELDS.generateLetter.note} onChange={(e) => setLetterNote(e.target.value)} placeholder={t.letterNotePh} rows={2} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal leading-relaxed" />
+                        <textarea dir="ltr" aria-label={t.letterNote} value={letterNote} {...FIELDS.generateLetter.note} onChange={(e) => setLetterNote(e.target.value)} placeholder={t.letterNotePh} rows={2} className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal leading-relaxed" />
                       </label>
                       <button
                         type="button"
-                        disabled={genLetter.isPending}
+                        disabled={genLetter.isPending || !aiConsent}
                         onClick={() => { setFormError(""); genLetter.mutate(); }}
                         className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)] disabled:opacity-60"
                       >
@@ -4513,7 +4540,7 @@ export function App() {
                       )}
                       <button
                         type="button"
-                        disabled={negMut.isPending}
+                        disabled={negMut.isPending || !aiConsent}
                         onClick={() => { setToolsError(""); negMut.mutate(); }}
                         className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)] disabled:opacity-60"
                       >
@@ -4775,7 +4802,7 @@ export function App() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  disabled={explainMut.isPending || expText.trim().length < 20}
+                  disabled={explainMut.isPending || expText.trim().length < 20 || !aiConsent}
                   onClick={() => { setToolsError(""); explainMut.mutate(); }}
                   className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[var(--on-accent)] disabled:opacity-50"
                 >
@@ -4896,7 +4923,7 @@ export function App() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  disabled={compareMut.isPending || cmpOld.trim().length < 20 || cmpNew.trim().length < 20}
+                  disabled={compareMut.isPending || cmpOld.trim().length < 20 || cmpNew.trim().length < 20 || !aiConsent}
                   onClick={() => { setToolsError(""); compareMut.mutate(); }}
                   className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[var(--on-accent)] disabled:opacity-50"
                 >
@@ -5097,7 +5124,7 @@ export function App() {
               )}
               <button
                 type="button"
-                disabled={subsMut.isPending || vaultBlocked}
+                disabled={subsMut.isPending || vaultBlocked || !aiConsent}
                 onClick={() => { setToolsError(""); subsMut.mutate(); }}
                 className="mt-3 flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[var(--on-accent)] disabled:opacity-50"
               >
@@ -6260,19 +6287,20 @@ function analysisDigest(title: string, r: Result): string {
 }
 
 function fmtMoney(lang: Lang, currency: string, value: number): string {
-  const locale = lang === "ar" ? "ar-EG-u-nu-latn" : LOCALES[lang];
+  const locale = lang === "ar" ? "de-DE" : LOCALES[lang];
   if (/^[A-Z]{3}$/.test(currency)) {
     try {
       return new Intl.NumberFormat(locale, {
         style: "currency",
         currency,
-        maximumFractionDigits: 0,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }).format(value);
     } catch {
       /* fall through */
     }
   }
-  return `${Math.round(value).toLocaleString(locale)} ${currency}`;
+  return `${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 }
 
 const ROLE_ICONS = {

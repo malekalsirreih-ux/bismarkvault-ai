@@ -39,8 +39,8 @@ export async function POST(req: Request) {
     stage = "database";
     await ensureDatabase(migrations);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-    await rateLimit(`ip:${ip}:hour`, 300, 60 * 60 * 1000);
-    if (AI_ACTIONS.has(body.action)) await rateLimit(`ip:${ip}:ai:day`, Number(process.env.AI_DAILY_LIMIT_PER_IP || process.env.AI_DAILY_IP_LIMIT || "10"), 24 * 60 * 60 * 1000);
+    await rateLimit(`ip:${ip}:hour`, 600, 60 * 60 * 1000);
+    if (AI_ACTIONS.has(body.action)) await rateLimit(`ip:${ip}:ai:day`, Math.max(60, Number(process.env.AI_DAILY_LIMIT_PER_IP || process.env.AI_DAILY_IP_LIMIT || "60") || 60), 24 * 60 * 60 * 1000);
     if (body.action === "submitFeedback") {
       // Anti-abuse without tracking: max 5 ratings/day per address, keyed
       // by a hash that rotates daily; the raw IP is never stored with a rating.

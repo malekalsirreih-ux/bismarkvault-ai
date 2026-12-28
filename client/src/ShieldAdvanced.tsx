@@ -57,12 +57,12 @@ const S: Record<AdvLang, AdvStrings> = {
     labTitle: "مختبر الدفاع المتقدم",
     labSub: "المهاجم يحتاج ثغرة واحدة، والمدافع يجب أن يكون محقًا دائمًا. لذلك لا نطارد المهاجم بالسرعة، بل نعيد تصميم الدفاع: سطح هجوم أصغر، هويات قصيرة العمر، عزل، وتحقق مستمر. خمس أدوات عملية لهذه المخاوف، دفاعية فقط ولأصولك أنت.",
     principles: ["تقليص سطح الهجوم", "إلغاء كلمات المرور والمفاتيح الدائمة", "هويات قصيرة ومحدودة الصلاحية", "عزل الأنظمة", "تحقق مستمر", "أقل صلاحية للوكلاء"],
-    scanTitle: "١) فاحص سطح الهجوم",
+    scanTitle: "1) فاحص سطح الهجوم",
     scanSub: "افحص نطاقك أنت: سجلات DNS العامة (SPF وDMARC وDKIM)، شهادة HTTPS وتاريخ انتهائها، وترويسات الأمان. لا نمسح منافذ ولا نفحص أطرافًا ثالثة.",
     scanPlaceholder: "نطاقك، مثال: bismarkvault.org",
     consent: "هذا نطاقي أو لديّ إذن صريح بفحصه",
     scanBtn: "افحص نطاقي", scanBusy: "جارٍ الفحص…", rescan: "إعادة فحص فورية",
-    scanNote: "نقرأ فقط ما هو منشور علنًا: DNS عبر DNS-over-HTTPS، سجلات الشهادات العامة، وصفحة HTTPS الرئيسية. النتيجة تُحفظ ٦ ساعات لتخفيف الحمل.",
+    scanNote: "نقرأ فقط ما هو منشور علنًا: DNS عبر DNS-over-HTTPS، سجلات الشهادات العامة، وصفحة HTTPS الرئيسية. النتيجة تُحفظ 6 ساعات لتخفيف الحمل.",
     scanNeedConsent: "علّم أولًا أن النطاق لك أو لديك إذن بفحصه.",
     scanNeedDomain: "أدخل نطاقًا صحيحًا مثل example.com.",
     scanError: "تعذّر الفحص الآن. تأكد من النطاق وحاول مجددًا.",
@@ -73,7 +73,7 @@ const S: Record<AdvLang, AdvStrings> = {
     status: { pass: "سليم", warn: "يحتاج تحسينًا", fail: "مشكلة", info: "معلومة" },
     findings: {
       https: { title: "HTTPS يعمل", fix: "فعّل شهادة TLS على الخادم واجعل الموقع يرد عبر HTTPS فقط." },
-      cert: { title: "شهادة HTTPS وصلاحيتها", fix: "جدّد الشهادة قبل انتهائها وفعّل التجديد التلقائي (Let's Encrypt أو مزودك) مع تنبيه قبل ٣٠ يومًا." },
+      cert: { title: "شهادة HTTPS وصلاحيتها", fix: "جدّد الشهادة قبل انتهائها وفعّل التجديد التلقائي (Let's Encrypt أو مزودك) مع تنبيه قبل 30 يومًا." },
       httpRedirect: { title: "تحويل HTTP إلى HTTPS", fix: "اجعل كل طلب HTTP يتحول فورًا إلى HTTPS (301) حتى لا تسافر البيانات مكشوفة." },
       hsts: { title: "HSTS — إجبار المتصفح على HTTPS", fix: "أضف ترويسة Strict-Transport-Security بقيمة max-age=31536000; includeSubDomains بعد التأكد أن كل النطاقات الفرعية تعمل بـHTTPS." },
       csp: { title: "CSP — سياسة محتوى ضد حقن السكربتات", fix: "أضف Content-Security-Policy تبدأ بـ default-src 'self' ثم وسّعها بحذر؛ تجنّب unsafe-inline للسكربتات." },
@@ -88,7 +88,7 @@ const S: Record<AdvLang, AdvStrings> = {
       caa: { title: "CAA — من يصدر شهادات لنطاقك", fix: "أضف سجل CAA يسمح فقط بجهة الشهادات التي تستخدمها، فيصعب إصدار شهادة مزيفة باسمك." },
       dnssec: { title: "DNSSEC — توقيع سجلات DNS", fix: "فعّل DNSSEC عند مسجّل النطاق إن دعمه، حتى لا تُزوَّر إجابات DNS عن نطاقك." },
     },
-    idTitle: "٢) تدقيق الهوية وصلاحيات الوكلاء",
+    idTitle: "2) تدقيق الهوية وصلاحيات الوكلاء",
     idSub: "أجب بصدق عن كلمات المرور ومفاتيح API والحسابات المشتركة وصلاحيات وكلاء الذكاء الاصطناعي. ستحصل على خريطة خطر وخطة انتقال خطوة بخطوة إلى مفاتيح مرور (Passkeys) ورموز قصيرة العمر وأقل صلاحية. إجاباتك تبقى على هذا الجهاز.",
     idProgress: "أجبت عن {done} من {total}",
     idRisk: "خطر الهوية والصلاحيات",
@@ -109,7 +109,7 @@ const S: Record<AdvLang, AdvStrings> = {
     idPlanTitle: "خطة الانتقال خطوة بخطوة",
     idPlanEmpty: "أجب عن الأسئلة وستظهر خطتك مرتبة بالأولوية هنا.",
     idReset: "تصفير الإجابات", savedDevice: "تُحفظ على هذا الجهاز فقط.",
-    calcTitle: "٣) حاسبة كلفة الإصلاح الواحد",
+    calcTitle: "3) حاسبة كلفة الإصلاح الواحد",
     calcSub: "المقياس الجديد: كلفة إصلاح الثغرة كاملة من الاكتشاف حتى التحقق. أدخل أرقامك لترى كلفة الحوادث سنويًا وما توفره الأتمتة والعزل والمفاتيح قصيرة العمر.",
     calcExample: "الأرقام الافتراضية مثال لبيت/مكتب صغير؛ عدّلها لأرقامك.",
     calcFields: ["حوادث/إنذارات سنويًا", "ساعات عمل لكل حادث", "كلفة ساعة العمل (€)", "ساعات توقف لكل حادث", "كلفة ساعة التوقف (€)", "خفض الأتمتة للكلفة (%)", "كلفة الأتمتة سنويًا (€)"],
@@ -117,7 +117,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcProjected: "بعد الأتمتة سنويًا", calcSavings: "توفير سنوي تقديري",
     calcNote: "تقدير بسيط: (ساعات العمل × كلفتها + ساعات التوقف × كلفتها) × عدد الحوادث. لا يشمل غرامات أو فقدان سمعة أو فدية؛ الهدف مقارنة الخيارات لا التنبؤ الدقيق.",
     perYear: "/سنة",
-    weatherTitle: "٤) طقس التهديدات",
+    weatherTitle: "4) طقس التهديدات",
     weatherSub: "مناخ الهجمات الحالي كما ترصده المصادر، بتاريخ ومصدر لكل بند، وما تفعله هذا الأسبوع. بيانات تهديد مشتركة كبيانات الطقس: نرى العاصفة قبل وصولها.",
     weatherUpdated: "آخر تحديث", weatherRefresh: "حدّث من المصادر الآن",
     weatherRefreshing: "جارٍ جمع المصادر…", weatherError: "تعذّر التحديث الآن؛ المعروض آخر نسخة موثقة.",
@@ -153,7 +153,7 @@ const S: Record<AdvLang, AdvStrings> = {
         sourceDate: "2026-12-14",
       },
     ],
-    bpTitle: "٥) مخطط منزل Zero-Trust",
+    bpTitle: "5) مخطط منزل Zero-Trust",
     bpSub: "لا تثق بأي جهاز لمجرد أنه داخل بيتك. قسّم الشبكة مناطق معزولة، فتحقق من كل اتصال، وإن اختُرق جهاز بقي وحده.",
     bpInternet: "الإنترنت", bpRouter: "الراوتر / الجدار الناري — يتحقق من كل اتصال",
     bpZones: [
@@ -840,7 +840,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const t = S[lang];
   const queryClient = useQueryClient();
   const money = useMemo(
-    () => new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : lang, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }),
+    () => new Intl.NumberFormat(lang === "ar" ? "de-DE" : lang, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     [lang],
   );
   const dateFmt = useMemo(
@@ -1022,7 +1022,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
         <h3 className={h3Cls}><Fingerprint size={20} className="text-[var(--accent)]" aria-hidden /> {t.idTitle}</h3>
         <p className={subCls}>{t.idSub}</p>
         <ModuleNote id="identity" lang={lang} />
-        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl bg-[var(--surface2)] p-4">
+        <div className="bv-identity-summary mt-4 flex flex-wrap items-center gap-4 rounded-2xl bg-[var(--surface2)] p-4">
           <div>
             <p className="text-3xl font-bold" dir="ltr">{answered === 0 ? "—" : `${riskScore}%`}</p>
             <p className="text-xs text-[var(--dim)]">{t.idRisk}</p>
@@ -1034,8 +1034,8 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
             </p>
             <ul className="mt-2 space-y-1.5">
               {t.idAreas.map((area, i) => (
-                <li key={area} className="flex items-center gap-2 text-xs">
-                  <span className="bv-area-label w-40 shrink-0 font-semibold">{area}</span>
+                <li key={area} className="bv-identity-area flex items-center gap-2 text-xs">
+                  <span className="bv-area-label font-semibold">{area}</span>
                   <span className="bv-risk-track h-2.5 flex-1 overflow-hidden rounded-full" dir="ltr" role="img" aria-label={`${area}: ${areaRisk[i] ?? 0}%`}>
                     <span className={`bv-risk-fill block h-full rounded-full ${(areaRisk[i] ?? 0) >= 60 ? "is-high" : (areaRisk[i] ?? 0) >= 30 ? "is-medium" : "is-low"}`}
                       style={{ width: `${Math.min(100, Math.max(0, areaRisk[i] ?? 0))}%` }} />
@@ -1120,7 +1120,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
           ] as const).map(([label, value, suffix], i) => (
             <div key={label} className={`rounded-2xl p-3 text-center ${i === 3 ? "border border-[var(--accent)] bg-[var(--accent-soft)]" : "bg-[var(--surface2)]"}`}>
               <p className={`text-lg font-bold sm:text-xl ${i === 3 && value < 0 ? "text-[var(--danger)]" : ""}`} dir="ltr">
-                <bdi dir="ltr" className="bv-money">{money.format(Math.round(value))}</bdi><span className="text-xs font-normal text-[var(--dim)]">{suffix}</span>
+                <bdi dir="ltr" className="bv-money">{money.format(value)}</bdi><span className="text-xs font-normal text-[var(--dim)]">{suffix}</span>
               </p>
               <p className="mt-0.5 text-xs text-[var(--dim)]">{label}</p>
             </div>

@@ -8,7 +8,7 @@ import {
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-import { AiConsentGate, hasAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 import type { BvView } from "./MenuSlider";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -26,7 +26,7 @@ const LOCALE: Record<Lang, string> = {
 };
 function fmtMoney(cents: number, currency: string, lang: Lang): string {
   try {
-    return new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency }).format(cents / 100);
+    return new Intl.NumberFormat(lang === "ar" ? "de-DE" : LOCALE[lang], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }
@@ -77,8 +77,8 @@ const ar = {
   profileTitle: "ملف الشركة", companyName: "اسم الشركة", sector: "القطاع / النشاط", mainCurrency: "العملة الرئيسية",
   profileSaved: "حُفظ ملف الشركة.",
   receivables: "مستحقات مفتوحة (فواتير صادرة)", payables: "التزامات مفتوحة (فواتير واردة)",
-  contractsSoon: "عقود تنتهي خلال ٩٠ يومًا", highRisks: "مخاطر عالية مفتوحة",
-  complianceSoon: "مهل امتثال خلال ٣٠ يومًا", employeesCount: "الموظفون",
+  contractsSoon: "عقود تنتهي خلال 90 يومًا", highRisks: "مخاطر عالية مفتوحة",
+  complianceSoon: "مهل امتثال خلال 30 يومًا", employeesCount: "الموظفون",
   addBiz: "إضافة سجل أعمال", kind: "النوع", counterparty: "الطرف الآخر / الشركة",
   kinds: { contract: "عقد", invoice_out: "فاتورة صادرة", invoice_in: "فاتورة واردة", employee: "موظف", risk: "خطر", compliance: "امتثال / مهلة رسمية" } as Record<string, string>,
   statuses: { open: "مفتوح", done: "منتهٍ / مدفوع", watch: "تحت المراقبة" } as Record<string, string>,
@@ -701,6 +701,7 @@ export function Business({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvV
 }
 
 export function Operations({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView) => void }) {
+  const aiConsent = useAiConsent();
   const t = S[lang];
   const qc = useQueryClient();
   const [notice, setNotice] = useState("");
@@ -900,7 +901,7 @@ export function Operations({ lang, onNavigate }: { lang: Lang; onNavigate: (v: B
               <textarea {...FIELDS.generateOpsDraft.purpose} className={inputCls} rows={3} value={purpose} onChange={(e) => setPurpose(e.target.value)} />
             </label>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" className={btnCls} disabled={genDraftMut.isPending || purpose.trim().length < 3}
+              <button type="button" className={btnCls} disabled={genDraftMut.isPending || purpose.trim().length < 3 || !aiConsent}
                 onClick={() => genDraftMut.mutate()}>
                 <Sparkles size={16} aria-hidden /> {genDraftMut.isPending ? t.generating : `${t.aiDraft} — ${t.generate}`}
               </button>

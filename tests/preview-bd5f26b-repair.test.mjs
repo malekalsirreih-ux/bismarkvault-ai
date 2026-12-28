@@ -29,6 +29,6 @@ test("re-analysis clears previous result", () => {
 });
 
 test("arabic money format unified with shield calculator", () => {
-  assert.match(app, /lang === "ar" \? "ar-EG-u-nu-latn"/);
+  assert.match(app, /lang === "ar" \? "de-DE"/);
   assert.match(shieldAdv, /<bdi dir="ltr" className="bv-money">\{money\.format/);
 });

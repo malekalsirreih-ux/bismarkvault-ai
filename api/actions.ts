@@ -5281,8 +5281,8 @@ async function POST(req) {
     stage = "database";
     await ensureDatabase(migrations);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-    await rateLimit(`ip:${ip}:hour`, 300, 60 * 60 * 1e3);
-    if (AI_ACTIONS.has(body.action)) await rateLimit(`ip:${ip}:ai:day`, Number(process.env.AI_DAILY_LIMIT_PER_IP || process.env.AI_DAILY_IP_LIMIT || "10"), 24 * 60 * 60 * 1e3);
+    await rateLimit(`ip:${ip}:hour`, 600, 60 * 60 * 1e3);
+    if (AI_ACTIONS.has(body.action)) await rateLimit(`ip:${ip}:ai:day`, Math.max(60, Number(process.env.AI_DAILY_LIMIT_PER_IP || process.env.AI_DAILY_IP_LIMIT || "60") || 60), 24 * 60 * 60 * 1e3);
     if (body.action === "submitFeedback") {
       const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
       const bucket = createHash("sha256").update(`feedback:${day}:${ip}`).digest("hex").slice(0, 32);

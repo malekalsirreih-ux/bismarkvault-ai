@@ -7,7 +7,7 @@ import {
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-import { AiConsentGate, hasAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 import type { BvView } from "./MenuSlider";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -25,7 +25,7 @@ const LOCALE: Record<Lang, string> = {
 };
 function fmtMoney(cents: number, currency: string, lang: Lang): string {
   try {
-    return new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency }).format(cents / 100);
+    return new Intl.NumberFormat(lang === "ar" ? "de-DE" : LOCALE[lang], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }
@@ -65,9 +65,9 @@ const ar = {
   budgetTitle: "الميزانية الشهرية",
   monthlyIncome: "الدخل الشهري المتوقع", monthlyLimit: "حد الإنفاق الشهري",
   recurringMonthly: "الالتزامات المتكررة شهريًا", subscriptionsMonthly: "الاشتراكات شهريًا",
-  openDebt: "ديون مفتوحة", dueSoon: "يستحق خلال ٣٠ يومًا", overdue: "متأخر",
+  openDebt: "ديون مفتوحة", dueSoon: "يستحق خلال 30 يومًا", overdue: "متأخر",
   budgetLeft: "المتبقي من حد الإنفاق بعد المتكرر",
-  budgetFormula: "الحساب: المتكرر الشهري = الشهري + الأسبوعي×٥٢÷١٢ + السنوي÷١٢ (المفتوح فقط، بعملة الميزانية). المتبقي = حد الإنفاق − المتكرر الشهري. العملات الأخرى تُجمع وحدها ولا تُخلط.",
+  budgetFormula: "الحساب: المتكرر الشهري = الشهري + الأسبوعي×52÷12 + السنوي÷12 (المفتوح فقط، بعملة الميزانية). المتبقي = حد الإنفاق − المتكرر الشهري. العملات الأخرى تُجمع وحدها ولا تُخلط.",
   otherCurrencies: "مبالغ مفتوحة بعملات أخرى",
   addMoney: "إضافة بند مال", kind: "النوع", counterparty: "الجهة / الشركة", amount: "المبلغ",
   currency: "العملة", cadence: "التكرار", category: "التصنيف",
@@ -105,7 +105,7 @@ const ar = {
   familyTitle: "العائلة",
   familySub: "مساحة خاصة لكل فرد برمز دخول خاص به. لا تظهر ملفات أي فرد أو مواعيده في النظرة العامة، ولا لأي فرد آخر، إلا بموافقة صريحة من داخل مساحته. لا توجد بيانات افتراضية: تبدأ فارغة تمامًا.",
   addMember: "إضافة فرد", memberName: "الاسم الظاهر", relation: "صلة القرابة (اختياري)",
-  memberCode: "رمز دخول الفرد (٦ أحرف فأكثر)", codeWarn: "الرمز لا يُحفظ كنص ولا يمكن استرجاعه. إن نُسي، لا تُفتح المساحة؛ الحل الوحيد حذفها من مركز السيطرة بموافقة. أعطِ الرمز لصاحبه فقط.",
+  memberCode: "رمز دخول الفرد (6 أحرف فأكثر)", codeWarn: "الرمز لا يُحفظ كنص ولا يمكن استرجاعه. إن نُسي، لا تُفتح المساحة؛ الحل الوحيد حذفها من مركز السيطرة بموافقة. أعطِ الرمز لصاحبه فقط.",
   familyEmpty: "لا أفراد بعد. أضف أول فرد برمز دخول خاص به.",
   locked: "مساحة مقفلة — المحتوى لا يظهر هنا",
   sharedSummary: "وافق صاحب المساحة على إظهار ملخص",
@@ -880,6 +880,7 @@ function letterTemplate(kind: TemplateKind, c: LegalCase): { subject: string; bo
 }
 
 export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView) => void }) {
+  const aiConsent = useAiConsent();
   const t = S[lang];
   const qc = useQueryClient();
   const [notice, setNotice] = useState("");
@@ -1106,7 +1107,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
                   {t.makeTemplate}
                 </button>
                 {selected.analysisId !== null && (
-                  <button type="button" className={ghostCls} disabled={aiMut.isPending}
+                  <button type="button" className={ghostCls} disabled={aiMut.isPending || !aiConsent}
                     onClick={() => aiMut.mutate({ analysisId: selected.analysisId as number, kind: templateKind })}>
                     {t.aiLetter}
                   </button>

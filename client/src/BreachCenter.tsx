@@ -8,7 +8,7 @@ FlaskConical, Scale, Archive, BellRing, Wrench,
 import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-import { AiConsentGate, hasAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 import { ModuleNote } from "./ModuleExplainer";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -59,7 +59,7 @@ const S: Record<BreachLang, BreachStrings> = {
       bank: { name: "البنوك", desc: "حسابك وبطاقاتك وتحويلاتك" },
       gov: { name: "الدوائر الحكومية", desc: "نظام جهة أنت مأذون بفحصه" },
     },
-    symptomsTitle: "١) الأعراض — علّم ما لاحظته فعلًا",
+    symptomsTitle: "1) الأعراض — علّم ما لاحظته فعلًا",
     symptomsSub: "كل عرض له وزن بحسب خطورته. عرض ضعيف وحده غالبًا بريء؛ اجتماع علامات مستقلة هو ما يرفع الاشتباه.",
     symptoms: {
       mobile: [
@@ -105,7 +105,7 @@ const S: Record<BreachLang, BreachStrings> = {
       "احتمال اختراق/احتيال جارٍ: نفّذ خطوات الطوارئ فورًا قبل أي تحليل.",
     ],
     reset: "تصفير", savedNote: "اختياراتك محفوظة على هذا الجهاز فقط.",
-    evidenceTitle: "٢) الأدلة — سجلات وتنبيهات وحركات",
+    evidenceTitle: "2) الأدلة — سجلات وتنبيهات وحركات",
     evidenceSub: "الصق ما تملكه: سجل دخول، تنبيهات أمان، رسائل مشبوهة، حركات بنكية، أو سجل نظام مأذون لك به. المسح الأول يعمل على جهازك فورًا دون إرسال.",
     evidencePh: "الصق الأدلة هنا… مثال: سطور سجل الدخول، نص تنبيه البنك، الحركات المشبوهة بأوقاتها",
     contextPh: "السياق: متى بدأ؟ ما الذي تغيّر قبلها (رابط ضغطته، مكالمة، تحديث، سفر)؟",
@@ -134,10 +134,10 @@ const S: Record<BreachLang, BreachStrings> = {
     severities: { low: "منخفضة", medium: "متوسطة", high: "عالية", critical: "حرجة" },
     likelyAttack: "الهجوم الأرجح", indicatorsTitle: "مؤشرات الاختراق",
     benignTitle: "تفسيرات بريئة محتملة",
-    containmentTitle: "الاحتواء — أول ٦٠ دقيقة", investigateTitle: "افحص بعدها",
+    containmentTitle: "الاحتواء — أول 60 دقيقة", investigateTitle: "افحص بعدها",
     preserveTitle: "حفظ الأدلة", notifyTitle: "من تُبلّغ وبأي ترتيب",
     doNotTitle: "لا تفعل أبدًا", recoveryTitle: "الاسترداد والتحصين",
-    playbookTitle: "٣) خطة الطوارئ لهذا القطاع",
+    playbookTitle: "3) خطة الطوارئ لهذا القطاع",
     playbookSub: "نفّذ بالترتيب وعلّم ما أنجزته. عند تعارضها مع تعليمات بنكك أو جهتك الرسمية، قدّم الرسمية.",
     playbook: {
       mobile: [
@@ -161,7 +161,7 @@ const S: Record<BreachLang, BreachStrings> = {
         "اعزل الأجهزة/الحسابات المصابة وعطّل الحسابات المخترقة وألغِ الجلسات والرموز — دون مسح أو إعادة تشغيل تُضيّع الأدلة.",
         "احفظ السجلات وصور الأنظمة والأوقات الدقيقة وسلسلة الحيازة؛ وثّق من لاحظ ماذا ومتى.",
         "حدّد النطاق: أي حسابات وأنظمة وقواعد بريد وبيانات وصلها المهاجم أو نقلها للخارج.",
-        "الإبلاغات (توجيه لا استشارة قانونية): الجهات الخاضعة NIS2 تبلّغ BSI/BBK بمراحل ٢٤/٧٢ ساعة وشهر، وخرق البيانات الشخصية يُبلّغ لسلطة حماية البيانات غالبًا خلال ٧٢ ساعة، وبلاغ شرطة عبر ZAC في ولايتك — أكّد الواجب الدقيق مع مسؤول حماية البيانات والإدارة القانونية.",
+        "الإبلاغات (توجيه لا استشارة قانونية): الجهات الخاضعة NIS2 تبلّغ BSI/BBK بمراحل 24/72 ساعة وشهر، وخرق البيانات الشخصية يُبلّغ لسلطة حماية البيانات غالبًا خلال 72 ساعة، وبلاغ شرطة عبر ZAC في ولايتك — أكّد الواجب الدقيق مع مسؤول حماية البيانات والإدارة القانونية.",
         "أعد البناء من نسخ نظيفة، ودوّر كل الأسرار والمفاتيح، وراجع الصلاحيات، ووثّق الدروس المستفادة.",
       ],
     },
@@ -908,6 +908,7 @@ const SEV_STYLE: Record<string, string> = {
 };
 
 export function BreachCenter({ lang }: { lang: BreachLang }) {
+  const aiConsent = useAiConsent();
   const t = S[lang];
   const [sector, setSector] = useState<Sector>("mobile");
   const [symptoms, setSymptoms] = useState<BoolMap>(() => loadMap("bv-breach-symptoms", 9));
@@ -1153,7 +1154,7 @@ export function BreachCenter({ lang }: { lang: BreachLang }) {
         <button
           type="button"
           onClick={submit}
-          disabled={mut.isPending}
+          disabled={mut.isPending || !aiConsent}
           aria-busy={mut.isPending}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-3 text-base font-bold text-[var(--on-accent)] disabled:opacity-60 sm:w-auto sm:px-8"
         >
