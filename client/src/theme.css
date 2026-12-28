@@ -3758,3 +3758,41 @@ html { scroll-padding-top: 152px; }
   overflow: visible;
 }
 [dir="rtl"] .bv-app.bv-anime .bv-hero h1 { line-height: 1.55 !important; }
+
+/* Preview repair 28 Dec 2026 (final two defects): ticker edges and
+   language switcher overlap. Identity unchanged. */
+/* 1) English ticker: no edge mask at any width. The strip is static and
+   wraps/centres so time, date and weather are always complete and
+   readable; no moving text is clipped by the pill edges. */
+.bv-app .bv-news-ticker {
+  mask-image: none !important; -webkit-mask-image: none !important;
+  overflow: visible !important; height: auto !important;
+}
+.bv-app .bv-ticker-track {
+  animation: none !important; transform: none !important;
+  width: 100% !important; max-width: 100%;
+  flex-wrap: wrap; justify-content: center;
+}
+.bv-app .bv-ticker-group {
+  flex-wrap: wrap; justify-content: center; row-gap: 2px; max-width: 100%;
+}
+.bv-app .bv-ticker-group[aria-hidden="true"] { display: none !important; }
+.bv-app .bv-ticker-item { white-space: normal; text-align: center; }
+/* 2) Language switcher: buttons size to their full label and never
+   overlap or clip each other, in English or Arabic mode. */
+.bv-topbar .bv-lang {
+  display: flex; flex-wrap: nowrap; gap: 4px;
+  overflow: visible; flex: none;
+}
+.bv-topbar .bv-lang button {
+  position: static; transform: none; margin: 0;
+  flex: 0 0 auto; width: auto; min-width: 44px; max-width: none;
+  white-space: nowrap; overflow: visible;
+}
+.bv-topbar .bv-lang button > span:last-child {
+  display: inline; white-space: nowrap; overflow: visible;
+  line-height: 1.5; padding-block: 1px;
+}
+@media (max-width: 1679px) {
+  .bv-topbar .bv-lang button > span:last-child { display: none; }
+}
