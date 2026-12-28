@@ -3193,6 +3193,7 @@ export function App() {
   };
 
   const analyze = useMutation({
+    onMutate: () => { setCurrent(null); setFormError(""); },
     mutationFn: (analysisLanguage: Lang) =>
       api.analyzeDocument({
         title: title.trim(),
@@ -4314,13 +4315,14 @@ export function App() {
                         value={question}
                         maxLength={500}
                         {...FIELDS.askDocumentAssistant.question}
+                        disabled={ask.isPending || !assistantConsent}
                         onChange={(e) => setQuestion(e.target.value)}
                         placeholder={ASSISTANT_TEXT[lang].placeholder}
                         className="bv-assistant-input min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5"
                       />
                       <button
                         type="submit"
-                        disabled={ask.isPending || question.trim().length < 2}
+                        disabled={ask.isPending || !assistantConsent || question.trim().length < 2}
                         className="bv-assistant-submit flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-50"
                       >
                         <Send size={16} aria-hidden /> {ask.isPending ? ASSISTANT_TEXT[lang].asking : ASSISTANT_TEXT[lang].ask}
@@ -5891,6 +5893,7 @@ function ResultView({
   onCopy: () => void;
   onDownload: () => void;
 }) {
+  const aiConsent = useAiConsent();
   const [xray, setXray] = useState<{ index: number; data: XrayResult } | null>(null);
   const [xrayError, setXrayError] = useState(false);
   const [clauseCopied, setClauseCopied] = useState(false);
@@ -6039,7 +6042,7 @@ function ResultView({
               <SourceLink lang={lang} sourceText={sourceText} candidates={[x.clauseQuote]} />
               <button
                 type="button"
-                disabled={xrayMutation.isPending}
+                disabled={xrayMutation.isPending || !aiConsent}
                 onClick={() =>
                   xrayMutation.mutate({
                     index: i,
@@ -6257,7 +6260,7 @@ function analysisDigest(title: string, r: Result): string {
 }
 
 function fmtMoney(lang: Lang, currency: string, value: number): string {
-  const locale = LOCALES[lang];
+  const locale = lang === "ar" ? "ar-EG-u-nu-latn" : LOCALES[lang];
   if (/^[A-Z]{3}$/.test(currency)) {
     try {
       return new Intl.NumberFormat(locale, {
@@ -6311,6 +6314,7 @@ function CouncilPanel({
   sourceText: string;
   resultLanguage: Lang;
 }) {
+  const aiConsent = useAiConsent();
   const [tab, setTab] = useState<"council" | "sim">("council");
   const [council, setCouncil] = useState<CouncilResult | null>(null);
   const [sim, setSim] = useState<SimResult | null>(null);
@@ -6393,7 +6397,7 @@ function CouncilPanel({
             {!council && (
               <button
                 type="button"
-                disabled={convene.isPending}
+                disabled={convene.isPending || !aiConsent}
                 onClick={() => convene.mutate()}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-[var(--on-accent)] disabled:opacity-60"
               >
@@ -6534,7 +6538,7 @@ function CouncilPanel({
             {!sim && (
               <button
                 type="button"
-                disabled={simulate.isPending}
+                disabled={simulate.isPending || !aiConsent}
                 onClick={() => simulate.mutate()}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-[var(--on-accent)] disabled:opacity-60"
               >

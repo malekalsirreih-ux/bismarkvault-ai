@@ -1120,7 +1120,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
           ] as const).map(([label, value, suffix], i) => (
             <div key={label} className={`rounded-2xl p-3 text-center ${i === 3 ? "border border-[var(--accent)] bg-[var(--accent-soft)]" : "bg-[var(--surface2)]"}`}>
               <p className={`text-lg font-bold sm:text-xl ${i === 3 && value < 0 ? "text-[var(--danger)]" : ""}`} dir="ltr">
-                {money.format(Math.round(value))}<span className="text-xs font-normal text-[var(--dim)]">{suffix}</span>
+                <bdi dir="ltr" className="bv-money">{money.format(Math.round(value))}</bdi><span className="text-xs font-normal text-[var(--dim)]">{suffix}</span>
               </p>
               <p className="mt-0.5 text-xs text-[var(--dim)]">{label}</p>
             </div>

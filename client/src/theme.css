@@ -4368,3 +4368,40 @@ html { scroll-padding-top:84px !important; }
 .bv-app.bv-anime .bv-assistant-suggestion:disabled {
   background:#232a3d !important; color:#a99f83 !important; border-color:#4a3f22 !important;
 }
+
+/* === Preview repair 28 Dec 2026 (bd5f26b six defects) ===
+   No clipped strip under header; compact Shield top; consent-off
+   disables AI controls (App); re-analysis clears old result (App);
+   Arabic money unified (App + Shield calculator). Ticker English. */
+/* 1) Header flush to viewport top, fully opaque, no shadow strip:
+   content scrolling beneath can never show as half lines/buttons. */
+.bv-topbar, .bv-topbar.is-compact {
+  position:sticky !important; top:0 !important; z-index:90 !important;
+  margin:0 !important; width:100% !important; max-width:none !important;
+  border-radius:0 !important; opacity:1 !important;
+  background:var(--bg) !important; background-image:none !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+.bv-app.bv-anime .bv-topbar, .bv-app.bv-anime .bv-topbar.is-compact {
+  background:#05070d !important;
+  border-bottom:1px solid rgba(243,210,122,.45) !important;
+  box-shadow:none !important;
+}
+.bv-app { padding-top:0 !important; margin-top:0 !important; }
+/* 2) Shield intro compact: hero never viewport-tall, first panel close. */
+.bv-shield-page { padding-block:6px 18px !important; }
+.bv-shield-page > .bv-hero {
+  min-height:0 !important; height:auto !important;
+  padding-block:10px 6px !important; margin:0 !important;
+}
+.bv-shield-page > section { margin-top:14px !important; }
+.bv-shield-page > section:first-of-type { margin-top:8px !important; }
+/* 4) Disabled AI input visibly disabled in both modes. */
+.bv-assistant-input:disabled {
+  background:#e8e2d2 !important; color:#5c5546 !important;
+  cursor:not-allowed !important; opacity:1 !important;
+}
+.bv-app.bv-anime .bv-assistant-input:disabled {
+  background:#232a3d !important; color:#a99f83 !important;
+}
