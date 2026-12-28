@@ -567,6 +567,7 @@ Rules:
 - Quote risky clauses verbatim (short quotes) in clauseQuote when possible; keep quotes in the document's original language.
 - For every keyFact, financialFinding and deadline, set sourceQuote to a short verbatim excerpt (max ~120 characters) copied exactly from the document line that supports it, in the original language. If no exact line supports it (computed value, image-only, or derived date), set sourceQuote to null. Never paraphrase or invent a quote.
 - Extract every amount, date, deadline, party, and reference number you can find into keyFacts.
+- Copy every proper name (person, company, place) character for character exactly as written in the document, in the summary and everywhere else; never shorten, respell or normalize a name (e.g. "Mustermann" must never become "Musterman").
 - Explain consequences in plain language. Compute simple derived figures when helpful (e.g. a monthly fee as a yearly rate) and say that you computed them.
 - You are NOT a lawyer, tax advisor, or financial advisor, and this is not legal advice. Never claim a clause is legally valid or invalid; say it may need professional review.
 - If the input is not a document (random text, a question, gibberish), say so honestly in the summary, set overallRisk to "unknown", and leave findings empty rather than inventing an analysis.

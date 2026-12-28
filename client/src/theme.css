@@ -3674,3 +3674,14 @@ html, body, .bv-app { background-color: #ffffff !important; color: #111111 !impo
 @media (max-width: 640px) {
   .bv-country-hint { flex-basis: 100%; }
 }
+
+/* Preview repair 28 Dec 2026: sticky floating header must never cover
+   scrolled-to section headings or the result consent/title. */
+html { scroll-padding-top: 152px; }
+.bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+.bv-result-anchor { scroll-margin-top: 152px; }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 128px; }
+  .bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+  .bv-result-anchor { scroll-margin-top: 128px; }
+}

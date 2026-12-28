@@ -35,7 +35,7 @@ import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 import { findSourceExcerpt } from "./source-links";
-import { AiConsentGate, hasAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, setAiConsentSession, useAiConsent } from "./AiConsent";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -347,12 +347,12 @@ const TRUST_NEAR: Record<Lang, [string, string, string]> = {
 /* Explicit consent gate: nothing is sent to the AI provider before the
    user ticks this box for the current document. */
 const AI_CONSENT: Record<Lang, { label: string; required: string }> = {
-  ar: { label: "أوافق على إرسال هذا المستند/النص/الصورة إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لغرض التحليل فقط. أفهم أنني يجب ألا أرسل كلمات مرور أو أرقامًا سرية.", required: "يلزم تأكيد الموافقة قبل إرسال المستند للتحليل." },
-  en: { label: "I agree that this document/text/image is sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) for analysis only. I understand I must not send passwords or secret numbers.", required: "Please confirm consent before the document is sent for analysis." },
-  de: { label: "Ich stimme zu, dass dieses Dokument/dieser Text/dieses Bild nur zur Analyse an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet wird. Ich sende keine Passwörter oder Geheimzahlen.", required: "Bitte bestätigen Sie die Einwilligung, bevor das Dokument zur Analyse gesendet wird." },
-  es: { label: "Acepto que este documento/texto/imagen se envíe a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para el análisis. No enviaré contraseñas ni números secretos.", required: "Confirma el consentimiento antes de enviar el documento para su análisis." },
-  fr: { label: "J’accepte que ce document/texte/image soit envoyé à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour l’analyse. Je n’enverrai ni mots de passe ni numéros secrets.", required: "Veuillez confirmer le consentement avant l’envoi du document pour analyse." },
-  tr: { label: "Bu belge/metin/görüntünün yalnızca analiz için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum. Şifre veya gizli numara göndermeyeceğim.", required: "Belge analize gönderilmeden önce onayı işaretleyin." },
+  ar: { label: "أوافق على إرسال هذا المستند/النص/الصورة إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لأدوات الذكاء الاصطناعي في هذه الجلسة فقط. أفهم أنني يجب ألا أرسل كلمات مرور أو أرقامًا سرية.", required: "يلزم تأكيد الموافقة قبل إرسال المستند للتحليل." },
+  en: { label: "I agree that this document/text/image is sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) for the AI tools in this session only. I understand I must not send passwords or secret numbers.", required: "Please confirm consent before the document is sent for analysis." },
+  de: { label: "Ich stimme zu, dass dieses Dokument/dieser Text/dieses Bild nur für die KI-Werkzeuge in dieser Sitzung an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet wird. Ich sende keine Passwörter oder Geheimzahlen.", required: "Bitte bestätigen Sie die Einwilligung, bevor das Dokument zur Analyse gesendet wird." },
+  es: { label: "Acepto que este documento/texto/imagen se envíe a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para las herramientas de IA de esta sesión. No enviaré contraseñas ni números secretos.", required: "Confirma el consentimiento antes de enviar el documento para su análisis." },
+  fr: { label: "J’accepte que ce document/texte/image soit envoyé à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour les outils d’IA de cette session. Je n’enverrai ni mots de passe ni numéros secrets.", required: "Veuillez confirmer le consentement avant l’envoi du document pour analyse." },
+  tr: { label: "Bu belge/metin/görüntünün yalnızca bu oturumdaki yapay zekâ araçları için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum. Şifre veya gizli numara göndermeyeceğim.", required: "Belge analize gönderilmeden önce onayı işaretleyin." },
 };
 const SOURCE_LINK: Record<Lang, { show: string; hide: string; title: string; notFound: string }> = {
   ar: { show: "اعرض المصدر في النص", hide: "إخفاء المصدر", title: "من النص الأصلي", notFound: "لم يُعثر على هذا البند حرفيًا في النص الأصلي (قد يكون محسوبًا أو من صورة) — راجع الأصل بنفسك." },
@@ -2984,10 +2984,10 @@ export function App() {
   const [focus, setFocus] = useState<Focus>("full");
   const [text, setText] = useState("");
   const [save, setSave] = useState(false); // Privacy first: saving is opt-in.
-  const [aiConsent, setAiConsent] = useState(false);
+  const aiConsent = useAiConsent(); // one session consent for every AI surface
   // Language is presentation only: switching it in either direction must
-  // not grant or withdraw analysis consent. Consent resets only when the
-  // document/input itself changes (text, file, image, camera, or sample).
+  // not grant or withdraw consent. The single session consent covers the
+  // analysis, result council/assistant and tools until withdrawn.
   function changeLanguage(next: Lang) {
     setLang(next);
   }
@@ -3006,11 +3006,10 @@ export function App() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [question, setQuestion] = useState("");
-  const [assistantConsent, setAssistantConsent] = useState(false);
+  const assistantConsent = aiConsent;
   const [assistantError, setAssistantError] = useState("");
   const [assistantMessages, setAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
   useEffect(() => {
-    setAssistantConsent(false);
     setAssistantError("");
     setAssistantMessages([]);
     setQuestion("");
@@ -3385,8 +3384,7 @@ export function App() {
       return;
     }
     setText(content);
-    setAiConsent(false);
-    setSourceKind("text");
+        setSourceKind("text");
     setPdfInfo(null);
     if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, ""));
     setFormError("");
@@ -3424,8 +3422,7 @@ export function App() {
         URL.revokeObjectURL(url);
       }
       setImage({ dataBase64, mimeType, preview: URL.createObjectURL(file), name: file.name });
-      setAiConsent(false);
-      setFormError("");
+            setFormError("");
     } catch {
       setFormError(t.errorGeneric);
     }
@@ -3455,8 +3452,7 @@ export function App() {
         return;
       }
       setText(cleaned);
-      setAiConsent(false);
-      setSourceKind("pdf");
+            setSourceKind("pdf");
       setPdfInfo({ name: file.name, pages: totalPages });
       setImage(null);
       if (!title.trim()) setTitle(file.name.replace(/\.pdf$/i, ""));
@@ -3491,8 +3487,7 @@ export function App() {
     const s = SAMPLES[key];
     setTitle(s.title);
     setText(s.text);
-    setAiConsent(false);
-    setImage(null);
+        setImage(null);
     setSourceKind("text");
     setPdfInfo(null);
     setFormError("");
@@ -3806,7 +3801,7 @@ export function App() {
                   aria-label={t.pasteLabel}
                   value={text}
                   {...FIELDS.analyzeDocument.text}
-                  onChange={(e) => { setText(e.target.value); setAiConsent(false); }}
+                  onChange={(e) => setText(e.target.value)}
                   placeholder={t.pastePh}
                   rows={9}
                   className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-normal leading-relaxed"
@@ -3831,7 +3826,7 @@ export function App() {
                   <button
                     type="button"
                     aria-label={t.removeImg}
-                    onClick={() => { setImage(null); setAiConsent(false); }}
+                    onClick={() => setImage(null)}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)]"
                   >
                     <X size={16} aria-hidden />
@@ -4009,7 +4004,7 @@ export function App() {
                 <input
                   type="checkbox"
                   checked={aiConsent}
-                  onChange={(e) => { setAiConsent(e.target.checked); if (e.target.checked) setFormError(""); }}
+                  onChange={(e) => { setAiConsentSession(e.target.checked); if (e.target.checked) setFormError(""); }}
                   aria-label={AI_CONSENT[lang].label}
                   className="mt-1 h-5 w-5 shrink-0 accent-[#c9a227]"
                 />
@@ -4231,7 +4226,7 @@ export function App() {
                       <input
                         type="checkbox"
                         checked={assistantConsent}
-                        onChange={(e) => { setAssistantConsent(e.target.checked); setAssistantError(""); }}
+                        onChange={(e) => { setAiConsentSession(e.target.checked); setAssistantError(""); }}
                         className="mt-0.5 h-5 w-5 shrink-0"
                       />
                       <span>{ASSISTANT_TEXT[lang].consent}</span>
@@ -4239,7 +4234,7 @@ export function App() {
                     {assistantConsent && (
                       <button
                         type="button"
-                        onClick={() => { setAssistantConsent(false); setAssistantError(""); }}
+                        onClick={() => { setAiConsentSession(false); setAssistantError(""); }}
                         className="mt-2 flex min-h-11 items-center gap-2 rounded-full border border-[var(--danger)] px-3.5 py-2 text-sm font-bold text-[var(--danger)]"
                       >
                         <X size={16} aria-hidden /> {ASSISTANT_TEXT[lang].revokeConsent}
@@ -4587,7 +4582,7 @@ export function App() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  disabled={scamMut.isPending || scamText.trim().length < 10}
+                  disabled={scamMut.isPending || scamText.trim().length < 10 || !aiConsent}
                   onClick={() => { setToolsError(""); scamMut.mutate(); }}
                   className="flex items-center gap-2 rounded-xl bg-[var(--danger)] px-5 py-3 font-bold text-white disabled:opacity-50"
                 >

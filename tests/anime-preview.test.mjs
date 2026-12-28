@@ -213,14 +213,14 @@ test("camera button photographs a paper into the same image analysis path", () =
   }
   // captured photo reuses downscale + consent reset, never auto-sends
   assert.match(app, /2000 \/ Math\.max\(img\.width, img\.height\)/);
-  assert.match(app, /setImage\(\{ dataBase64, mimeType, preview: URL\.createObjectURL\(file\), name: file\.name \}\);\s*setAiConsent\(false\);/);
+  assert.match(app, /setImage\(\{ dataBase64, mimeType, preview: URL\.createObjectURL\(file\), name: file\.name \}\);/);
 });
 
 test("upload actions balanced grid, assistant consent persists per document session with revoke", () => {
   assert.match(app, /bv-upload-actions mt-3 grid gap-2 min-\[480px\]:grid-cols-2/);
   // consent is NOT reset after an answer; only on document change / revoke
   assert.doesNotMatch(app, /const asked = \(override \?\? question\)\.trim\(\);\s*setQuestion\(""\);\s*setAssistantConsent\(false\);/);
-  assert.match(app, /setAssistantConsent\(false\);\s*setAssistantError\(""\);\s*setAssistantMessages\(\[\]\);/);
+  assert.match(app, /setAssistantError\(""\);\s*setAssistantMessages\(\[\]\);/);
   for (const label of ["إلغاء الموافقة", "Withdraw consent", "Einwilligung widerrufen", "Retirar el consentimiento", "Retirer le consentement", "Onayı geri çek"]) {
     assert.ok(app.includes(label), label);
   }

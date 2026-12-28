@@ -74,7 +74,7 @@ test("upload labels do not imply analysis and file selection never sends", () =>
     ["async function onPdfFile", "function startAnalyze"],
   ]) {
     const body = app.slice(app.indexOf(start), app.indexOf(end));
-    assert.match(body, /setAiConsent\(false\)/, start);
+    assert.doesNotMatch(body, /setAiConsent/, start);
     assert.doesNotMatch(body, /analyze\.mutate|api\.analyzeDocument|startAnalyze\(\)/, start);
   }
   const startBody = app.slice(app.indexOf("function startAnalyze"), app.indexOf("function loadSample"));
@@ -94,11 +94,12 @@ test("language switching alone preserves analysis consent in both directions", (
   assert.match(app, /onClick=\{\(\) => changeLanguage\(l\)\}/);
   assert.match(app, /onLang=\{changeLanguage\}/);
   assert.doesNotMatch(app, /onClick=\{\(\) => setLang\(l\)\}|onLang=\{setLang\}/);
-  // Document/input changes still withdraw consent as intended.
-  assert.match(app, /onChange=\{\(e\) => \{ setText\(e\.target\.value\); setAiConsent\(false\); \}\}/);
-  assert.match(app, /onClick=\{\(\) => \{ setImage\(null\); setAiConsent\(false\); \}\}/);
-  const sample = app.slice(app.indexOf("function loadSample"), app.indexOf("const items = history.data"));
-  assert.match(sample, /setAiConsent\(false\)/);
+  // One session consent covers analysis, council, assistant and tools;
+  // document changes do not force re-consent, withdrawal stays explicit.
+  assert.match(app, /const aiConsent = useAiConsent\(\);/);
+  assert.match(app, /const assistantConsent = aiConsent;/);
+  assert.doesNotMatch(app, /setAiConsent\(false\)/);
+  assert.match(app, /disabled=\{scamMut\.isPending \|\| scamText\.trim\(\)\.length < 10 \|\| !aiConsent\}/);
 });
 
 test("character counter keeps a space and correct singular/plural in six languages", () => {
