@@ -35,7 +35,7 @@ test("rate limit allows a normal journey and message is honest in six languages"
 });
 
 test("Arabic money format unified de-DE two decimals", () => {
-  assert.ok(app.includes('lang === "ar" ? "de-DE"'));
+  assert.ok(app.includes('currency === "EUR" ? "de-DE"'));
   assert.ok(shieldAdv.includes('"de-DE"'));
   assert.ok(shieldAdv.includes("minimumFractionDigits: 2"));
   for (const f of ["Phase2.tsx", "Phase3.tsx"]) assert.ok(read(`client/src/${f}`).includes('"de-DE"'), f);

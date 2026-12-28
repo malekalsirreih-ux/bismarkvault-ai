@@ -566,7 +566,7 @@ Rules:
 - Analyze ONLY what the document actually says. Never invent amounts, dates, parties, clauses, or legal consequences that are not in the text. If something important is missing or ambiguous, list it under openQuestions.
 - Quote risky clauses verbatim (short quotes) in clauseQuote when possible; keep quotes in the document's original language.
 - For every keyFact, financialFinding and deadline, set sourceQuote to a short verbatim excerpt (max ~120 characters) copied exactly from the document line that supports it, in the original language. If no exact line supports it (computed value, image-only, or derived date), set sourceQuote to null. Never paraphrase or invent a quote.
-- Extract every amount, date, deadline, party, and reference number you can find into keyFacts.
+- Extract every amount, date, deadline, party, and reference number you can find into keyFacts. If the document contains an IBAN, you MUST include it as a keyFact (label "IBAN", value copied exactly) and as a financialFinding, each with the verbatim source line as sourceQuote.
 - Copy every proper name (person, company, place) character for character exactly as written in the document, in the summary and everywhere else; never shorten, respell or normalize a name (e.g. "Mustermann" must never become "Musterman").
 - Explain consequences in plain language. Compute simple derived figures when helpful (e.g. a monthly fee as a yearly rate) and say that you computed them.
 - You are NOT a lawyer, tax advisor, or financial advisor, and this is not legal advice. Never claim a clause is legally valid or invalid; say it may need professional review.
@@ -607,6 +607,92 @@ function guardLateChargeRisk(result, sourceText, language) {
   const overallRisk = result.overallRisk === "high" ? "high" : "medium";
   const summary = /لا مخاطر|no (specific )?risks|keine (konkreten )?Risiken|sin riesgos|aucun risque|risk yok/i.test(result.summary) ? `${result.summary.trim()} ${text2.note}`.trim() : result.summary;
   return { ...result, legalRisks, overallRisk, summary };
+}
+var IBAN_TEXT = {
+  ar: "\u0631\u0642\u0645 \u0627\u0644\u062D\u0633\u0627\u0628 \u0627\u0644\u0628\u0646\u0643\u064A (IBAN) \u0627\u0644\u0645\u0630\u0643\u0648\u0631 \u0641\u064A \u0627\u0644\u0645\u0633\u062A\u0646\u062F \u0644\u0644\u062F\u0641\u0639. \u062A\u062D\u0642\u0642 \u0645\u0646\u0647 \u062D\u0631\u0641\u064B\u0627 \u062D\u0631\u0641\u064B\u0627 \u0642\u0628\u0644 \u0623\u064A \u062A\u062D\u0648\u064A\u0644.",
+  en: "Bank account (IBAN) stated in the document for payment. Check it character by character before any transfer.",
+  de: "Im Dokument angegebene Bankverbindung (IBAN) f\xFCr die Zahlung. Vor jeder \xDCberweisung Zeichen f\xFCr Zeichen pr\xFCfen.",
+  es: "Cuenta bancaria (IBAN) indicada en el documento para el pago. Verif\xEDcala car\xE1cter a car\xE1cter antes de transferir.",
+  fr: "Compte bancaire (IBAN) indiqu\xE9 dans le document pour le paiement. V\xE9rifiez-le caract\xE8re par caract\xE8re avant tout virement.",
+  tr: "\xD6deme i\xE7in belgede belirtilen banka hesab\u0131 (IBAN). Herhangi bir transferden \xF6nce karakter karakter kontrol edin."
+};
+function findIbans(sourceText) {
+  const found = /* @__PURE__ */ new Map();
+  const re = /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b/g;
+  for (const rawLine of sourceText.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    for (const match of line.matchAll(re)) {
+      const compact = match[0].replace(/\s+/g, "").toUpperCase();
+      if (compact.length < 15 || compact.length > 34) continue;
+      if (!found.has(compact)) {
+        found.set(compact, {
+          compact,
+          grouped: compact.replace(/(.{4})/g, "$1 ").trim(),
+          line: line.slice(0, 200)
+        });
+      }
+    }
+  }
+  return [...found.values()].slice(0, 3);
+}
+function guardIbanExtraction(result, sourceText, language) {
+  if (!sourceText) return result;
+  const ibans = findIbans(sourceText);
+  if (ibans.length === 0) return result;
+  const compactOf = (v) => v.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const keyFacts = [...result.keyFacts];
+  const financialFindings = [...result.financialFindings];
+  const detail = IBAN_TEXT[language] ?? IBAN_TEXT["en"];
+  for (const iban of ibans) {
+    if (!keyFacts.some((f) => compactOf(f.value).includes(iban.compact))) {
+      keyFacts.push({ label: "IBAN", value: iban.grouped, kind: "reference", sourceQuote: iban.line });
+    }
+    if (!financialFindings.some((f) => compactOf(`${f.title} ${f.detail} ${f.amount ?? ""}`).includes(iban.compact))) {
+      financialFindings.push({ title: "IBAN", detail: `${detail} ${iban.grouped}`, amount: null, sourceQuote: iban.line });
+    }
+  }
+  return { ...result, keyFacts, financialFindings };
+}
+function findAssistantSourceQuote(question, answer, sourceText, result) {
+  if (!sourceText) {
+    const known = [
+      ...result.keyFacts.map((f) => f.sourceQuote),
+      ...result.financialFindings.map((f) => f.sourceQuote),
+      ...result.deadlines.map((d) => d.sourceQuote)
+    ].filter((q) => Boolean(q));
+    const hay = `${question} ${answer}`.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    return known.find((q) => {
+      const compact = q.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      return compact.length >= 8 && hay.includes(compact.slice(0, 12));
+    }) ?? null;
+  }
+  const lines = sourceText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const text2 = `${question}
+${answer}`;
+  const ibans = findIbans(sourceText);
+  if (ibans.length > 0 && (/iban/i.test(text2) || ibans.some((i) => text2.replace(/[^A-Za-z0-9]/g, "").toUpperCase().includes(i.compact)))) {
+    const hit = ibans.find((i) => text2.replace(/[^A-Za-z0-9]/g, "").toUpperCase().includes(i.compact)) ?? ibans[0];
+    return hit.line.slice(0, 240);
+  }
+  const tokens = [...new Set(
+    (text2.match(/\d[\d.,/-]*\d|\d/g) ?? []).map((t) => t.replace(/[.,]$/, "")).filter((t) => t.replace(/\D/g, "").length >= 3)
+  )];
+  let best = null;
+  let bestScore = 0;
+  for (const line of lines) {
+    const lineDigits = line.replace(/\D/g, "");
+    let score = 0;
+    for (const token of tokens) {
+      if (line.includes(token)) score += 2;
+      else if (lineDigits.includes(token.replace(/\D/g, ""))) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = line;
+    }
+  }
+  return bestScore > 0 && best ? best.slice(0, 240) : null;
 }
 function parseResult(json2) {
   const parsed = resultSchema.safeParse(JSON.parse(json2));
@@ -1803,7 +1889,7 @@ ${args.text.trim()}
         } : {}
       });
       const verifiedResult = hasText ? stripUnverifiedSourceQuotes(rawResult, args.text) : rawResult;
-      const result = guardLateChargeRisk(verifiedResult, hasText ? args.text : "", args.language);
+      const result = guardIbanExtraction(guardLateChargeRisk(verifiedResult, hasText ? args.text : "", args.language), hasText ? args.text : "", args.language);
       if (!args.save || !canAccessVault(ctx)) {
         return { analysis: null, result, saved: false };
       }
@@ -2061,7 +2147,7 @@ A: ${h.answer}`).join("\n\n")}` : "";
         system: SYSTEM,
         timeout_secs: 90
       });
-      const sourceQuote = verifiedAssistantQuote(modelAnswer.sourceQuote, sourceText, result);
+      const sourceQuote = verifiedAssistantQuote(modelAnswer.sourceQuote, sourceText, result) ?? findAssistantSourceQuote(args.question, modelAnswer.answer, sourceText, result);
       const answer = modelAnswer.answer.trim().slice(0, 2e3);
       let saved = false;
       if (savedAnalysisId !== null) {

@@ -150,7 +150,7 @@ const PROOF: Record<Lang, {
     limit: "شرح مساعد وليس استشارة قانونية أو مالية. راجع الأصل، واستشر مختصًا عند الخطر أو المبلغ الكبير.",
     items: [
       ["المبلغ المطلوب", "ستدفع 450,00 € إن قبلت هذه الفاتورة.", "ثقة عالية — الرقم مكتوب صراحة في النص."],
-      ["آخر موعد للدفع", "المهلة تنتهي في 15 يناير 2027؛ ضع تذكيرًا قبلها.", "ثقة عالية — التاريخ مذكور مباشرة."],
+      ["آخر موعد للدفع", "المهلة تنتهي في 15.01.2027؛ ضع تذكيرًا قبلها.", "ثقة عالية — التاريخ مذكور مباشرة."],
       ["كلفة التأخير", "التأخير قد يضيف 5% كل شهر، أي نحو 60% سنويًا قبل أي رسوم أخرى.", "ثقة متوسطة — الشرط واضح، لكن مشروعيته تحتاج مراجعة مختص."],
     ],
   },
@@ -160,8 +160,8 @@ const PROOF: Record<Lang, {
     reset: "Undo selection", use: "Try this example in analysis", see: "See the example",
     limit: "Helpful explanation, not legal or financial advice. Check the original and ask a professional for high risk or large amounts.",
     items: [
-      ["Amount due", "You would pay 450.00 € if you accept this invoice.", "High confidence — the number is stated explicitly."],
-      ["Payment deadline", "The deadline is 15 January 2027; set a reminder before it.", "High confidence — the date is stated directly."],
+      ["Amount due", "You would pay 450,00 € if you accept this invoice.", "High confidence — the number is stated explicitly."],
+      ["Payment deadline", "The deadline is 15.01.2027; set a reminder before it.", "High confidence — the date is stated directly."],
       ["Cost of delay", "Delay may add 5% per month, about 60% a year before other fees.", "Medium confidence — the clause is clear, but its enforceability needs professional review."],
     ],
   },
@@ -172,7 +172,7 @@ const PROOF: Record<Lang, {
     limit: "Hilfreiche Erklärung, keine Rechts- oder Finanzberatung. Original prüfen und bei hohem Risiko oder großen Beträgen Fachleute fragen.",
     items: [
       ["Fälliger Betrag", "Sie würden 450,00 € zahlen, wenn Sie diese Rechnung akzeptieren.", "Hohe Sicherheit — die Zahl steht ausdrücklich im Text."],
-      ["Zahlungsfrist", "Die Frist endet am 15. Januar 2027; setzen Sie vorher eine Erinnerung.", "Hohe Sicherheit — das Datum steht direkt im Text."],
+      ["Zahlungsfrist", "Die Frist endet am 15.01.2027; setzen Sie vorher eine Erinnerung.", "Hohe Sicherheit — das Datum steht direkt im Text."],
       ["Kosten der Verspätung", "Verspätung kann 5 % pro Monat kosten, etwa 60 % pro Jahr vor weiteren Gebühren.", "Mittlere Sicherheit — die Klausel ist klar, ihre Durchsetzbarkeit braucht fachliche Prüfung."],
     ],
   },
@@ -183,7 +183,7 @@ const PROOF: Record<Lang, {
     limit: "Explicación de ayuda, no asesoría legal ni financiera. Revisa el original y consulta a un profesional ante riesgo o importes grandes.",
     items: [
       ["Importe a pagar", "Pagarías 450,00 € si aceptas esta factura.", "Confianza alta: la cifra está escrita explícitamente."],
-      ["Fecha límite", "El plazo termina el 15 de enero de 2027; pon un recordatorio antes.", "Confianza alta: la fecha está indicada directamente."],
+      ["Fecha límite", "El plazo termina el 15.01.2027; pon un recordatorio antes.", "Confianza alta: la fecha está indicada directamente."],
       ["Coste del retraso", "El retraso puede añadir 5 % al mes, cerca de 60 % al año antes de otros cargos.", "Confianza media: la cláusula es clara, pero su validez necesita revisión profesional."],
     ],
   },
@@ -194,7 +194,7 @@ const PROOF: Record<Lang, {
     limit: "Explication d’aide, pas un avis juridique ou financier. Vérifiez l’original et consultez un professionnel en cas de risque ou de montant élevé.",
     items: [
       ["Montant dû", "Vous paieriez 450,00 € si vous acceptez cette facture.", "Confiance élevée — le chiffre est écrit explicitement."],
-      ["Date limite", "Le délai se termine le 15 janvier 2027 ; mettez un rappel avant.", "Confiance élevée — la date est indiquée directement."],
+      ["Date limite", "Le délai se termine le 15.01.2027 ; mettez un rappel avant.", "Confiance élevée — la date est indiquée directement."],
       ["Coût du retard", "Le retard peut ajouter 5 % par mois, environ 60 % par an avant autres frais.", "Confiance moyenne — la clause est claire, mais sa validité demande un avis professionnel."],
     ],
   },
@@ -205,7 +205,7 @@ const PROOF: Record<Lang, {
     limit: "Yardımcı açıklamadır; hukuki veya mali danışmanlık değildir. Aslı kontrol edin, yüksek risk veya büyük tutarda uzmana danışın.",
     items: [
       ["Ödenecek tutar", "Bu faturayı kabul ederseniz 450,00 € ödersiniz.", "Yüksek güven — sayı metinde açıkça yazıyor."],
-      ["Ödeme süresi", "Süre 15 Ocak 2027’de bitiyor; öncesine hatırlatma koyun.", "Yüksek güven — tarih doğrudan belirtilmiş."],
+      ["Ödeme süresi", "Süre 15.01.2027 tarihinde bitiyor; öncesine hatırlatma koyun.", "Yüksek güven — tarih doğrudan belirtilmiş."],
       ["Gecikme maliyeti", "Gecikme ayda %5, diğer ücretlerden önce yılda yaklaşık %60 ekleyebilir.", "Orta güven — madde açık, ancak geçerliliği uzman incelemesi gerektirir."],
     ],
   },
@@ -2621,13 +2621,13 @@ function redactText(input: string): { masked: string; counts: Record<RedactKind,
 }
 
 
-const ASSISTANT_ARCHIVE_TEXT: Record<Lang, { confirm: string; title: string; note: string }> = {
-  ar: { confirm: "إعادة التحليل ستنقل محادثة المساعد الحالية إلى أرشيف ظاهر أسفل المساعد ولن تُرسل مع المستند الجديد. متابعة؟", title: "محادثة المساعد السابقة (محفوظة)", note: "حُفظت من التحليل السابق ولا تُستخدم في إجابات المستند الحالي." },
-  en: { confirm: "Re-analysing will move the current assistant conversation to a visible archive below the assistant; it will not be sent with the new document. Continue?", title: "Previous assistant conversation (kept)", note: "Kept from the previous analysis and not used for answers about the current document." },
-  de: { confirm: "Eine neue Analyse verschiebt die aktuelle Assistenten-Unterhaltung in ein sichtbares Archiv unter dem Assistenten; sie wird nicht mit dem neuen Dokument gesendet. Fortfahren?", title: "Frühere Assistenten-Unterhaltung (aufbewahrt)", note: "Aus der früheren Analyse aufbewahrt und nicht für Antworten zum aktuellen Dokument verwendet." },
-  es: { confirm: "Un nuevo análisis moverá la conversación actual del asistente a un archivo visible debajo del asistente; no se enviará con el nuevo documento. ¿Continuar?", title: "Conversación anterior del asistente (guardada)", note: "Guardada del análisis anterior y no se usa para responder sobre el documento actual." },
-  fr: { confirm: "Une nouvelle analyse déplacera la conversation actuelle de l’assistant vers une archive visible sous l’assistant ; elle ne sera pas envoyée avec le nouveau document. Continuer ?", title: "Conversation précédente de l’assistant (conservée)", note: "Conservée de l’analyse précédente et non utilisée pour les réponses sur le document actuel." },
-  tr: { confirm: "Yeniden analiz, geçerli asistan görüşmesini asistanın altında görünür bir arşive taşır; yeni belgeyle gönderilmez. Devam edilsin mi?", title: "Önceki asistan görüşmesi (saklandı)", note: "Önceki analizden saklandı ve geçerli belge hakkındaki yanıtlarda kullanılmaz." },
+const ASSISTANT_ARCHIVE_TEXT: Record<Lang, { confirm: string; title: string; note: string; continueBtn: string; cancelBtn: string }> = {
+  ar: { confirm: "إعادة التحليل ستنقل محادثة المساعد الحالية إلى أرشيف ظاهر أسفل المساعد ولن تُرسل مع المستند الجديد. متابعة؟", title: "محادثة المساعد السابقة (محفوظة)", note: "حُفظت من التحليل السابق ولا تُستخدم في إجابات المستند الحالي.", continueBtn: "متابعة التحليل", cancelBtn: "إلغاء" },
+  en: { confirm: "Re-analysing will move the current assistant conversation to a visible archive below the assistant; it will not be sent with the new document. Continue?", title: "Previous assistant conversation (kept)", note: "Kept from the previous analysis and not used for answers about the current document.", continueBtn: "Continue analysis", cancelBtn: "Cancel" },
+  de: { confirm: "Eine neue Analyse verschiebt die aktuelle Assistenten-Unterhaltung in ein sichtbares Archiv unter dem Assistenten; sie wird nicht mit dem neuen Dokument gesendet. Fortfahren?", title: "Frühere Assistenten-Unterhaltung (aufbewahrt)", note: "Aus der früheren Analyse aufbewahrt und nicht für Antworten zum aktuellen Dokument verwendet.", continueBtn: "Analyse fortsetzen", cancelBtn: "Abbrechen" },
+  es: { confirm: "Un nuevo análisis moverá la conversación actual del asistente a un archivo visible debajo del asistente; no se enviará con el nuevo documento. ¿Continuar?", title: "Conversación anterior del asistente (guardada)", note: "Guardada del análisis anterior y no se usa para responder sobre el documento actual.", continueBtn: "Continuar análisis", cancelBtn: "Cancelar" },
+  fr: { confirm: "Une nouvelle analyse déplacera la conversation actuelle de l’assistant vers une archive visible sous l’assistant ; elle ne sera pas envoyée avec le nouveau document. Continuer ?", title: "Conversation précédente de l’assistant (conservée)", note: "Conservée de l’analyse précédente et non utilisée pour les réponses sur le document actuel.", continueBtn: "Continuer l’analyse", cancelBtn: "Annuler" },
+  tr: { confirm: "Yeniden analiz, geçerli asistan görüşmesini asistanın altında görünür bir arşive taşır; yeni belgeyle gönderilmez. Devam edilsin mi?", title: "Önceki asistan görüşmesi (saklandı)", note: "Önceki analizden saklandı ve geçerli belge hakkındaki yanıtlarda kullanılmaz.", continueBtn: "Analize devam et", cancelBtn: "Vazgeç" },
 };
 const SCAM_TOO_SHORT_TEXT: Record<Lang, string> = {
   ar: "النص قصير جدًا للفحص. الصق الرسالة أو الرابط كاملًا (10 أحرف على الأقل) ثم حاول مرة أخرى.",
@@ -2733,6 +2733,11 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["فاتورة تجريبية", "beispielrechnung", "sample invoice", "factura de ejemplo", "facture d’exemple", "örnek fatura"], labels: { ar: "فاتورة تجريبية", en: "Sample invoice", de: "Beispielrechnung", es: "Factura de ejemplo", fr: "Facture d’exemple", tr: "Örnek fatura" } },
   { aliases: ["عقد تجريبي", "beispielvertrag", "sample contract", "contrato de ejemplo", "contrat d’exemple", "örnek sözleşme"], labels: { ar: "عقد تجريبي", en: "Sample contract", de: "Beispielvertrag", es: "Contrato de ejemplo", fr: "Contrat d’exemple", tr: "Örnek sözleşme" } },
   { aliases: ["خطاب رسمي تجريبي", "beispiel behördenbrief", "sample official letter", "carta oficial de ejemplo", "lettre officielle d’exemple", "örnek resmi yazı"], labels: { ar: "خطاب رسمي تجريبي", en: "Sample official letter", de: "Beispiel Behördenbrief", es: "Carta oficial de ejemplo", fr: "Lettre officielle d’exemple", tr: "Örnek resmi yazı" } },
+  { aliases: ["iban", "رقم iban", "رقم الحساب البنكي", "الحساب البنكي", "bank account", "iban number", "kontonummer", "número de cuenta", "numéro de compte", "hesap numarası"], labels: { ar: "IBAN", en: "IBAN", de: "IBAN", es: "IBAN", fr: "IBAN", tr: "IBAN" } },
+  { aliases: ["حساب الدفع", "payment account", "zahlungskonto", "cuenta de pago", "compte de paiement", "ödeme hesabı"], labels: { ar: "حساب الدفع", en: "Payment account", de: "Zahlungskonto", es: "Cuenta de pago", fr: "Compte de paiement", tr: "Ödeme hesabı" } },
+  { aliases: ["المبلغ المستحق", "المستحق للدفع", "amount payable", "payable amount", "zu zahlender betrag", "importe a pagar total", "montant à payer", "ödenecek toplam"], labels: { ar: "المبلغ المستحق", en: "Amount payable", de: "Zu zahlender Betrag", es: "Importe a pagar", fr: "Montant à payer", tr: "Ödenecek tutar" } },
+  { aliases: ["إجمالي الفاتورة", "مبلغ الفاتورة", "invoice total", "invoice amount", "rechnungsbetrag", "importe de la factura", "montant de la facture", "fatura tutarı"], labels: { ar: "إجمالي الفاتورة", en: "Invoice total", de: "Rechnungsbetrag", es: "Importe de la factura", fr: "Montant de la facture", tr: "Fatura tutarı" } },
+  { aliases: ["دفع الفاتورة", "pay invoice", "rechnung zahlen", "pagar factura", "payer la facture", "faturayı öde"], labels: { ar: "دفع الفاتورة", en: "Pay the invoice", de: "Rechnung bezahlen", es: "Pagar la factura", fr: "Payer la facture", tr: "Faturayı ödeyin" } },
   { aliases: ["الطرف", "the party", "contracting party", "vertragspartei", "la parte", "la partie", "tarafı"], labels: { ar: "الطرف", en: "Party", de: "Vertragspartei", es: "Parte", fr: "Partie", tr: "Taraf" } },
 ];
 
@@ -2776,27 +2781,85 @@ const PER_YEAR_TEXT: Record<Lang, string> = {
    450 يورو mixed into the same result), percentages are "5%" with no
    space and one % sign, and dates are DD.MM.YYYY. Source quotes are
    NOT passed through this — they stay verbatim. */
+const MONTH_NAMES: Record<string, number> = {
+  january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4,
+  may: 5, june: 6, jun: 6, july: 7, jul: 7, august: 8, aug: 8, september: 9,
+  sep: 9, sept: 9, october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12,
+  januar: 1, februar: 2, märz: 3, mai: 5, juni: 6, juli: 7, oktober: 10, dezember: 12,
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7,
+  agosto: 8, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
+  janvier: 1, février: 2, mars: 3, avril: 4, juin: 6, juillet: 7, août: 8,
+  septembre: 9, octobre: 10, novembre: 11, décembre: 12,
+  ocak: 1, şubat: 2, mart: 3, nisan: 4, mayıs: 5, haziran: 6, temmuz: 7,
+  ağustos: 8, eylül: 9, ekim: 10, kasım: 11, aralık: 12,
+  "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "مايو": 5, "يونيو": 6,
+  "يوليو": 7, "أغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12,
+};
+const RISK_WORDS: Record<string, Record<Lang, string>> = {
+  high: { ar: "عالية", en: "High", de: "Hoch", es: "Alto", fr: "Élevé", tr: "Yüksek" },
+  medium: { ar: "متوسطة", en: "Medium", de: "Mittel", es: "Medio", fr: "Moyen", tr: "Orta" },
+  low: { ar: "منخفضة", en: "Low", de: "Niedrig", es: "Bajo", fr: "Faible", tr: "Düşük" },
+  critical: { ar: "حرجة", en: "Critical", de: "Kritisch", es: "Crítico", fr: "Critique", tr: "Kritik" },
+  unknown: { ar: "غير محددة", en: "Undetermined", de: "Unbestimmt", es: "Indeterminado", fr: "Indéterminé", tr: "Belirsiz" },
+};
+function groupThousands(intPart: string): string {
+  return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+function normalizeAmountToken(raw: string): string {
+  const t = raw.replace(/\s/g, "");
+  // 1,234.56 or 1.234,56 or 1234.56 or 1234,56 or 1234
+  let intPart = t, frac = "00";
+  const m = t.match(/^([\d.,]+)[.,](\d{2})$/);
+  if (m) {
+    intPart = (m[1] ?? "").replace(/[.,]/g, "");
+    frac = m[2] ?? "00";
+  } else {
+    intPart = t.replace(/[.,]/g, "");
+  }
+  if (!/^\d+$/.test(intPart)) return raw;
+  return `${groupThousands(intPart)},${frac}`;
+}
 function normalizeDisplayText(value: string, lang: Lang): string {
   if (!value) return value;
-  let out = value;
+  let out = value.replace(/\u00a0/g, " ");
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Monat|per\s+month|al\s+mes|par\s+mois|ayda|كل\s+شهر|شهريًا)/gi, `$1% ${PER_MONTH_TEXT[lang]}`);
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Jahr|per\s+year|al\s+año|par\s+an|yılda|سنويًا)/gi, `$1% ${PER_YEAR_TEXT[lang]}`);
   out = out.replace(/€\s*(\d[\d.,]*)/g, "$1 €");
   out = out.replace(/(\d[\d.,]*)\s*(?:EUR|يورو)\b/g, "$1 €");
   out = out.replace(/\b(?:EUR|يورو)\s*(\d[\d.,]*)/g, "$1 €");
-  out = out.replace(/(\d[\d.,]*)€/g, "$1 €");
-  out = out.replace(/(\d[\d.,]*)\s+€/g, "$1 €");
+  // One amount shape everywhere: 1.234,56 € (also 450,00 €).
+  out = out.replace(/(\d[\d.,]*\d|\d)\s*€/g, (_m, n: string) => `${normalizeAmountToken(n)} €`);
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*٪/g, "$1%");
   out = out.replace(/%\s*(\d+(?:[.,]\d+)?)/g, "$1%");
   out = out.replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%");
+  // Dates: one shape DD.MM.YYYY (ISO, slashes, month names in six languages).
   out = out.replace(/\b(20\d{2})-(\d{2})-(\d{2})\b/g, "$3.$2.$1");
   out = out.replace(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/g, (_m, d: string, mo: string, y: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.${y}`);
+  const monthAlt = Object.keys(MONTH_NAMES).sort((a, b) => b.length - a.length).join("|");
+  out = out.replace(new RegExp(`\\b(\\d{1,2})\\.?\\s+(?:de\\s+)?(${monthAlt})\\s+(?:de\\s+)?(20\\d{2})\\b`, "gi"),
+    (_m, d: string, mon: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
+  out = out.replace(new RegExp(`\\b(${monthAlt})\\s+(\\d{1,2}),?\\s+(20\\d{2})\\b`, "gi"),
+    (_m, mon: string, d: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
   out = out.replace(/\b(\d)\.(\d{2})\.(20\d{2})\b/g, "0$1.$2.$3");
   out = out.replace(/\b(\d{2})\.(\d)\.(20\d{2})\b/g, "$1.0$2.$3");
+  // Known risk enum words follow the interface language, even inside
+  // free text generated in another language (High/Medium in Arabic UI).
+  for (const [word, labels] of Object.entries(RISK_WORDS)) {
+    if (labels[lang].toLocaleLowerCase() === word) continue;
+    out = out.replace(new RegExp(`\\b${word}\\b`, "gi"), labels[lang]);
+  }
+  if (lang !== "ar") {
+    const arRisk: Record<string, string> = { "عالية": "high", "متوسطة": "medium", "منخفضة": "low", "حرجة": "critical" };
+    for (const [arWord, key] of Object.entries(arRisk)) {
+      out = out.split(arWord).join(RISK_WORDS[key]?.[lang] ?? arWord);
+    }
+  }
   return out;
 }
 
 function normalizeMoneyAmount(value: string, lang: Lang): string {
+  const trimmed = value.trim();
+  if (/^\d[\d.,]*$/.test(trimmed)) return `${normalizeAmountToken(trimmed)} €`;
   return normalizeDisplayText(value, lang);
 }
 
@@ -2965,23 +3028,23 @@ function reportText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = 
     ...r.keyFacts.map((f) => `- ${labeledText(localizeResultLabel(f.label, lang), normalizeDisplayText(localizeKnownResultValue(f.value, lang), lang))}`),
     "",
     `## ${t.finance}`,
-    ...r.financialFindings.map((f) => `- ${localizeKnownResultValue(f.title, lang)}${f.amount ? ` (${f.amount})` : ""}: ${f.detail}`),
+    ...r.financialFindings.map((f) => `- ${localizeResultLabel(f.title, lang)}${f.amount ? ` (${normalizeMoneyAmount(f.amount, lang)})` : ""}: ${normalizeDisplayText(f.detail, lang)}`),
     "",
     `## ${t.legal}`,
     ...r.legalRisks.map(
-      (x) => `- [${t.severity[x.severity]}] ${localizeKnownResultValue(x.title, lang)}: ${x.detail}${x.clauseQuote ? `\n  "${x.clauseQuote}"` : ""}`,
+      (x) => `- [${t.severity[x.severity]}] ${localizeResultLabel(x.title, lang)}: ${normalizeDisplayText(x.detail, lang)}${x.clauseQuote ? `\n  "${x.clauseQuote}"` : ""}`,
     ),
     "",
     `## ${t.actions}`,
     ...r.suggestedActions.map(
-      (a) => `- [${t.priority[a.priority]}] ${localizeKnownResultValue(a.title, lang)}: ${a.detail}${a.dueHint ? ` (${localizeKnownResultValue(a.dueHint, lang)})` : ""}`,
+      (a) => `- [${t.priority[a.priority]}] ${localizeResultLabel(a.title, lang)}: ${normalizeDisplayText(a.detail, lang)}${a.dueHint ? ` (${normalizeDisplayText(localizeKnownResultValue(a.dueHint, lang), lang)})` : ""}`,
     ),
     "",
     `## ${t.resultDeadlines}`,
-    ...r.deadlines.map((d) => `- ${localizeKnownResultValue(d.title, lang)}: ${d.dueDate ? fmtDate(lang, d.dueDate) : ""} — ${normalizeDisplayText(d.detail, lang)}`),
+    ...r.deadlines.map((d) => `- ${localizeResultLabel(d.title, lang)}: ${d.dueDate ? fmtDate(lang, d.dueDate) : ""} — ${normalizeDisplayText(d.detail, lang)}`),
     "",
     `## ${t.openQ}`,
-    ...r.openQuestions.map((q) => `- ${q}`),
+    ...r.openQuestions.map((q) => `- ${normalizeDisplayText(q, lang)}`),
     "",
     t.disclaimer,
   ];
@@ -3165,6 +3228,7 @@ export function App() {
   }, [aiConsent]);
   const [assistantMessages, setAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
   const [archivedAssistantMessages, setArchivedAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
+  const [archiveConfirm, setArchiveConfirm] = useState<{ question: string; answer: string; sourceQuote: string | null }[] | null>(null);
   useEffect(() => {
     setAssistantError("");
     setAssistantMessages([]);
@@ -3670,8 +3734,9 @@ export function App() {
       ...assistantMessages,
     ];
     if (current && previousConversation.length > 0) {
-      if (!window.confirm(ASSISTANT_ARCHIVE_TEXT[lang].confirm)) return;
-      setArchivedAssistantMessages(previousConversation);
+      // In-page dialog (not window.confirm): testable, styled, localized.
+      setArchiveConfirm(previousConversation);
+      return;
     }
     analyze.mutate(lang);
   }
@@ -3772,6 +3837,35 @@ export function App() {
   return (
     <div dir={t.dir} className={`bv-app min-h-screen text-[var(--text)]${animeMode ? " bv-anime" : ""}`}>
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
+      {archiveConfirm !== null && (
+        <div className="bv-archive-overlay" data-testid="bv-archive-confirm">
+          <div className="bv-archive-dialog" role="alertdialog" aria-modal="true" aria-label={ASSISTANT_ARCHIVE_TEXT[lang].title}>
+            <p className="bv-archive-dialog-text">{ASSISTANT_ARCHIVE_TEXT[lang].confirm}</p>
+            <div className="bv-archive-dialog-actions">
+              <button
+                type="button"
+                data-testid="bv-archive-continue"
+                className="bv-archive-continue"
+                onClick={() => {
+                  setArchivedAssistantMessages(archiveConfirm);
+                  setArchiveConfirm(null);
+                  analyze.mutate(lang);
+                }}
+              >
+                {ASSISTANT_ARCHIVE_TEXT[lang].continueBtn}
+              </button>
+              <button
+                type="button"
+                data-testid="bv-archive-cancel"
+                className="bv-archive-cancel"
+                onClick={() => setArchiveConfirm(null)}
+              >
+                {ASSISTANT_ARCHIVE_TEXT[lang].cancelBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <header className={`bv-topbar${barCompact ? " is-compact" : ""}`}>
         <div className="bv-topbar-inner">
@@ -4818,7 +4912,7 @@ export function App() {
                         {t.scamVerdicts[scamResult.verdict]}
                       </span>
                       <span className="text-sm font-semibold tabular-nums text-[var(--dim)]">
-                        <bdi>{labeledText(t.scamScore, `${scamResult.score}%`)}</bdi>
+                        <bdi>{t.scamScore}: <span dir="ltr" className="bv-percent">{scamResult.score}%</span></bdi>
                       </span>
                     </p>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--accent-soft)]" role="img" aria-label={`${t.scamScore}: ${scamResult.score}%`}>
@@ -6133,7 +6227,7 @@ function ResultView({
           {r.financialFindings.map((f, i) => (
             <li key={i} className="rounded-lg border border-[var(--border)] p-3">
               <p className="flex flex-wrap items-baseline gap-2 font-bold">
-                <bdi>{localizeKnownResultValue(f.title, lang)}</bdi>
+                <bdi>{localizeResultLabel(f.title, lang)}</bdi>
                 {f.amount && <bdi dir="ltr" className="bv-money ms-auto tabular-nums text-[var(--accent)]">{normalizeMoneyAmount(f.amount, lang)}</bdi>}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(f.detail, lang)}</bdi></p>
@@ -6155,7 +6249,7 @@ function ResultView({
             <li key={i} className="rounded-lg border p-3" style={{ borderColor: riskColor(x.severity) }}>
               <p className="flex flex-wrap items-baseline gap-2 font-bold">
                 <AlertTriangle size={15} color={riskColor(x.severity)} aria-hidden />
-                <bdi>{localizeKnownResultValue(x.title, lang)}</bdi>
+                <bdi>{localizeResultLabel(x.title, lang)}</bdi>
                 <span className="ms-auto rounded-full px-2 py-0.5 text-xs font-bold" style={{ color: riskColor(x.severity), border: `1px solid ${riskColor(x.severity)}` }}>
                   {t.severity[x.severity]}
                 </span>
@@ -6197,7 +6291,7 @@ function ResultView({
                   <div className="mt-2.5">
                     <p className="flex items-baseline justify-between text-xs font-bold text-[var(--dim)]">
                       <span>{t.fairness}</span>
-                      <span className="tabular-nums">{Math.round(xray.data.fairnessScore)}%</span>
+                      <span dir="ltr" className="bv-percent tabular-nums">{Math.round(xray.data.fairnessScore)}%</span>
                     </p>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--surface)]" role="img" aria-label={`${t.fairness}: ${Math.round(xray.data.fairnessScore)}%`}>
                       <div
@@ -6266,9 +6360,9 @@ function ResultView({
               </span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-baseline gap-2 font-bold">
-                  <bdi>{localizeKnownResultValue(a.title, lang)}</bdi>
+                  <bdi>{localizeResultLabel(a.title, lang)}</bdi>
                   <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
-                    <bdi>{dotJoinedText([t.priority[a.priority], a.dueHint ? localizeKnownResultValue(a.dueHint, lang) : null])}</bdi>
+                    <bdi>{dotJoinedText([t.priority[a.priority], a.dueHint ? normalizeDisplayText(localizeKnownResultValue(a.dueHint, lang), lang) : null])}</bdi>
                   </span>
                 </span>
                 <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(a.detail, lang)}</bdi></span>
@@ -6297,7 +6391,7 @@ function ResultView({
           <ul className="mt-2 space-y-2.5">
             {r.deadlines.map((d, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-[var(--border)] p-3">
-                <span className="font-bold"><bdi>{localizeKnownResultValue(d.title, lang)}</bdi></span>
+                <span className="font-bold"><bdi>{localizeResultLabel(d.title, lang)}</bdi></span>
                 {d.dueDate && (
                   <span
                     className="rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
@@ -6389,7 +6483,7 @@ function analysisDigest(title: string, r: Result): string {
 
 function fmtMoney(lang: Lang, currency: string, value: number): string {
   const finish = (text: string) => currency === "EUR" ? normalizeDisplayText(text, lang) : text;
-  const locale = lang === "ar" ? "de-DE" : LOCALES[lang];
+  const locale = currency === "EUR" ? "de-DE" : LOCALES[lang];
   if (/^[A-Z]{3}$/.test(currency)) {
     try {
       return finish(new Intl.NumberFormat(locale, {
@@ -6586,7 +6680,7 @@ function CouncilPanel({
                               }}
                             />
                           </div>
-                          <span className="text-xs font-bold tabular-nums">{Math.round(m.concern)}%</span>
+                          <span dir="ltr" className="bv-percent text-xs font-bold tabular-nums">{Math.round(m.concern)}%</span>
                         </div>
                         <p className="mt-2 text-sm leading-relaxed">{m.verdict}</p>
                         {m.evidence.length > 0 && (
@@ -6634,7 +6728,7 @@ function CouncilPanel({
                         style={{ width: `${Math.min(100, Math.max(0, council.chief.confidence))}%` }}
                       />
                     </div>
-                    <span className="text-sm font-bold tabular-nums">{Math.round(council.chief.confidence)}%</span>
+                    <span dir="ltr" className="bv-percent text-sm font-bold tabular-nums">{Math.round(council.chief.confidence)}%</span>
                   </div>
                   <p className="mt-3 text-sm leading-relaxed">{council.chief.reasoning}</p>
                   <p className="mt-4 font-bold text-[var(--accent)]">{t.topMoves}</p>

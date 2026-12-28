@@ -38,8 +38,8 @@ test("known result enums localize exactly and free-text language is disclosed", 
   assert.match(app, /"finance", "financial", "finance center"/);
   assert.match(app, /"low", "منخفضة"/);
   assert.match(app, /function localizeKnownResultValue\(value: string, lang: Lang\)/);
-  assert.match(app, /localizeKnownResultValue\(f\.title, lang\)/);
-  assert.match(app, /localizeKnownResultValue\(x\.title, lang\)/);
+  assert.match(app, /localizeResultLabel\(f\.title, lang\)/);
+  assert.match(app, /localizeResultLabel\(x\.title, lang\)/);
   assert.match(app, /localizeKnownResultValue\(a\.title, lang\)/);
   assert.match(app, /localizeKnownResultValue\(d\.title, lang\)/);
   assert.equal((app.match(/resultLanguageNote: "/g) ?? []).length, 6);

@@ -25,8 +25,8 @@ const LOCALE: Record<Lang, string> = {
 };
 function fmtMoney(cents: number, currency: string, lang: Lang): string {
   try {
-    const text = new Intl.NumberFormat(lang === "ar" ? "de-DE" : LOCALE[lang], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
-    return currency === "EUR" ? text.replace(/€\s*([\d.,]+)/, "$1 €").replace(/([\d.,]+)€/, "$1 €") : text;
+    const text = new Intl.NumberFormat(currency === "EUR" ? "de-DE" : LOCALE[lang], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+    return currency === "EUR" ? text.replace(/\u00a0/g, " ") : text;
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }

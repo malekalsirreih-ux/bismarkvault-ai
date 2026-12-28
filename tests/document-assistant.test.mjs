@@ -99,12 +99,13 @@ test("assistant answers current document with verified source quote", async () =
   assert.match(JSON.stringify(lastPayload), /execute no actions|executes no action|never claim/i);
 });
 
-test("assistant strips invented source quotes", async () => {
+test("assistant strips invented quotes and falls back to verbatim line", async () => {
   mode = "invented-quote";
   const { status, body } = await ask();
   assert.equal(status, 200);
-  assert.equal(body.result.sourceQuote, null);
-  assert.equal(body.result.sourceVerified, false);
+  // Invented quote is never shown; the real supporting line is quoted instead.
+  assert.equal(body.result.sourceQuote, "Zahlbar bis: 15. Januar 2027");
+  assert.equal(body.result.sourceVerified, true);
 });
 
 test("assistant bounds question and context before provider", async () => {

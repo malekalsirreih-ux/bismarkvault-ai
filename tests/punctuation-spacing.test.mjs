@@ -45,7 +45,7 @@ test("result, assistant, rating and deadline surfaces use single spaced strings"
   assert.match(app, /labeledText\(t\.riskScore, t\.riskLevels\[item\.overallRisk\]\)/);
   assert.match(app, /dotJoinedText\(\[LANG_NAMES\[f\.language\], t\.countries\[f\.country\]/);
   assert.match(app, /dotJoinedText\(\[item\.amount, item\.period\]\)/);
-  assert.match(app, /labeledText\(t\.scamScore, `\$\{scamResult\.score\}%`\)/);
+  assert.match(app, /bv-percent\">\{scamResult\.score\}%/);
   // Assistant Q/A and source quote are direction-isolated single strings
   assert.match(app, /bv-german-quote.*m\.sourceQuote/);
   assert.match(app, /renderIsolatedText\(m\.answer, lang\)/);

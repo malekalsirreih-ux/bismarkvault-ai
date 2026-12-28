@@ -10,7 +10,7 @@ const css = readFileSync(new URL("../client/src/theme.css", import.meta.url), "u
 
 test("amounts and percentages use one display convention", () => {
   assert.match(app, /function normalizeDisplayText/);
-  assert.match(app, /450\.00 €/);
+  assert.match(app, /450,00 €/);
   assert.doesNotMatch(app, /€450\.00/);
   assert.match(app, /normalizeMoneyAmount\(f\.amount, lang\)/);
   assert.match(shield, /\$1 €/);
@@ -52,7 +52,7 @@ test("short scam text gives a translated error instead of silent disable", () =>
 
 test("re-analysis warns and keeps the assistant conversation archived", () => {
   assert.match(app, /ASSISTANT_ARCHIVE_TEXT/);
-  assert.match(app, /window\.confirm\(ASSISTANT_ARCHIVE_TEXT\[lang\]\.confirm\)/);
-  assert.match(app, /setArchivedAssistantMessages\(previousConversation\)/);
+  assert.match(app, /bv-archive-confirm/);
+  assert.match(app, /setArchivedAssistantMessages\(archiveConfirm\)/);
   assert.match(app, /bv-assistant-archive/);
 });

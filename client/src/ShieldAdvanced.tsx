@@ -840,9 +840,10 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const t = S[lang];
   const queryClient = useQueryClient();
   const money = useMemo(() => ({
-    format: (value: number) => new Intl.NumberFormat(lang === "ar" ? "de-DE" : lang, {
+    // One amount shape in every language: 1.480,00 € (regular space).
+    format: (value: number) => new Intl.NumberFormat("de-DE", {
       style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2,
-    }).format(value).replace(/€\s*([\d.,]+)/, "$1 €").replace(/([\d.,]+)€/, "$1 €"),
+    }).format(value).replace(/\u00a0/g, " "),
   }), [lang]);
   const dateFmt = useMemo(() => ({
     format: (value: Date) => {
@@ -1039,7 +1040,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
               {t.idAreas.map((area, i) => (
                 <li key={area} className="bv-identity-area flex items-center gap-2 text-xs">
                   <span className="bv-area-label font-semibold">{area}</span>
-                  <span className="bv-risk-track h-2.5 flex-1 overflow-hidden rounded-full" dir="ltr" role="img" aria-label={`${area}: ${areaRisk[i] ?? 0}%`}>
+                  <span className={`bv-risk-track h-2.5 flex-1 overflow-hidden rounded-full${(areaRisk[i] ?? 0) === 0 ? " is-empty" : ""}`} dir="ltr" role="img" aria-label={`${area}: ${areaRisk[i] ?? 0}%`}>
                     <span className={`bv-risk-fill block h-full rounded-full ${(areaRisk[i] ?? 0) >= 60 ? "is-high" : (areaRisk[i] ?? 0) >= 30 ? "is-medium" : "is-low"}`}
                       style={{ width: `${Math.min(100, Math.max(0, areaRisk[i] ?? 0))}%` }} />
                   </span>
@@ -1155,7 +1156,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${SEV_STYLE[item.severity]}`}>{t.severity[item.severity]}</span>
               </p>
               <h4 className="mt-2 text-base font-bold leading-snug">{item.title}</h4>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{item.summary.replace(/€\s*([\d.,]+)/g, "$1 €").replace(/([\d.,]+)\s*(?:EUR|يورو)\b/g, "$1 €").replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%")}</p>
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{item.summary.replace(/\u00a0/g, " ").replace(/€\s*([\d.,]+)/g, "$1 €").replace(/(\d[\d.,]*)€/g, "$1 €").replace(/([\d.,]+)\s*(?:EUR|يورو)\b/g, "$1 €").replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%")}</p>
               <p className="mt-3 rounded-xl bg-[var(--surface)] p-2.5 text-sm leading-relaxed">
                 <strong>{t.weatherAction}:</strong> {item.action}
               </p>
