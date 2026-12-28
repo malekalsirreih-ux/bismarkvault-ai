@@ -1035,7 +1035,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
             <ul className="mt-2 space-y-1.5">
               {t.idAreas.map((area, i) => (
                 <li key={area} className="flex items-center gap-2 text-xs">
-                  <span className="w-32 shrink-0 truncate font-semibold">{area}</span>
+                  <span className="bv-area-label w-40 shrink-0 font-semibold">{area}</span>
                   <span className="bv-risk-track h-2.5 flex-1 overflow-hidden rounded-full" dir="ltr" role="img" aria-label={`${area}: ${areaRisk[i] ?? 0}%`}>
                     <span className={`bv-risk-fill block h-full rounded-full ${(areaRisk[i] ?? 0) >= 60 ? "is-high" : (areaRisk[i] ?? 0) >= 30 ? "is-medium" : "is-low"}`}
                       style={{ width: `${Math.min(100, Math.max(0, areaRisk[i] ?? 0))}%` }} />
@@ -1148,7 +1148,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
           {weatherItems.map((item) => (
             <article key={item.category} className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4">
               <p className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wide text-[var(--accent)]">{t.categories[item.category]}</span>
+                <span className="bv-threat-category text-xs font-bold uppercase tracking-wide">{t.categories[item.category]}</span>
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${SEV_STYLE[item.severity]}`}>{t.severity[item.severity]}</span>
               </p>
               <h4 className="mt-2 text-base font-bold leading-snug">{item.title}</h4>

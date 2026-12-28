@@ -951,7 +951,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
   };
 
   return (
-    <div dir={dir} className="py-6">
+    <div dir={dir} className="bv-shield-page py-6">
       {/* Header */}
       <section className="bv-hero text-center">
         <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">

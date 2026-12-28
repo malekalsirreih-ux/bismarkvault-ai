@@ -120,7 +120,7 @@ test("storm content overlays the artwork inside the first screen", () => {
 });
 
 test("delay-cost seal month unit is translated in all six languages", () => {
-  for (const unit of ['perMonth: "/ شهر"', 'perMonth: "/ month"', 'perMonth: "/ Monat"', 'perMonth: "/ mes"', 'perMonth: "/ mois"', 'perMonth: "/ ay"']) {
+  for (const unit of ['perMonth: "كل شهر"', 'perMonth: "/ month"', 'perMonth: "/ Monat"', 'perMonth: "/ mes"', 'perMonth: "/ mois"', 'perMonth: "/ ay"']) {
     assert.ok(app.includes(unit), unit);
   }
   assert.doesNotMatch(app, /\+5% \/ Monat/);
@@ -146,7 +146,7 @@ test("storm artwork cannot hide hero content behind it", () => {
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-hero-grid \{[\s\S]*position: relative; z-index: 2;/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero-copy,\s*\.bv-app\.bv-anime \.bv-storm-seals \{[\s\S]*position: relative; z-index: 3;/);
   assert.match(css, /#000 128px, #000 calc\(100% - 128px\)/);
-  assert.equal(app.match(/<bdi dir=\"ltr\">\+5%<\/bdi>/g)?.length, 2);
+  assert.equal(app.match(/<span dir="ltr">\+5%<\/span>/g)?.length, 2);
 });
 
 test("helmet stays inside hero, seals are buttons, no internal Preview note", async () => {

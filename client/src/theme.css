@@ -4192,3 +4192,91 @@ blockquote, .bv-proof-line, .bv-hero-doc-line {
   [dir="rtl"] .bv-app:not(.bv-anime) .bv-hero h1 { font-size:32px !important; max-width:24ch !important; }
   .bv-footer-cols { grid-template-columns:1fr !important; gap:14px !important; }
 }
+
+/* === Preview repair 28 Dec 2026 (293fb55 six defects) ===
+   Shield dark-complete in Storm; opaque header + scroll offset;
+   no white strip/gap on section switch; labels unclipped/readable;
+   bidi percent; camera message cleared in App on switch. */
+/* 1) Storm Shield: outer container dark too, gold headings on dark. */
+.bv-app.bv-anime .bv-shield-page {
+  background:linear-gradient(180deg,#05070d,#0a0d18 40%,#05070d) !important;
+  color:#f7f2e4 !important; border-radius:24px;
+  padding-inline:clamp(10px,2vw,22px);
+}
+.bv-app.bv-anime .bv-shield-page .bv-hero {
+  background:transparent !important; color:#f7f2e4 !important;
+}
+.bv-app.bv-anime .bv-shield-page h2,
+.bv-app.bv-anime .bv-shield-page h3,
+.bv-app.bv-anime .bv-shield-page h4 { color:#ffffff !important; }
+.bv-app.bv-anime .bv-shield-page section {
+  background-color:#10141f !important; color:#f7f2e4 !important;
+  border-color:rgba(243,210,122,.38) !important;
+}
+.bv-app.bv-anime .bv-shield-page .text-\[var\(--accent\)\] { color:#f3d27a !important; }
+.bv-app.bv-anime .bv-shield-page .text-\[var\(--dim\)\] { color:#e2d9bd !important; }
+.bv-app:not(.bv-anime) .bv-shield-page { background:transparent; color:var(--text); }
+/* 2) Header fully opaque both modes; enough scroll offset; scene
+   index below header, never clipped. */
+.bv-topbar, .bv-topbar.is-compact {
+  background:var(--bg) !important; opacity:1 !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.18) !important;
+}
+.bv-app.bv-anime .bv-topbar, .bv-app.bv-anime .bv-topbar.is-compact {
+  background:#05070d !important; border:1px solid rgba(243,210,122,.45) !important;
+}
+html { scroll-padding-top:176px !important; }
+.bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+.bv-result-anchor, #bv-assistant, .bv-scene-index { scroll-margin-top:176px !important; }
+@media (max-width:900px) {
+  html { scroll-padding-top:152px !important; }
+  .bv-main [id], .bv-main [data-guide], .bv-main section, .bv-main h2, .bv-main h3,
+  .bv-result-anchor, #bv-assistant, .bv-scene-index { scroll-margin-top:152px !important; }
+}
+.bv-scene { overflow:visible !important; }
+.bv-scene-index {
+  position:relative !important; z-index:1 !important;
+  margin-top:10px !important; overflow:visible !important;
+}
+/* 3) Section switch: no white strip / large gap before Shield or
+   footer; main follows mode background end to end. */
+.bv-main { background:var(--bg) !important; padding-bottom:28px !important; }
+.bv-app.bv-anime .bv-main { background:#05070d !important; }
+.bv-shield-page { margin-top:0 !important; }
+.bv-shield-page > .bv-hero { margin-top:0 !important; padding-top:18px !important; }
+.bv-footer { margin-top:8px !important; }
+/* 4) Labels unclipped and readable. */
+.bv-area-label {
+  white-space:normal !important; overflow:visible !important;
+  text-overflow:clip !important; overflow-wrap:break-word; line-height:1.45;
+}
+.bv-threat-category { color:var(--accent) !important; }
+.bv-app.bv-anime .bv-threat-category { color:#f3d27a !important; }
+.bv-options > summary {
+  white-space:normal !important; overflow:visible !important;
+  overflow-wrap:break-word; line-height:1.5; min-height:44px;
+  color:var(--accent) !important;
+}
+.bv-proof-reset {
+  white-space:normal !important; overflow:visible !important;
+  overflow-wrap:break-word; line-height:1.45; min-height:44px;
+  background:var(--surface) !important; color:var(--text) !important;
+  border:1px solid var(--border) !important;
+}
+.bv-app.bv-anime .bv-proof-reset { background:#171c2a !important; color:#f7f2e4 !important; }
+/* Disabled buttons: neutral grey/gold, never pale pink, both modes. */
+.bv-app button:disabled {
+  background:#e8e2d2 !important; color:#5c5546 !important;
+  border-color:#cfc4a8 !important; opacity:1 !important;
+  filter:grayscale(.55) !important; cursor:not-allowed !important;
+}
+.bv-app.bv-anime button:disabled {
+  background:#232a3d !important; color:#a99f83 !important;
+  border-color:#4a3f22 !important;
+}
+.bv-assistant-submit:disabled { background:#e8e2d2 !important; color:#5c5546 !important; }
+.bv-app.bv-anime .bv-assistant-submit:disabled { background:#232a3d !important; color:#a99f83 !important; }
+/* 5) Bidi percent + Arabic suffix stays in reading order. */
+.bv-storm-seals strong, .bv-hero-chip strong { unicode-bidi:isolate; }
+.bv-storm-seals strong bdi, .bv-hero-chip strong bdi { unicode-bidi:isolate; }

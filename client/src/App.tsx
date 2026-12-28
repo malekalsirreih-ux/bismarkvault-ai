@@ -309,7 +309,7 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
 
 /* Storm Dragon direction approved by Malek: Preview default, Formal remains available. */
 const ANIME_TEXT: Record<Lang, { label: string; formal: string; anime: string; guardian: string; protectedDoc: string; control: string; yours: string; emergency: string; emergencySub: string; stop: string; perMonth: string }> = {
-  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "تنين العاصفة", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", control: "السيطرة", yours: "لك", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة", perMonth: "/ شهر" },
+  ar: { label: "مظهر الصفحة", formal: "رسمي", anime: "تنين العاصفة", guardian: "بيسمارك الحارس", protectedDoc: "مستند محمي", control: "السيطرة", yours: "لك", emergency: "إيقاف طارئ", emergencySub: "أوقف إجراءات الذكاء فورًا. أنت من يمسك الفرامل.", stop: "افتح مركز السيطرة", perMonth: "كل شهر" },
   en: { label: "Page style", formal: "Formal", anime: "Storm Dragon", guardian: "Bismarck, the guardian", protectedDoc: "Protected document", control: "Control", yours: "Yours", emergency: "Emergency stop", emergencySub: "Pause AI actions instantly. You hold the brake.", stop: "Open Control Center", perMonth: "/ month" },
   de: { label: "Seitenstil", formal: "Formell", anime: "Sturmdrache", guardian: "Bismarck, der Wächter", protectedDoc: "Geschütztes Dokument", control: "Kontrolle", yours: "Ihre", emergency: "Notstopp", emergencySub: "KI-Aktionen sofort pausieren. Sie halten die Bremse.", stop: "Kontrollzentrum öffnen", perMonth: "/ Monat" },
   es: { label: "Estilo de página", formal: "Formal", anime: "Dragón de tormenta", guardian: "Bismarck, el guardián", protectedDoc: "Documento protegido", control: "Control", yours: "Tuyo", emergency: "Parada de emergencia", emergencySub: "Pausa las acciones de IA al instante. Tú tienes el freno.", stop: "Abrir centro de control", perMonth: "/ mes" },
@@ -3009,7 +3009,11 @@ export function App() {
       });
       return;
     }
-    window.scrollTo({ top: 0, behavior: "auto" });
+    const toTop = () => window.scrollTo({ top: 0, behavior: "auto" });
+    toTop();
+    const raf = requestAnimationFrame(() => requestAnimationFrame(toTop));
+    const timer = window.setTimeout(toTop, 380);
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(timer); };
   }, [view]);
   function goAnalyze() {
     if (view === "analyze") {
@@ -3054,6 +3058,7 @@ export function App() {
   const [image, setImage] = useState<{ dataBase64: string; mimeType: string; preview: string; name: string } | null>(null);
   const [formError, setFormError] = useState("");
   const [cameraMsg, setCameraMsg] = useState<"" | "opening" | "cancelled" | "failed">("");
+  useEffect(() => { setCameraMsg(""); }, [lang, animeMode, view]);
   const cameraTimerRef = useRef<number | null>(null);
   const [current, setCurrent] = useState<{ id: number | null; title: string; result: Result; sourceText: string; resultLanguage: Lang } | null>(null);
   useEffect(() => {
@@ -3804,7 +3809,7 @@ export function App() {
                     {[
                       { label: PROOF[lang].items[0]?.[0], value: <strong dir="ltr">450,00 €</strong>, action: () => goToProofFinding(0) },
                       { label: PROOF[lang].items[1]?.[0], value: <strong dir="ltr">15.01.2027</strong>, action: () => goToProofFinding(1) },
-                      { label: PROOF[lang].items[2]?.[0], value: <strong><bdi dir="ltr">+5%</bdi> <bdi>{ANIME_TEXT[lang].perMonth}</bdi></strong>, action: () => goToProofFinding(2) },
+                      { label: PROOF[lang].items[2]?.[0], value: <strong><bdi><span dir="ltr">+5%</span> {ANIME_TEXT[lang].perMonth}</bdi></strong>, action: () => goToProofFinding(2) },
                       { label: ANIME_TEXT[lang].control, value: <strong>{ANIME_TEXT[lang].yours}</strong>, action: () => setView("control") },
                     ].map((seal) => (
                       <button key={seal.label} type="button" className="bv-storm-seal" onClick={seal.action} aria-label={`${seal.label} — ${PROOF[lang].see}`}>
@@ -3853,7 +3858,7 @@ export function App() {
                   </div>
                   <div className="bv-hero-chip bv-hero-chip-c">
                     <small>{PROOF[lang].items[2]?.[0]}</small>
-                    <strong><bdi dir="ltr">+5%</bdi> <bdi>{ANIME_TEXT[lang].perMonth}</bdi></strong>
+                    <strong><bdi><span dir="ltr">+5%</span> {ANIME_TEXT[lang].perMonth}</bdi></strong>
                   </div>
                 </div>
               </div>
