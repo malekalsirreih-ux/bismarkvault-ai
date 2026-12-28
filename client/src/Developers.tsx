@@ -347,7 +347,7 @@ const EXAMPLE_RES = `{
   "detectedType": "contract",
   "overallRisk": "high",
   "summary": "…",
-  "keyFacts": [{ "label": "Monthly fee", "value": "49.90 EUR" }],
+  "keyFacts": [{ "label": "Monthly fee", "value": "49,90 €" }],
   "legalRisks": [{ "title": "Auto-renewal", "severity": "high" }],
   "deadlines": [{ "title": "Cancel by", "dueDate": "2027-09-30" }],
   "suggestedActions": [{ "title": "…", "priority": "now" }]

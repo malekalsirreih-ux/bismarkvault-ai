@@ -46,7 +46,7 @@ test("known result enums localize exactly and free-text language is disclosed", 
   assert.match(app, /resultLanguage !== lang/);
   assert.match(app, /resultLanguage: data\.analysis\?\.language \?\? analysisLanguage/);
   assert.match(app, /resultLanguage: a\.language/);
-  assert.match(app, /<bdi>\{r\.summary\}<\/bdi>/);
+  assert.match(app, /renderIsolatedText\(r\.summary, lang\)/);
 });
 
 test("saving optional line is visible outside folded options in six languages", () => {
@@ -99,7 +99,7 @@ test("language switching alone preserves analysis consent in both directions", (
   assert.match(app, /const aiConsent = useAiConsent\(\);/);
   assert.match(app, /const assistantConsent = aiConsent;/);
   assert.doesNotMatch(app, /setAiConsent\(false\)/);
-  assert.match(app, /disabled=\{scamMut\.isPending \|\| scamText\.trim\(\)\.length < 10 \|\| !aiConsent\}/);
+  assert.match(app, /disabled=\{scamMut\.isPending \|\| !scamText\.trim\(\) \|\| !aiConsent\}/);
 });
 
 test("character counter keeps a space and correct singular/plural in six languages", () => {

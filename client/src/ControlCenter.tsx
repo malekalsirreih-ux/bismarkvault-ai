@@ -586,16 +586,12 @@ const tr: Strings = {
 };
 
 const S: Record<Lang, Strings> = { ar, en, de, es, fr, tr };
-const LOCALE: Record<Lang, string> = {
-  ar: "ar-EG-u-nu-latn", en: "en-GB", de: "de-DE", es: "es-ES", fr: "fr-FR", tr: "tr-TR",
-};
 
-function fmtTime(iso: string, lang: Lang): string {
+function fmtTime(iso: string, _lang: Lang): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(LOCALE[lang], {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-  }).format(d);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function Switch({

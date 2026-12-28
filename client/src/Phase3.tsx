@@ -26,16 +26,18 @@ const LOCALE: Record<Lang, string> = {
 };
 function fmtMoney(cents: number, currency: string, lang: Lang): string {
   try {
-    return new Intl.NumberFormat(lang === "ar" ? "de-DE" : LOCALE[lang], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+    const text = new Intl.NumberFormat(lang === "ar" ? "de-DE" : LOCALE[lang], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+    return currency === "EUR" ? text.replace(/€\s*([\d.,]+)/, "$1 €").replace(/([\d.,]+)€/, "$1 €") : text;
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }
 }
-function fmtDate(iso: string | null, lang: Lang): string {
+function fmtDate(iso: string | null, _lang: Lang): string {
   if (!iso) return "—";
   const d = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", year: "numeric" }).format(d);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 function daysUntil(iso: string | null): number | null {
   if (!iso) return null;

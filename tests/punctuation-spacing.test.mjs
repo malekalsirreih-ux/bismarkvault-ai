@@ -47,8 +47,8 @@ test("result, assistant, rating and deadline surfaces use single spaced strings"
   assert.match(app, /dotJoinedText\(\[item\.amount, item\.period\]\)/);
   assert.match(app, /labeledText\(t\.scamScore, `\$\{scamResult\.score\}%`\)/);
   // Assistant Q/A and source quote are direction-isolated single strings
-  assert.match(app, /<bdi>\{`“\$\{m\.sourceQuote\}”`\}<\/bdi>/);
-  assert.match(app, /<bdi>\{m\.answer\}<\/bdi>/);
+  assert.match(app, /bv-german-quote.*m\.sourceQuote/);
+  assert.match(app, /renderIsolatedText\(m\.answer, lang\)/);
   // Deadline alert line is one dot-joined string
   assert.match(app, /<bdi>\{dotJoinedText\(\[\n\s+`\$\{d\.title\} — /);
 });

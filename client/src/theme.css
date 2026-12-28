@@ -4412,3 +4412,8 @@ html { scroll-padding-top:84px !important; }
 .bv-identity-area .bv-area-label{min-width:0;overflow-wrap:anywhere}
 .bv-identity-area .bv-risk-track{min-width:0}
 @media (max-width:480px){.bv-identity-area{grid-template-columns:minmax(5.5rem,7.5rem) minmax(0,1fr) 2.25rem}}
+
+/* Preview repair 0eecd7d: isolated German/IBAN and scam text direction. */
+.bv-scam-text { unicode-bidi: plaintext; text-align: start; overflow-wrap: normal; }
+.bv-iban { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.bv-german-quote { direction: ltr; unicode-bidi: isolate; }

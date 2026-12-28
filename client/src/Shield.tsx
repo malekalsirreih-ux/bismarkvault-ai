@@ -167,7 +167,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     roadmapTitle: "خارطة الطريق إلى جهاز حقيقي في بيتك",
     roadmap: [
       { title: "الآن: هذا المركز", detail: "أدوات تعمل اليوم في المتصفح: فحص روابط وكلمات مرور ونقاط حماية ومحاكاة تعليمية." },
-      { title: "الخطوة 1: جهاز صغير", detail: "حاسوب مصغّر مستعمل بمنفذي شبكة بنحو 100–200 يورو يوضع بين الراوتر وشبكتك." },
+      { title: "الخطوة 1: جهاز صغير", detail: "حاسوب مصغّر مستعمل بمنفذي شبكة بنحو 100–200 € يوضع بين الراوتر وشبكتك." },
       { title: "الخطوة 2: برمجيات مفتوحة مجرّبة", detail: "OPNsense جدارًا ناريًا، وPi-hole لحجب الإعلانات والنطاقات الخبيثة، وSuricata لكشف التسلل." },
       { title: "الخطوة 3: طبقة الذكاء", detail: "الوكيل يقرأ سجلات الشبكة ويشرحها بلغتك: «هاتف ابنك يتصل بخادم مشبوه، هل أحجبه؟» مع تنبيهات للهاتف." },
       { title: "الخطوة 4: تشفير ما بعد الكم", detail: "حماية الاتصالات الحساسة من فكّ مستقبلي، ومفتوح المصدر وغير ربحي كأخيه BismarkVault." },
@@ -292,7 +292,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     roadmapTitle: "Roadmap to a real device in your home",
     roadmap: [
       { title: "Now: this center", detail: "Tools that work today in the browser: link and password checks, security score, educational simulations." },
-      { title: "Step 1: a small device", detail: "A used mini-PC with two network ports, about €100–200, placed between your router and your network." },
+      { title: "Step 1: a small device", detail: "A used mini-PC with two network ports, about 100–200 €, placed between your router and your network." },
       { title: "Step 2: proven open-source software", detail: "OPNsense as the firewall, Pi-hole to block ads and malicious domains, Suricata for intrusion detection." },
       { title: "Step 3: the AI layer", detail: "The agent reads network logs and explains them in your language: “Your son's phone is contacting a suspicious server — shall I block it?” with phone alerts." },
       { title: "Step 4: post-quantum encryption", detail: "Protecting sensitive connections from future decryption; open-source and non-profit like its sibling BismarkVault." },

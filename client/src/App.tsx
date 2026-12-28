@@ -151,7 +151,7 @@ const PROOF: Record<Lang, {
     items: [
       ["المبلغ المطلوب", "ستدفع 450,00 € إن قبلت هذه الفاتورة.", "ثقة عالية — الرقم مكتوب صراحة في النص."],
       ["آخر موعد للدفع", "المهلة تنتهي في 15 يناير 2027؛ ضع تذكيرًا قبلها.", "ثقة عالية — التاريخ مذكور مباشرة."],
-      ["كلفة التأخير", "التأخير قد يضيف 5٪ كل شهر، أي نحو 60٪ سنويًا قبل أي رسوم أخرى.", "ثقة متوسطة — الشرط واضح، لكن مشروعيته تحتاج مراجعة مختص."],
+      ["كلفة التأخير", "التأخير قد يضيف 5% كل شهر، أي نحو 60% سنويًا قبل أي رسوم أخرى.", "ثقة متوسطة — الشرط واضح، لكن مشروعيته تحتاج مراجعة مختص."],
     ],
   },
   en: {
@@ -160,7 +160,7 @@ const PROOF: Record<Lang, {
     reset: "Undo selection", use: "Try this example in analysis", see: "See the example",
     limit: "Helpful explanation, not legal or financial advice. Check the original and ask a professional for high risk or large amounts.",
     items: [
-      ["Amount due", "You would pay €450.00 if you accept this invoice.", "High confidence — the number is stated explicitly."],
+      ["Amount due", "You would pay 450.00 € if you accept this invoice.", "High confidence — the number is stated explicitly."],
       ["Payment deadline", "The deadline is 15 January 2027; set a reminder before it.", "High confidence — the date is stated directly."],
       ["Cost of delay", "Delay may add 5% per month, about 60% a year before other fees.", "Medium confidence — the clause is clear, but its enforceability needs professional review."],
     ],
@@ -607,7 +607,7 @@ const T = {
     negTitle: "مساعد التفاوض",
     negSub: "نقاط قوة، نص مكالمة، ورسالة تفاوض جاهزة — لخفض السعر أو تحسين الشروط أو الخروج من العقد.",
     negGoals: { reduce_price: "خفض السعر", exit_contract: "الخروج من العقد", better_terms: "تحسين الشروط" },
-    negNote: "معلومات تساعدك في التفاوض (اختياري)", negNotePh: "مثال: عميل منذ 3 سنوات، وجدت عرضًا أرخص بـ20 يورو…",
+    negNote: "معلومات تساعدك في التفاوض (اختياري)", negNotePh: "مثال: عميل منذ 3 سنوات، وجدت عرضًا أرخص بـ20 €…",
     negBtn: "جهّز التفاوض", negBusy: "جارٍ التحضير…",
     talkingPoints: "نقاط قوتك في التفاوض", phoneScript: "نص المكالمة",
     negEmail: "رسالة التفاوض", fallbackPlan: "إن رفضوا: الخطة البديلة",
@@ -647,7 +647,7 @@ const T = {
     countryLabel: "حزمة الدولة",
     countryHint: "تحدد العملة والمهل الشائعة وصيغة الرسائل.",
     countries: { de: "ألمانيا", gulf: "السعودية / الخليج", eu: "الاتحاد الأوروبي (عام)", us: "أمريكا", uk: "بريطانيا" },
-    countryDesc: { de: "يورو · اعتراض وإلغاء وبريد مسجل", gulf: "ريال/عملات خليجية · رسائل عربية وتواريخ هجرية", eu: "يورو · انسحاب 14 يومًا وحماية بيانات", us: "دولار · قانون الولاية وبريد معتمد", uk: "جنيه إسترليني · مهلة تراجع وأمين مظالم" },
+    countryDesc: { de: "€ · اعتراض وإلغاء وبريد مسجل", gulf: "ريال/عملات خليجية · رسائل عربية وتواريخ هجرية", eu: "€ · انسحاب 14 يومًا وحماية بيانات", us: "دولار · قانون الولاية وبريد معتمد", uk: "جنيه إسترليني · مهلة تراجع وأمين مظالم" },
     countryNote: "إرشاد عام وليس استشارة قانونية. تحقق من المهل المهمة لدى مختص محلي.",
     tourBtn: "جولة إرشادية", tourSkip: "تخطَّ الجولة", tourNext: "التالي", tourBack: "السابق", tourDone: "ابدأ الاستخدام",
     tourSteps: [
@@ -818,7 +818,7 @@ const T = {
     negTitle: "Negotiation helper",
     negSub: "From this analysis: negotiation talking points, a polite phone script, and a ready negotiation email in your country pack language — to cut the price, improve terms, or exit the contract.",
     negGoals: { reduce_price: "Reduce price", exit_contract: "Exit contract", better_terms: "Better terms" },
-    negNote: "Facts that help your negotiation (optional)", negNotePh: "e.g. customer for 3 years, found an offer 20 EUR cheaper…",
+    negNote: "Facts that help your negotiation (optional)", negNotePh: "e.g. customer for 3 years, found an offer 20 € cheaper…",
     negBtn: "Prepare negotiation", negBusy: "Preparing…",
     talkingPoints: "Your talking points", phoneScript: "Phone script",
     negEmail: "Negotiation email", fallbackPlan: "If they refuse: fallback plan",
@@ -858,7 +858,7 @@ const T = {
     countryLabel: "Country pack",
     countryHint: "Tailors jurisdiction, currency, typical deadlines, and letter format.",
     countries: { de: "Germany", gulf: "Saudi Arabia / Gulf", eu: "EU (generic)", us: "USA", uk: "UK" },
-    countryDesc: { de: "EUR · Widerspruch, Kündigung, Einschreiben", gulf: "SAR/Gulf currencies · Arabic letters, Hijri dates", eu: "EUR · 14-day withdrawal, GDPR", us: "USD · state law, certified mail", uk: "GBP · cooling-off, ombudsman" },
+    countryDesc: { de: "€ · Widerspruch, Kündigung, Einschreiben", gulf: "SAR/Gulf currencies · Arabic letters, Hijri dates", eu: "€ · 14-day withdrawal, GDPR", us: "USD · state law, certified mail", uk: "GBP · cooling-off, ombudsman" },
     countryNote: "Country packs are orientation, not legal advice: local law varies and changes. Verify important deadlines with a qualified local professional or official consumer body.",
     tourBtn: "Guided tour", tourSkip: "Skip tour", tourNext: "Next", tourBack: "Back", tourDone: "Start using it",
     tourSteps: [
@@ -1069,7 +1069,7 @@ const T = {
     countryLabel: "Länderpaket",
     countryHint: "Passt Rechtsraum, Währung, typische Fristen und Briefformat an.",
     countries: { de: "Deutschland", gulf: "Saudi-Arabien / Golf", eu: "EU (allgemein)", us: "USA", uk: "Großbritannien" },
-    countryDesc: { de: "EUR · Widerspruch, Kündigung, Einschreiben", gulf: "SAR/Golfwährungen · arabische Briefe, Hidschri-Daten", eu: "EUR · 14 Tage Widerruf, DSGVO", us: "USD · Bundesstaatsrecht, Certified Mail", uk: "GBP · Widerrufsfrist, Ombudsstelle" },
+    countryDesc: { de: "€ · Widerspruch, Kündigung, Einschreiben", gulf: "SAR/Golfwährungen · arabische Briefe, Hidschri-Daten", eu: "€ · 14 Tage Widerruf, DSGVO", us: "USD · Bundesstaatsrecht, Certified Mail", uk: "GBP · Widerrufsfrist, Ombudsstelle" },
     countryNote: "Länderpakete sind Orientierung, keine Rechtsberatung: Lokales Recht unterscheidet sich und ändert sich. Wichtige Fristen bei qualifizierten Fachleuten oder offiziellen Verbraucher Stellen prüfen.",
     tourBtn: "Geführte Tour", tourSkip: "Tour überspringen", tourNext: "Weiter", tourBack: "Zurück", tourDone: "Loslegen",
     tourSteps: [
@@ -1422,7 +1422,7 @@ const T = {
       better_terms: "Mejores condiciones",
     },
     negNote: "Datos que ayudan en tu negociación (opcional)",
-    negNotePh: "p. ej., cliente desde hace 3 años, encontré una oferta 20 EUR más barata…",
+    negNotePh: "p. ej., cliente desde hace 3 años, encontré una oferta 20 € más barata…",
     negBtn: "Preparar negociación",
     negBusy: "Preparando…",
     talkingPoints: "Tus puntos clave",
@@ -1512,9 +1512,9 @@ const T = {
       uk: "Reino Unido",
     },
     countryDesc: {
-      de: "EUR · Widerspruch, Kündigung, Einschreiben",
+      de: "€ · Widerspruch, Kündigung, Einschreiben",
       gulf: "SAR/monedas del Golfo · cartas en árabe, fechas hiyríes",
-      eu: "EUR · desistimiento de 14 días, RGPD",
+      eu: "€ · desistimiento de 14 días, RGPD",
       us: "USD · ley estatal, correo certificado",
       uk: "GBP · plazo de desistimiento, defensor del consumidor",
     },
@@ -1890,7 +1890,7 @@ const T = {
       better_terms: "Meilleures conditions",
     },
     negNote: "Informations utiles pour votre négociation (facultatif)",
-    negNotePh: "par ex. client depuis 3 ans, offre trouvée 20 EUR moins chère…",
+    negNotePh: "par ex. client depuis 3 ans, offre trouvée 20 € moins chère…",
     negBtn: "Préparer la négociation",
     negBusy: "Préparation en cours…",
     talkingPoints: "Vos arguments",
@@ -1980,9 +1980,9 @@ const T = {
       uk: "Royaume-Uni",
     },
     countryDesc: {
-      de: "EUR · Widerspruch, Kündigung, Einschreiben",
+      de: "€ · Widerspruch, Kündigung, Einschreiben",
       gulf: "Devises SAR/du Golfe · lettres en arabe, dates hégiriennes",
-      eu: "EUR · rétractation de 14 jours, RGPD",
+      eu: "€ · rétractation de 14 jours, RGPD",
       us: "USD · droit des États, courrier recommandé",
       uk: "GBP · délai de rétractation, médiateur",
     },
@@ -2355,7 +2355,7 @@ const T = {
       better_terms: "Daha iyi koşullar",
     },
     negNote: "Müzakerenize yardımcı olacak bilgiler (isteğe bağlı)",
-    negNotePh: "örn. 3 yıldır müşteriyim, 20 EUR daha ucuz bir teklif buldum…",
+    negNotePh: "örn. 3 yıldır müşteriyim, 20 € daha ucuz bir teklif buldum…",
     negBtn: "Müzakereyi hazırlayın",
     negBusy: "Hazırlanıyor…",
     talkingPoints: "Konuşma noktalarınız",
@@ -2445,9 +2445,9 @@ const T = {
       uk: "Birleşik Krallık",
     },
     countryDesc: {
-      de: "EUR · Widerspruch, Kündigung, Einschreiben",
+      de: "€ · Widerspruch, Kündigung, Einschreiben",
       gulf: "SAR/Körfez para birimleri · Arapça mektuplar, Hicri tarihler",
-      eu: "EUR · 14 günlük cayma, GDPR",
+      eu: "€ · 14 günlük cayma, GDPR",
       us: "USD · eyalet hukuku, taahhütlü posta",
       uk: "GBP · cayma süresi, ombudsman",
     },
@@ -2545,7 +2545,7 @@ Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe schrif
 // number or checksum-valid account can ever be copied out of the demo.
 const SCAM_SAMPLE = `SMS von: 0000
 Sehr geehrter Kunde, Ihr Konto bei der MusterBank wurde aus Sicherheitsgründen gesperrt. Verifizieren Sie Ihre Identität innerhalb von 24 Stunden, sonst wird Ihr Konto endgültig geschlossen: http://musterbank-sicherheit-login.example.com
-Geben Sie dort Ihre PIN und eine TAN ein. Alternativ überweisen Sie 1,00 € zur Verifizierung auf IBAN DE00 0000 0000 0000 0000 00.
+Geben Sie dort Ihre PIN und eine TAN ein. Alternativ überweisen Sie 1,00 € zur Verifizierung auf IBAN DE00 0000 0000 0000 0000 00.
 Ihre MusterBank Sicherheitsabteilung`;
 
 const COMPARE_OLD = `FitLife Studios GmbH — Vertrag (alt, 2025)
@@ -2620,6 +2620,23 @@ function redactText(input: string): { masked: string; counts: Record<RedactKind,
   return { masked: out, counts, total };
 }
 
+
+const ASSISTANT_ARCHIVE_TEXT: Record<Lang, { confirm: string; title: string; note: string }> = {
+  ar: { confirm: "إعادة التحليل ستنقل محادثة المساعد الحالية إلى أرشيف ظاهر أسفل المساعد ولن تُرسل مع المستند الجديد. متابعة؟", title: "محادثة المساعد السابقة (محفوظة)", note: "حُفظت من التحليل السابق ولا تُستخدم في إجابات المستند الحالي." },
+  en: { confirm: "Re-analysing will move the current assistant conversation to a visible archive below the assistant; it will not be sent with the new document. Continue?", title: "Previous assistant conversation (kept)", note: "Kept from the previous analysis and not used for answers about the current document." },
+  de: { confirm: "Eine neue Analyse verschiebt die aktuelle Assistenten-Unterhaltung in ein sichtbares Archiv unter dem Assistenten; sie wird nicht mit dem neuen Dokument gesendet. Fortfahren?", title: "Frühere Assistenten-Unterhaltung (aufbewahrt)", note: "Aus der früheren Analyse aufbewahrt und nicht für Antworten zum aktuellen Dokument verwendet." },
+  es: { confirm: "Un nuevo análisis moverá la conversación actual del asistente a un archivo visible debajo del asistente; no se enviará con el nuevo documento. ¿Continuar?", title: "Conversación anterior del asistente (guardada)", note: "Guardada del análisis anterior y no se usa para responder sobre el documento actual." },
+  fr: { confirm: "Une nouvelle analyse déplacera la conversation actuelle de l’assistant vers une archive visible sous l’assistant ; elle ne sera pas envoyée avec le nouveau document. Continuer ?", title: "Conversation précédente de l’assistant (conservée)", note: "Conservée de l’analyse précédente et non utilisée pour les réponses sur le document actuel." },
+  tr: { confirm: "Yeniden analiz, geçerli asistan görüşmesini asistanın altında görünür bir arşive taşır; yeni belgeyle gönderilmez. Devam edilsin mi?", title: "Önceki asistan görüşmesi (saklandı)", note: "Önceki analizden saklandı ve geçerli belge hakkındaki yanıtlarda kullanılmaz." },
+};
+const SCAM_TOO_SHORT_TEXT: Record<Lang, string> = {
+  ar: "النص قصير جدًا للفحص. الصق الرسالة أو الرابط كاملًا (10 أحرف على الأقل) ثم حاول مرة أخرى.",
+  en: "The text is too short to check. Paste the full message or link (at least 10 characters) and try again.",
+  de: "Der Text ist zu kurz für eine Prüfung. Fügen Sie die vollständige Nachricht oder den Link ein (mindestens 10 Zeichen) und versuchen Sie es erneut.",
+  es: "El texto es demasiado corto para comprobarlo. Pega el mensaje o enlace completo (al menos 10 caracteres) e inténtalo de nuevo.",
+  fr: "Le texte est trop court pour être vérifié. Collez le message ou le lien complet (au moins 10 caractères) et réessayez.",
+  tr: "Metin kontrol için çok kısa. Mesajın veya bağlantının tamamını yapıştırın (en az 10 karakter) ve yeniden deneyin.",
+};
 
 const RESULT_UI_TEXT: Record<Lang, { saveOptional: string; resultLanguageNote: string }> = {
   ar: { saveOptional: "الحفظ اختياري وغير مفعّل افتراضيًا.", resultLanguageNote: "عناوين الأقسام والقيم المعروفة تتبع لغة الواجهة؛ أما نص النتيجة الحر فيبقى بلغة التحليل الأصلية." },
@@ -2746,6 +2763,58 @@ function localizeResultLabel(value: string, lang: Lang): string {
   return contained ? contained.labels[lang] : value.trim();
 }
 
+
+const PER_MONTH_TEXT: Record<Lang, string> = {
+  ar: "كل شهر", en: "per month", de: "pro Monat", es: "al mes", fr: "par mois", tr: "ayda",
+};
+const PER_YEAR_TEXT: Record<Lang, string> = {
+  ar: "سنويًا", en: "per year", de: "pro Jahr", es: "al año", fr: "par an", tr: "yılda",
+};
+
+/* One display convention everywhere a result is shown: amounts are
+   "450,00 €" (number, space, € — never €450, 450€, 450 EUR or
+   450 يورو mixed into the same result), percentages are "5%" with no
+   space and one % sign, and dates are DD.MM.YYYY. Source quotes are
+   NOT passed through this — they stay verbatim. */
+function normalizeDisplayText(value: string, lang: Lang): string {
+  if (!value) return value;
+  let out = value;
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Monat|per\s+month|al\s+mes|par\s+mois|ayda|كل\s+شهر|شهريًا)/gi, `$1% ${PER_MONTH_TEXT[lang]}`);
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Jahr|per\s+year|al\s+año|par\s+an|yılda|سنويًا)/gi, `$1% ${PER_YEAR_TEXT[lang]}`);
+  out = out.replace(/€\s*(\d[\d.,]*)/g, "$1 €");
+  out = out.replace(/(\d[\d.,]*)\s*(?:EUR|يورو)\b/g, "$1 €");
+  out = out.replace(/\b(?:EUR|يورو)\s*(\d[\d.,]*)/g, "$1 €");
+  out = out.replace(/(\d[\d.,]*)€/g, "$1 €");
+  out = out.replace(/(\d[\d.,]*)\s+€/g, "$1 €");
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*٪/g, "$1%");
+  out = out.replace(/%\s*(\d+(?:[.,]\d+)?)/g, "$1%");
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%");
+  out = out.replace(/\b(20\d{2})-(\d{2})-(\d{2})\b/g, "$3.$2.$1");
+  out = out.replace(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/g, (_m, d: string, mo: string, y: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.${y}`);
+  out = out.replace(/\b(\d)\.(\d{2})\.(20\d{2})\b/g, "0$1.$2.$3");
+  out = out.replace(/\b(\d{2})\.(\d)\.(20\d{2})\b/g, "$1.0$2.$3");
+  return out;
+}
+
+function normalizeMoneyAmount(value: string, lang: Lang): string {
+  return normalizeDisplayText(value, lang);
+}
+
+/* German quotations and IBANs inside an Arabic (or any RTL) result stay
+   LTR-isolated, and an IBAN never breaks across lines. */
+function renderIsolatedText(value: string, lang: Lang) {
+  const normalized = normalizeDisplayText(value, lang);
+  const parts = normalized.split(/(„[^“]*“|"[^"\n]*"|\b[A-Z]{2}\d{2}(?:[ \u00a0]\d{4}){2,7}(?:[ \u00a0]\d{1,3})?\b)/g);
+  return parts.map((part, i) => {
+    if (!part) return null;
+    const isIban = /^[A-Z]{2}\d{2}/.test(part);
+    const isQuote = part.startsWith("„") || part.startsWith('"');
+    if (isIban) return <span key={i} dir="ltr" className="bv-iban">{part.replace(/ /g, "\u00a0")}</span>;
+    if (isQuote) return <bdi key={i} dir="ltr" className="bv-german-quote">{part}</bdi>;
+    return <span key={i}>{part}</span>;
+  });
+}
+
 function characterCountText(t: (typeof T)[Lang], count: number, lang: Lang): string {
   const locale = { ar: "ar-EG-u-nu-latn", en: "en-US", de: "de-DE", es: "es-ES", fr: "fr-FR", tr: "tr-TR" }[lang];
   const formatted = new Intl.NumberFormat(locale).format(count);
@@ -2791,7 +2860,7 @@ function shareCardText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang
     labeledText(t.detected, localizeResultLabel(r.detectedType, lang)),
     labeledText(t.riskScore, t.riskLevels[r.overallRisk]),
     "",
-    r.summary,
+    normalizeDisplayText(r.summary, lang),
   ];
   if (r.suggestedActions.length > 0) {
     lines.push("", `${t.actions}:`);
@@ -2800,7 +2869,7 @@ function shareCardText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang
   const dated = r.deadlines.filter((d) => d.dueDate);
   if (dated.length > 0) {
     lines.push("", `${t.resultDeadlines}:`);
-    for (const d of dated) lines.push(`- ${labeledText(localizeKnownResultValue(d.title, lang), d.dueDate ?? "")}`);
+    for (const d of dated) lines.push(`- ${labeledText(localizeKnownResultValue(d.title, lang), d.dueDate ? fmtDate(lang, d.dueDate) : "")}`);
   }
   lines.push("", t.disclaimer);
   return lines.join("\n");
@@ -2841,11 +2910,10 @@ const LOCALES: Record<Lang, string> = {
   ar: "ar", en: "en-GB", de: "de-DE", es: "es-ES", fr: "fr-FR", tr: "tr-TR",
 };
 
-function fmtDate(lang: Lang, iso: string): string {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString(
-    LOCALES[lang],
-    { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" },
-  );
+function fmtDate(_lang: Lang, iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return normalizeDisplayText(iso, _lang);
+  return `${m[3]}.${m[2]}.${m[1]}`;
 }
 
 function downloadIcs(d: Deadline) {
@@ -2891,10 +2959,10 @@ function reportText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = 
     `${labeledText(t.detected, localizeResultLabel(r.detectedType, lang))} | ${labeledText(t.riskScore, t.riskLevels[r.overallRisk])}`,
     "",
     `## ${t.summary}`,
-    r.summary,
+    normalizeDisplayText(r.summary, lang),
     "",
     `## ${t.keyFacts}`,
-    ...r.keyFacts.map((f) => `- ${labeledText(localizeResultLabel(f.label, lang), localizeKnownResultValue(f.value, lang))}`),
+    ...r.keyFacts.map((f) => `- ${labeledText(localizeResultLabel(f.label, lang), normalizeDisplayText(localizeKnownResultValue(f.value, lang), lang))}`),
     "",
     `## ${t.finance}`,
     ...r.financialFindings.map((f) => `- ${localizeKnownResultValue(f.title, lang)}${f.amount ? ` (${f.amount})` : ""}: ${f.detail}`),
@@ -2910,7 +2978,7 @@ function reportText(t: (typeof T)[Lang], title: string, r: Result, lang: Lang = 
     ),
     "",
     `## ${t.resultDeadlines}`,
-    ...r.deadlines.map((d) => `- ${localizeKnownResultValue(d.title, lang)}: ${d.dueDate ?? ""} — ${d.detail}`),
+    ...r.deadlines.map((d) => `- ${localizeKnownResultValue(d.title, lang)}: ${d.dueDate ? fmtDate(lang, d.dueDate) : ""} — ${normalizeDisplayText(d.detail, lang)}`),
     "",
     `## ${t.openQ}`,
     ...r.openQuestions.map((q) => `- ${q}`),
@@ -3096,6 +3164,7 @@ export function App() {
     setAssistantError((prev) => (Object.values(ASSISTANT_TEXT).some((c) => c.consentRequired === prev) ? "" : prev));
   }, [aiConsent]);
   const [assistantMessages, setAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
+  const [archivedAssistantMessages, setArchivedAssistantMessages] = useState<{ question: string; answer: string; sourceQuote: string | null }[]>([]);
   useEffect(() => {
     setAssistantError("");
     setAssistantMessages([]);
@@ -3117,6 +3186,7 @@ export function App() {
   const [toolsError, setToolsError] = useState("");
   const [scamText, setScamText] = useState("");
   const [scamResult, setScamResult] = useState<ScamResult | null>(null);
+  const [scamTooShort, setScamTooShort] = useState(false);
   const [cmpOld, setCmpOld] = useState("");
   const [cmpNew, setCmpNew] = useState("");
   const [cmpResult, setCmpResult] = useState<CompareResult | null>(null);
@@ -3594,6 +3664,14 @@ export function App() {
     ) {
       setFormError(documentTooLongMessage(lang));
       return;
+    }
+    const previousConversation = [
+      ...(currentDetail.data?.analysis?.followups ?? []).map((f) => ({ question: f.question, answer: f.answer, sourceQuote: null })),
+      ...assistantMessages,
+    ];
+    if (current && previousConversation.length > 0) {
+      if (!window.confirm(ASSISTANT_ARCHIVE_TEXT[lang].confirm)) return;
+      setArchivedAssistantMessages(previousConversation);
     }
     analyze.mutate(lang);
   }
@@ -4287,23 +4365,37 @@ export function App() {
                       {followups.map((f) => (
                         <div key={f.id}>
                           <p className="bv-assistant-q rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{f.question}</bdi></p>
-                          <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{f.answer}</bdi></p>
+                          <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{renderIsolatedText(f.answer, lang)}</bdi></p>
                         </div>
                       ))}
                       {assistantMessages.map((m, i) => (
                         <div key={`${m.question}-${i}`}>
                           <p className="bv-assistant-q rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{m.question}</bdi></p>
-                          <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{m.answer}</bdi></p>
+                          <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{renderIsolatedText(m.answer, lang)}</bdi></p>
                           {m.sourceQuote ? (
                             <blockquote className="mt-2 rounded-lg border-s-4 border-[var(--accent)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
                               <span className="mb-1 block text-xs font-bold text-[var(--dim)]">{ASSISTANT_TEXT[lang].source}</span>
-                              <bdi>{`“${m.sourceQuote}”`}</bdi>
+                              <bdi dir="ltr" className="bv-german-quote">{`“${m.sourceQuote}”`}</bdi>
                             </blockquote>
                           ) : (
                             <p className="mt-2 text-xs font-semibold text-[var(--warn)]">{ASSISTANT_TEXT[lang].noSource}</p>
                           )}
                         </div>
                       ))}
+                    </div>
+                  )}
+                  {archivedAssistantMessages.length > 0 && (
+                    <div className="bv-assistant-archive mt-4 rounded-lg border border-dashed border-[var(--border)] p-3">
+                      <h4 className="text-sm font-bold">{ASSISTANT_ARCHIVE_TEXT[lang].title}</h4>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{ASSISTANT_ARCHIVE_TEXT[lang].note}</p>
+                      <div className="mt-3 space-y-3">
+                        {archivedAssistantMessages.map((m, i) => (
+                          <div key={`${m.question}-${i}`}>
+                            <p className="bv-assistant-q rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{m.question}</bdi></p>
+                            <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{renderIsolatedText(m.answer, lang)}</bdi></p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -4671,23 +4763,32 @@ export function App() {
                 aria-label={t.scamTitle}
                 value={scamText}
                 {...FIELDS.checkScam.text}
-                onChange={(e) => setScamText(e.target.value)}
+                dir="auto"
+                onChange={(e) => { setScamText(e.target.value); setScamTooShort(false); }}
                 placeholder={t.scamPh}
                 rows={6}
-                className="mt-3 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 leading-relaxed"
+                className="bv-scam-text mt-3 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 leading-relaxed"
               />
+              {scamTooShort && (
+                <p role="alert" className="mt-2 rounded-lg border border-[var(--danger)] p-3 text-sm font-semibold text-[var(--danger)]">
+                  {SCAM_TOO_SHORT_TEXT[lang]}
+                </p>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  disabled={scamMut.isPending || scamText.trim().length < 10 || !aiConsent}
-                  onClick={() => { setToolsError(""); scamMut.mutate(); }}
+                  disabled={scamMut.isPending || !scamText.trim() || !aiConsent}
+                  onClick={() => {
+                    if (scamText.trim().length < 10) { setScamTooShort(true); return; }
+                    setScamTooShort(false); setToolsError(""); scamMut.mutate();
+                  }}
                   className="flex items-center gap-2 rounded-xl bg-[var(--danger)] px-5 py-3 font-bold text-white disabled:opacity-50"
                 >
                   <ShieldAlert size={18} aria-hidden /> {scamMut.isPending ? t.scamBusy : t.scamBtn}
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setScamText(SCAM_SAMPLE); setScamResult(null); }}
+                  onClick={() => { setScamText(SCAM_SAMPLE); setScamResult(null); setScamTooShort(false); }}
                   className="flex items-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold"
                 >
                   <FlaskConical size={15} aria-hidden /> {t.scamSample}
@@ -4730,7 +4831,7 @@ export function App() {
                         }}
                       />
                     </div>
-                    <p className="mt-2.5 whitespace-pre-wrap leading-relaxed">{scamResult.summary}</p>
+                    <p className="mt-2.5 whitespace-pre-wrap leading-relaxed">{renderIsolatedText(scamResult.summary, lang)}</p>
                   </div>
                   {scamResult.signals.length > 0 && (
                     <>
@@ -4745,7 +4846,7 @@ export function App() {
                                 {t.severity[s.severity]}
                               </span>
                             </p>
-                            <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{s.detail}</p>
+                            <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{renderIsolatedText(s.detail, lang)}</p>
                           </li>
                         ))}
                       </ul>
@@ -5554,7 +5655,7 @@ export function App() {
                             {item.sourceKind === "image" ? t.imageDoc : item.sourceKind === "pdf" ? t.pdfDoc : t.textDoc}
                           </span>
                           <span className="px-1 py-0.5 tabular-nums text-[var(--dim)]">
-                            {new Date(item.createdAt).toLocaleDateString(LOCALES[lang])}
+                            <span dir="ltr">{fmtDate(lang, item.createdAt.slice(0, 10))}</span>
                           </span>
                         </span>
                       </button>
@@ -5705,7 +5806,7 @@ export function App() {
                         <span className="min-w-0 flex-1">
                           <span className="block whitespace-pre-wrap text-sm leading-relaxed">{f.comment || "—"}</span>
                           <span className="mt-0.5 block text-xs text-[var(--dim)]">
-                            <span aria-hidden><LangFlag lang={f.language} /></span>{" "}<bdi>{dotJoinedText([LANG_NAMES[f.language], t.countries[f.country], new Date(f.createdAt).toLocaleDateString(LOCALES[lang])])}</bdi>
+                            <span aria-hidden><LangFlag lang={f.language} /></span>{" "}<bdi>{dotJoinedText([LANG_NAMES[f.language], t.countries[f.country], fmtDate(lang, f.createdAt.slice(0, 10))])}</bdi>
                           </span>
                         </span>
                         <button
@@ -5995,7 +6096,7 @@ function ResultView({
       )}
 
       <h3 className="mt-5 font-bold text-[var(--accent)]">{t.summary}</h3>
-      <p className="mt-1.5 whitespace-pre-wrap leading-relaxed"><bdi>{r.summary}</bdi></p>
+      <p className="mt-1.5 whitespace-pre-wrap leading-relaxed"><bdi>{renderIsolatedText(r.summary, lang)}</bdi></p>
 
       {r.keyFacts.length > 0 && (
         <>
@@ -6012,7 +6113,7 @@ function ResultView({
                   {t.factKinds[f.kind]}
                 </span>
                 <bdi className="text-sm font-semibold">{localizeResultLabel(f.label, lang)}</bdi>
-                <bdi dir="ltr" className="bv-money ms-auto text-sm font-bold tabular-nums">{localizeKnownResultValue(f.value, lang)}</bdi>
+                <bdi dir="ltr" className="bv-money ms-auto text-sm font-bold tabular-nums">{normalizeDisplayText(localizeKnownResultValue(f.value, lang), lang)}</bdi>
                 <span className="w-full">
                   <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.value]} />
                 </span>
@@ -6033,9 +6134,9 @@ function ResultView({
             <li key={i} className="rounded-lg border border-[var(--border)] p-3">
               <p className="flex flex-wrap items-baseline gap-2 font-bold">
                 <bdi>{localizeKnownResultValue(f.title, lang)}</bdi>
-                {f.amount && <bdi dir="ltr" className="bv-money ms-auto tabular-nums text-[var(--accent)]">{f.amount}</bdi>}
+                {f.amount && <bdi dir="ltr" className="bv-money ms-auto tabular-nums text-[var(--accent)]">{normalizeMoneyAmount(f.amount, lang)}</bdi>}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{f.detail}</bdi></p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(f.detail, lang)}</bdi></p>
               <SourceLink lang={lang} sourceText={sourceText} candidates={[f.sourceQuote, f.amount]} />
             </li>
           ))}
@@ -6059,11 +6160,11 @@ function ResultView({
                   {t.severity[x.severity]}
                 </span>
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{x.detail}</bdi></p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(x.detail, lang)}</bdi></p>
               {x.clauseQuote && (
                 <blockquote className="mt-2 rounded-md bg-[var(--accent-soft)] p-2.5 text-sm italic leading-relaxed">
                   <span className="mb-1 block text-xs font-bold not-italic text-[var(--dim)]">{t.clause}</span>
-                  <bdi>„{x.clauseQuote}“</bdi>
+                  <bdi dir="ltr" className="bv-german-quote">„{x.clauseQuote}“</bdi>
                 </blockquote>
               )}
               <SourceLink lang={lang} sourceText={sourceText} candidates={[x.clauseQuote]} />
@@ -6170,7 +6271,7 @@ function ResultView({
                     <bdi>{dotJoinedText([t.priority[a.priority], a.dueHint ? localizeKnownResultValue(a.dueHint, lang) : null])}</bdi>
                   </span>
                 </span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]"><bdi>{a.detail}</bdi></span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(a.detail, lang)}</bdi></span>
               </span>
             </li>
           ))}
@@ -6182,7 +6283,7 @@ function ResultView({
           <h3 className="mt-6 font-bold text-[var(--accent)]">{t.openQ}</h3>
           <ul className="mt-1.5 list-disc space-y-1 ps-5 text-sm leading-relaxed text-[var(--dim)]">
             {r.openQuestions.map((q, i) => (
-              <li key={i}><bdi>{q}</bdi></li>
+              <li key={i}><bdi>{renderIsolatedText(q, lang)}</bdi></li>
             ))}
           </ul>
         </>
@@ -6208,7 +6309,7 @@ function ResultView({
                     <bdi>{deadlineChipText(t, lang, d.dueDate)}</bdi>
                   </span>
                 )}
-                <span className="w-full text-sm leading-relaxed text-[var(--dim)]"><bdi>{d.detail}</bdi></span>
+                <span className="w-full text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(d.detail, lang)}</bdi></span>
                 <span className="w-full">
                   <SourceLink lang={lang} sourceText={sourceText} candidates={[d.sourceQuote, d.dueDate]} />
                 </span>
@@ -6287,20 +6388,21 @@ function analysisDigest(title: string, r: Result): string {
 }
 
 function fmtMoney(lang: Lang, currency: string, value: number): string {
+  const finish = (text: string) => currency === "EUR" ? normalizeDisplayText(text, lang) : text;
   const locale = lang === "ar" ? "de-DE" : LOCALES[lang];
   if (/^[A-Z]{3}$/.test(currency)) {
     try {
-      return new Intl.NumberFormat(locale, {
+      return finish(new Intl.NumberFormat(locale, {
         style: "currency",
         currency,
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(value);
+      }).format(value));
     } catch {
       /* fall through */
     }
   }
-  return `${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+  return finish(`${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`);
 }
 
 const ROLE_ICONS = {

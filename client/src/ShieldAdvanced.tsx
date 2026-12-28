@@ -137,7 +137,7 @@ const S: Record<AdvLang, AdvStrings> = {
       {
         category: "ransomware", severity: "high",
         title: "ضربة أوروبية لعصابة Akira، والخطر لم ينتهِ",
-        summary: "في 9 ديسمبر 2026 صادرت عملية Europol أكثر من 300 خادم لعصابة الفدية Akira المرتبطة بأكثر من 12,000 ضحية و355 مليون يورو ابتزاز منذ 2023. لم يُعتقل المشغّلون الرئيسيون، وطريق الدخول المعتاد ما زال يعمل: VPN وجداران نارية دون تحقق بخطوتين.",
+        summary: "في 9 ديسمبر 2026 صادرت عملية Europol أكثر من 300 خادم لعصابة الفدية Akira المرتبطة بأكثر من 12,000 ضحية و355 مليون € ابتزاز منذ 2023. لم يُعتقل المشغّلون الرئيسيون، وطريق الدخول المعتاد ما زال يعمل: VPN وجداران نارية دون تحقق بخطوتين.",
         action: "فعّل التحقق بخطوتين على VPN والراوتر وأي دخول عن بُعد اليوم، وجرّب استعادة نسخة احتياطية واحدة منفصلة عن الشبكة.",
         sourceName: "Europol / Security Affairs",
         sourceUrl: "https://securityaffairs.com/205549/cyber-crime/akira-ransomware-gang-disrupted-one-arrest-and-eur-3-million-seized.html",
@@ -261,7 +261,7 @@ const S: Record<AdvLang, AdvStrings> = {
       {
         category: "ransomware", severity: "high",
         title: "European strike on the Akira gang — danger not over",
-        summary: "On 9 December 2026 a Europol operation seized 300+ servers of the Akira ransomware gang, linked to 12,000+ victims and €355 million extorted since 2023. Core operators were not arrested, and the usual way in still works: VPN and firewall logins without two-factor authentication.",
+        summary: "On 9 December 2026 a Europol operation seized 300+ servers of the Akira ransomware gang, linked to 12,000+ victims and 355 million € extorted since 2023. Core operators were not arrested, and the usual way in still works: VPN and firewall logins without two-factor authentication.",
         action: "Turn on two-factor for VPN, router, and any remote access today, and test restoring one backup that is disconnected from the network.",
         sourceName: "Europol / Security Affairs",
         sourceUrl: "https://securityaffairs.com/205549/cyber-crime/akira-ransomware-gang-disrupted-one-arrest-and-eur-3-million-seized.html",
@@ -839,14 +839,17 @@ const ZONE_ICONS = [Smartphone, Users, Wifi, Cpu, Lock];
 export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const t = S[lang];
   const queryClient = useQueryClient();
-  const money = useMemo(
-    () => new Intl.NumberFormat(lang === "ar" ? "de-DE" : lang, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    [lang],
-  );
-  const dateFmt = useMemo(
-    () => new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : lang, { dateStyle: "medium" }),
-    [lang],
-  );
+  const money = useMemo(() => ({
+    format: (value: number) => new Intl.NumberFormat(lang === "ar" ? "de-DE" : lang, {
+      style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2,
+    }).format(value).replace(/€\s*([\d.,]+)/, "$1 €").replace(/([\d.,]+)€/, "$1 €"),
+  }), [lang]);
+  const dateFmt = useMemo(() => ({
+    format: (value: Date) => {
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return `${pad(value.getUTCDate())}.${pad(value.getUTCMonth() + 1)}.${value.getUTCFullYear()}`;
+    },
+  }), []);
 
   // 1) Attack surface scanner
   const [domain, setDomain] = useState("");
@@ -1142,7 +1145,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
         </div>
         <p className={subCls}>{t.weatherSub}</p>
         <ModuleNote id="threatWeather" lang={lang} />
-        <p className="mt-1 text-xs text-[var(--dim)]">{t.weatherUpdated}: {dateFmt.format(new Date(weatherDate))}</p>
+        <p className="mt-1 text-xs text-[var(--dim)]">{t.weatherUpdated}: <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>
         {weatherError && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">{weatherError}</p>}
         <div className="mt-4 grid gap-3 lg:grid-cols-3">
           {weatherItems.map((item) => (
@@ -1152,7 +1155,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${SEV_STYLE[item.severity]}`}>{t.severity[item.severity]}</span>
               </p>
               <h4 className="mt-2 text-base font-bold leading-snug">{item.title}</h4>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{item.summary}</p>
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{item.summary.replace(/€\s*([\d.,]+)/g, "$1 €").replace(/([\d.,]+)\s*(?:EUR|يورو)\b/g, "$1 €").replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%")}</p>
               <p className="mt-3 rounded-xl bg-[var(--surface)] p-2.5 text-sm leading-relaxed">
                 <strong>{t.weatherAction}:</strong> {item.action}
               </p>
@@ -1163,7 +1166,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                     {item.sourceName} <ExternalLink size={11} className="inline" aria-hidden />
                   </a>
                 ) : item.sourceName}
-                {item.sourceDate ? <> · <span dir="ltr">{item.sourceDate}</span></> : null}
+                {item.sourceDate ? <> · <span dir="ltr">{dateFmt.format(new Date(`${item.sourceDate}T00:00:00Z`))}</span></> : null}
               </p>
             </article>
           ))}
