@@ -24,10 +24,12 @@ test("granting unified consent clears stale consent-required errors", () => {
   assert.match(app, /Object\.values\(ASSISTANT_TEXT\)\.some\(\(c\) => c\.consentRequired === prev\)/);
 });
 
-test("revoke consent button appears in the analysis section", () => {
+test("unified consent gate with revoke appears in the analysis section", async () => {
   const intake = app.slice(app.indexOf('data-guide="intake"'), app.indexOf("bv-result-anchor"));
-  assert.match(intake, /ASSISTANT_TEXT\[lang\]\.revokeConsent/);
-  assert.match(intake, /setAiConsentSession\(false\)/);
+  assert.match(intake, /<AiConsentGate lang=\{lang\} \/>/);
+  const gate = await readFile(new URL("../client/src/AiConsent.tsx", import.meta.url), "utf8");
+  assert.match(gate, /setAiConsentSession\(false\)/);
+  assert.match(gate, /revoke/);
 });
 
 test("assistant heading clears the sticky header", () => {

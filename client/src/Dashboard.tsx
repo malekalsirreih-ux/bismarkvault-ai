@@ -238,12 +238,12 @@ export function NewsTicker() {
   ];
   const group = (hidden: boolean) => (
     <div className="bv-ticker-group" aria-hidden={hidden || undefined}>
-      {items.map((item) => (
+      {items.map((item, itemIndex) => (
         <span className="bv-ticker-item" key={`${item.label}-${item.value}`}>
           <span className="bv-ticker-icon">{item.icon}</span>
           {item.label && <strong>{item.label}</strong>}
           <span className="bv-ticker-value">{item.value}</span>
-          <span className="bv-ticker-dot" aria-hidden />
+          {itemIndex < items.length - 1 && <span className="bv-ticker-dot" aria-hidden />}
         </span>
       ))}
     </div>

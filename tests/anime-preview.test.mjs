@@ -224,5 +224,5 @@ test("upload actions balanced grid, assistant consent persists per document sess
   for (const label of ["إلغاء الموافقة", "Withdraw consent", "Einwilligung widerrufen", "Retirar el consentimiento", "Retirer le consentement", "Onayı geri çek"]) {
     assert.ok(app.includes(label), label);
   }
-  assert.match(app, /ASSISTANT_TEXT\[lang\]\.revokeConsent/);
+  assert.match(app, /<AiConsentGate lang=\{lang\} \/>/);
 });

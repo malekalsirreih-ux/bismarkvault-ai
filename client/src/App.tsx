@@ -35,7 +35,7 @@ import { bismarkVaultLogo } from "./assets/bismarkvault-logo";
 import { MenuButton, MenuDrawer, LangFlag, LANG_NAMES, type BvView } from "./MenuSlider";
 import { LEGAL_TEXTS } from "./legal-texts";
 import { findSourceExcerpt } from "./source-links";
-import { AiConsentGate, hasAiConsent, setAiConsentSession, useAiConsent } from "./AiConsent";
+import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -2669,6 +2669,23 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["now", "الآن", "jetzt", "ahora", "maintenant", "şimdi"], labels: { ar: "الآن", en: "Now", de: "Jetzt", es: "Ahora", fr: "Maintenant", tr: "Şimdi" } },
   { aliases: ["soon", "قريبًا", "bald", "pronto", "bientôt", "yakında"], labels: { ar: "قريبًا", en: "Soon", de: "Bald", es: "Pronto", fr: "Bientôt", tr: "Yakında" } },
   { aliases: ["later", "لاحقًا", "später", "más tarde", "plus tard", "sonra"], labels: { ar: "لاحقًا", en: "Later", de: "Später", es: "Más tarde", fr: "Plus tard", tr: "Sonra" } },
+  { aliases: ["تاريخ الاستحقاق", "due date", "fälligkeitsdatum", "fecha de vencimiento", "date d’échéance", "vade tarihi"], labels: { ar: "تاريخ الاستحقاق", en: "Due date", de: "Fälligkeitsdatum", es: "Fecha de vencimiento", fr: "Date d’échéance", tr: "Vade tarihi" } },
+  { aliases: ["تاريخ الإصدار", "issue date", "ausstellungsdatum", "fecha de emisión", "date d’émission", "düzenleme tarihi"], labels: { ar: "تاريخ الإصدار", en: "Issue date", de: "Ausstellungsdatum", es: "Fecha de emisión", fr: "Date d’émission", tr: "Düzenleme tarihi" } },
+  { aliases: ["رسوم تذكير", "reminder fee", "mahngebühr", "cargo de recordatorio", "frais de rappel", "hatırlatma ücreti"], labels: { ar: "رسوم تذكير", en: "Reminder fee", de: "Mahngebühr", es: "Cargo de recordatorio", fr: "Frais de rappel", tr: "Hatırlatma ücreti" } },
+  { aliases: ["فائدة التأخير", "غرامة التأخير", "late interest", "verzugszinsen", "interés de demora", "intérêts de retard", "gecikme faizi"], labels: { ar: "فائدة التأخير", en: "Late interest", de: "Verzugszinsen", es: "Interés de demora", fr: "Intérêts de retard", tr: "Gecikme faizi" } },
+  { aliases: ["رقم العميل", "customer number", "kundennummer", "número de cliente", "numéro de client", "müşteri numarası"], labels: { ar: "رقم العميل", en: "Customer number", de: "Kundennummer", es: "Número de cliente", fr: "Numéro de client", tr: "Müşteri numarası" } },
+  { aliases: ["اسم العميل", "customer name", "kundenname", "nombre del cliente", "nom du client", "müşteri adı"], labels: { ar: "اسم العميل", en: "Customer name", de: "Kundenname", es: "Nombre del cliente", fr: "Nom du client", tr: "Müşteri adı" } },
+  { aliases: ["رقم العقد", "contract number", "vertragsnummer", "número de contrato", "numéro de contrat", "sözleşme numarası"], labels: { ar: "رقم العقد", en: "Contract number", de: "Vertragsnummer", es: "Número de contrato", fr: "Numéro de contrat", tr: "Sözleşme numarası" } },
+  { aliases: ["الشركة", "company", "unternehmen", "empresa", "entreprise", "şirket"], labels: { ar: "الشركة", en: "Company", de: "Unternehmen", es: "Empresa", fr: "Entreprise", tr: "Şirket" } },
+  { aliases: ["العنوان", "address", "adresse", "dirección", "adres"], labels: { ar: "العنوان", en: "Address", de: "Adresse", es: "Dirección", fr: "Adresse", tr: "Adres" } },
+  { aliases: ["الاشتراك", "subscription", "abonnement", "suscripción", "abonnement", "abonelik"], labels: { ar: "الاشتراك", en: "Subscription", de: "Abonnement", es: "Suscripción", fr: "Abonnement", tr: "Abonelik" } },
+  { aliases: ["الإيجار", "rent", "miete", "alquiler", "loyer", "kira"], labels: { ar: "الإيجار", en: "Rent", de: "Miete", es: "Alquiler", fr: "Loyer", tr: "Kira" } },
+  { aliases: ["الراتب", "salary", "gehalt", "salario", "salaire", "maaş"], labels: { ar: "الراتب", en: "Salary", de: "Gehalt", es: "Salario", fr: "Salaire", tr: "Maaş" } },
+  { aliases: ["الضريبة", "tax", "steuer", "impuesto", "impôt", "vergi"], labels: { ar: "الضريبة", en: "Tax", de: "Steuer", es: "Impuesto", fr: "Impôt", tr: "Vergi" } },
+  { aliases: ["الرصيد", "balance", "saldo", "solde", "bakiye"], labels: { ar: "الرصيد", en: "Balance", de: "Saldo", es: "Saldo", fr: "Solde", tr: "Bakiye" } },
+  { aliases: ["القسط", "installment", "rate", "cuota", "mensualité", "taksit"], labels: { ar: "القسط", en: "Installment", de: "Rate", es: "Cuota", fr: "Mensualité", tr: "Taksit" } },
+  { aliases: ["قطع الخدمة", "service cut-off", "sperrung", "corte del servicio", "coupure du service", "hizmet kesintisi"], labels: { ar: "قطع الخدمة", en: "Service cut-off", de: "Sperrung", es: "Corte del servicio", fr: "Coupure du service", tr: "Hizmet kesintisi" } },
+  { aliases: ["المصدر داخل المستند", "source in the document", "quelle im dokument", "fuente en el documento", "source dans le document", "belgedeki kaynak"], labels: { ar: "المصدر داخل المستند", en: "Source in the document", de: "Quelle im Dokument", es: "Fuente en el documento", fr: "Source dans le document", tr: "Belgedeki kaynak" } },
 ];
 
 function normalizeResultLabel(value: string): string {
@@ -4027,25 +4044,7 @@ export function App() {
                 </p>
               )}
 
-              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--accent)] p-3">
-                <input
-                  type="checkbox"
-                  checked={aiConsent}
-                  onChange={(e) => { setAiConsentSession(e.target.checked); if (e.target.checked) setFormError(""); }}
-                  aria-label={AI_CONSENT[lang].label}
-                  className="mt-1 h-5 w-5 shrink-0 accent-[#c9a227]"
-                />
-                <span className="text-sm font-semibold leading-relaxed">{AI_CONSENT[lang].label}</span>
-              </label>
-              {aiConsent && (
-                <button
-                  type="button"
-                  onClick={() => setAiConsentSession(false)}
-                  className="mt-2 flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--danger)] px-3.5 py-2 text-sm font-bold text-[var(--danger)]"
-                >
-                  <X size={15} aria-hidden /> {ASSISTANT_TEXT[lang].revokeConsent}
-                </button>
-              )}
+              <AiConsentGate lang={lang} />
 
               <ul className="bv-trust-near" aria-label={t.privacyTitle}>
                 {TRUST_NEAR[lang].map((line, i) => (
@@ -4211,14 +4210,14 @@ export function App() {
                     <div className="mt-3 space-y-3" aria-live="polite">
                       {followups.map((f) => (
                         <div key={f.id}>
-                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{f.question}</bdi></p>
-                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{f.answer}</bdi></p>
+                          <p className="bv-assistant-q rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{f.question}</bdi></p>
+                          <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{f.answer}</bdi></p>
                         </div>
                       ))}
                       {assistantMessages.map((m, i) => (
                         <div key={`${m.question}-${i}`}>
-                          <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{m.question}</bdi></p>
-                          <p className="mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{m.answer}</bdi></p>
+                          <p className="bv-assistant-q rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{m.question}</bdi></p>
+                          <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{m.answer}</bdi></p>
                           {m.sourceQuote ? (
                             <blockquote className="mt-2 rounded-lg border-s-4 border-[var(--accent)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
                               <span className="mb-1 block text-xs font-bold text-[var(--dim)]">{ASSISTANT_TEXT[lang].source}</span>
@@ -4259,24 +4258,7 @@ export function App() {
                       ask.mutate(undefined);
                     }}
                   >
-                    <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
-                      <input
-                        type="checkbox"
-                        checked={assistantConsent}
-                        onChange={(e) => { setAiConsentSession(e.target.checked); setAssistantError(""); }}
-                        className="mt-0.5 h-5 w-5 shrink-0"
-                      />
-                      <span>{ASSISTANT_TEXT[lang].consent}</span>
-                    </label>
-                    {assistantConsent && (
-                      <button
-                        type="button"
-                        onClick={() => { setAiConsentSession(false); setAssistantError(""); }}
-                        className="mt-2 flex min-h-11 items-center gap-2 rounded-full border border-[var(--danger)] px-3.5 py-2 text-sm font-bold text-[var(--danger)]"
-                      >
-                        <X size={16} aria-hidden /> {ASSISTANT_TEXT[lang].revokeConsent}
-                      </button>
-                    )}
+                    <AiConsentGate lang={lang} />
                     <div className="mt-2 flex gap-2">
                       <input
                         aria-label={ASSISTANT_TEXT[lang].title}

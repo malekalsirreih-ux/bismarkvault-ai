@@ -36,12 +36,12 @@ export function useAiConsent(): boolean {
 }
 
 const LABEL: Record<string, string> = {
-  ar: "أوافق على إرسال المحتوى الذي أدخله هنا إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لأدوات الذكاء الاصطناعي في هذه الجلسة فقط. لن أرسل كلمات مرور أو أرقامًا سرية.",
-  en: "I agree that the content I enter here is sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) for the AI tools in this session only. I will not send passwords or secret numbers.",
-  de: "Ich stimme zu, dass der hier eingegebene Inhalt nur für die KI-Werkzeuge in dieser Sitzung an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet wird. Keine Passwörter oder Geheimnummern.",
-  es: "Acepto que el contenido que introduzco aquí se envíe a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para las herramientas de IA de esta sesión. Sin contraseñas ni números secretos.",
-  fr: "J’accepte que le contenu saisi ici soit envoyé à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour les outils d’IA de cette session. Aucun mot de passe ni numéro secret.",
-  tr: "Buraya girdiğim içeriğin yalnızca bu oturumdaki yapay zekâ araçları için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum. Parola veya gizli numara göndermeyeceğim.",
+  ar: "موافقة جلسة واحدة لكل أدوات الذكاء الاصطناعي: أوافق على إرسال المحتوى الذي أدخله هنا إلى مزوّد ذكاء اصطناعي (OpenRouter ومزوّد النموذج، وقد تتم المعالجة خارج المنطقة الاقتصادية الأوروبية) لأدوات الذكاء الاصطناعي في هذه الجلسة فقط. لن أرسل كلمات مرور أو أرقامًا سرية.",
+  en: "One session consent for all AI tools: I agree that the content I enter here is sent to an AI provider (OpenRouter and the model provider, possibly processed outside the EEA) for the AI tools in this session only. I will not send passwords or secret numbers.",
+  de: "Eine Sitzungseinwilligung für alle KI-Werkzeuge: Ich stimme zu, dass der hier eingegebene Inhalt nur für die KI-Werkzeuge in dieser Sitzung an einen KI-Anbieter (OpenRouter und den Modellanbieter, ggf. Verarbeitung außerhalb des EWR) gesendet wird. Keine Passwörter oder Geheimnummern.",
+  es: "Un único consentimiento de sesión para todas las herramientas de IA: Acepto que el contenido que introduzco aquí se envíe a un proveedor de IA (OpenRouter y el proveedor del modelo, posiblemente fuera del EEE) solo para las herramientas de IA de esta sesión. Sin contraseñas ni números secretos.",
+  fr: "Un seul consentement de session pour tous les outils d’IA : J’accepte que le contenu saisi ici soit envoyé à un fournisseur d’IA (OpenRouter et le fournisseur du modèle, traitement possible hors EEE) uniquement pour les outils d’IA de cette session. Aucun mot de passe ni numéro secret.",
+  tr: "Tüm yapay zekâ araçları için tek oturum onayı: Buraya girdiğim içeriğin yalnızca bu oturumdaki yapay zekâ araçları için bir yapay zekâ sağlayıcısına (OpenRouter ve model sağlayıcısı, AEA dışında işlenebilir) gönderilmesini kabul ediyorum. Parola veya gizli numara göndermeyeceğim.",
 };
 
 const GRANTED: Record<string, { active: string; revoke: string }> = {
@@ -58,7 +58,7 @@ export function AiConsentGate({ lang }: { lang: string }) {
   if (checked) {
     const g = GRANTED[lang] ?? GRANTED.en!;
     return (
-      <div className="mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
+      <div className="bv-ai-consent mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
         <span className="font-semibold">{g.active}</span>
         <button
           type="button"
@@ -71,7 +71,7 @@ export function AiConsentGate({ lang }: { lang: string }) {
     );
   }
   return (
-    <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-sm leading-relaxed">
+    <label className="bv-ai-consent mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-sm leading-relaxed">
       <input
         type="checkbox"
         checked={checked}

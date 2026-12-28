@@ -3796,3 +3796,66 @@ html { scroll-padding-top: 152px; }
 @media (max-width: 1679px) {
   .bv-topbar .bv-lang button > span:last-child { display: none; }
 }
+
+/* Preview repair 28 Dec 2026 (remaining defects, one batch).
+   Formal is light and consistent everywhere; Storm Dragon stays dark. */
+/* 1) Formal brake/BismarkShield scene: light white/gold, no black block
+   or large dark gap. Storm (.bv-anime) keeps the cinematic dark scene. */
+.bv-app:not(.bv-anime) .bv-scene-dark {
+  background:
+    radial-gradient(64vw 54vh at 82% 4%, rgba(233,189,69,.18), transparent 60%),
+    radial-gradient(46vw 40vh at 6% 98%, rgba(233,189,69,.10), transparent 62%),
+    linear-gradient(180deg, #fffdf7, #ffffff 46%, #f7f5ef) !important;
+  color: #111111 !important; forced-color-adjust: none;
+  padding-block: clamp(56px, 8vw, 96px);
+}
+.bv-app:not(.bv-anime) .bv-scene-dark h2 { color: #0a0a0a !important; }
+.bv-app:not(.bv-anime) .bv-dark-sub { color: #424245 !important; }
+.bv-app:not(.bv-anime) .bv-dark-eyebrow { color: #7c5c06 !important; }
+.bv-app:not(.bv-anime) .bv-dark-principles li {
+  border-top-color: rgba(0,0,0,.10) !important;
+}
+.bv-app:not(.bv-anime) .bv-dark-principles li:last-child {
+  border-bottom-color: rgba(0,0,0,.10) !important;
+}
+.bv-app:not(.bv-anime) .bv-dark-principles strong { color: #7c5c06 !important; }
+.bv-app:not(.bv-anime) .bv-dark-principles span { color: #2c2c2e !important; }
+.bv-app:not(.bv-anime) .bv-scene-index.is-dark { color: var(--faint) !important; }
+.bv-app:not(.bv-anime) .bv-scene-index.is-dark i {
+  background: linear-gradient(90deg, var(--gold-bright), rgba(0,0,0,.14)) !important;
+}
+.bv-app:not(.bv-anime) .bv-dark-core-center {
+  background: radial-gradient(circle at 34% 26%, #fff6d8, #f3e3ae 58%, #e9cf7d) !important;
+  color: #7c5c06 !important;
+  border-color: rgba(184,134,11,.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 24px 54px rgba(184,134,11,.20), 0 0 64px rgba(233,189,69,.28) !important;
+}
+.bv-app:not(.bv-anime) .bv-dark-ring-c { border-color: rgba(184,134,11,.30) !important; }
+/* 1b) No empty gray strip between composer and result in Formal. */
+.bv-app:not(.bv-anime) .bv-scene-gray {
+  background: linear-gradient(180deg, #ffffff, #fffdf7) !important;
+  padding-bottom: clamp(16px, 2.5vw, 28px) !important;
+}
+.bv-app:not(.bv-anime) .bv-result-anchor {
+  background: #fffdf7 !important; padding-top: clamp(8px, 1.5vw, 16px) !important;
+}
+/* 2) Arabic language button: clear contrast on the light header. */
+.bv-topbar .bv-lang button {
+  color: #2c2413 !important; font-weight: 750 !important;
+  background: rgba(255,255,255,.72); forced-color-adjust: none;
+}
+.bv-topbar .bv-lang button:hover { color: #0a0a0a !important; background: #ffffff; }
+.bv-topbar .bv-lang button.is-active {
+  background: #141414 !important; color: #f3d27a !important;
+}
+/* 4) One unified session-consent display at every surface. */
+.bv-ai-consent {
+  border-color: rgba(184,134,11,.55) !important;
+  background: #fffaf0 !important; color: #1b1710 !important;
+  forced-color-adjust: none;
+}
+/* 5) Assistant question/answer bubbles: Arabic word spacing preserved. */
+.bv-assistant-q, .bv-assistant-a {
+  letter-spacing: 0 !important; word-spacing: .06em;
+  white-space: pre-wrap; line-height: 1.85; overflow-wrap: break-word;
+}
