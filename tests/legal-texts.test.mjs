@@ -20,6 +20,7 @@ test("terms state two-page limit and legal-advice disclaimer", () => {
 });
 
 test("footer links legal sections and no employer is named", () => {
-  for (const label of ["Impressum", "Datenschutz", "AGB"]) assert.ok(app.includes(`>${label}</button>`));
+  for (const [label, href] of [["Impressum", "/impressum"], ["Datenschutz", "/datenschutz"], ["AGB", "/agb"]])
+    assert.ok(app.includes(`href="${href}">${label}</a>`), label);
   assert.doesNotMatch(app + legal, /Staatsanwaltschaft|Justizhelfer|Justizwachtmeister/);
 });

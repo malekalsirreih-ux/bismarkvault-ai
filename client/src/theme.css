@@ -323,6 +323,8 @@
   transition: color 160ms var(--ease-out);
 }
 .bv-footer-col button:hover { color: var(--accent); }
+.bv-footer-col a.bv-footer-legal { min-height: 2.25rem; padding: 4px 0; text-align: start; color: var(--dim); font-size: 14.5px; text-decoration: none; transition: color 160ms var(--ease-out); }
+.bv-footer-col a.bv-footer-legal:hover { color: var(--accent); }
 .bv-footer-head { color: var(--text); font-weight: 700; margin-bottom: 6px; }
 .bv-footer-mail {
   display: inline-flex; align-items: center; gap: 7px; min-height: 2.25rem;
@@ -1714,6 +1716,7 @@ body { background: #fff; color: var(--text); }
 [dir="rtl"] .bv-footer-mission { letter-spacing: 0; }
 .bv-footer-col button { color: var(--dim); }
 .bv-footer-col button:hover { color: var(--gold-deep); }
+.bv-footer-col a.bv-footer-legal:hover { color: var(--gold-deep); }
 .bv-footer-mail { color: var(--gold-deep); }
 
 /* ---- Motion: fade-rise scenes, press shrink, reduced motion ---- */

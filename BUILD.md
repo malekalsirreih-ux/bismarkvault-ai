@@ -25,3 +25,15 @@ Not yet done: no public deployment, no domain/DNS change, no real AI/database cr
   outside repository control; it does not affect the deployment, and
   suppressing it via `.npmrc loglevel=error` was rejected because that
   would also hide real warnings.
+
+## Light SSG (28 Dec 2026)
+
+`scripts/prerender.mjs` runs after `vite build`: it injects the homepage
+text (all six languages, read from `client/src/App.tsx`) into the initial
+HTML root — React replaces it on mount, analysis/vault stay interactive —
+and writes static legal pages `dist/impressum.html`, `dist/datenschutz.html`,
+`dist/agb.html` (German authoritative first, copy from
+`client/src/legal-texts.ts`, unchanged Impressum address) plus a sitemap of
+final direct URLs only (`/`, `/impressum`, `/datenschutz`, `/agb`).
+`vercel.json` uses `cleanUrls` and excludes the legal paths from the SPA
+rewrite; footer legal entries are real links. No Next.js, no design change.

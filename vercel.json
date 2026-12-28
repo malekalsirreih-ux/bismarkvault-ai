@@ -1,11 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "./node_modules/.bin/vite build && node scripts/bundle-api.mjs",
+  "buildCommand": "./node_modules/.bin/vite build && node scripts/prerender.mjs && node scripts/bundle-api.mjs",
   "outputDirectory": "dist",
+  "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|impressum$|datenschutz$|agb$|sitemap\\.xml$|robots\\.txt$|favicon\\.svg$).*)",
       "destination": "/index.html"
     }
   ],

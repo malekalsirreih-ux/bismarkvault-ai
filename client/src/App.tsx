@@ -2961,10 +2961,6 @@ export function App() {
     }
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [view]);
-  function openLegal(id: "impressum" | "privacy" | "terms") {
-    setView("about");
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" }), 80);
-  }
   const [menuOpen, setMenuOpen] = useState(false);
   // Glass top bar condenses into an icon rail once the reader scrolls.
   const [barCompact, setBarCompact] = useState(false);
@@ -5700,9 +5696,9 @@ export function App() {
               <a href="mailto:contact@bismarkvault.org" dir="ltr" aria-label={t.contactTitle} className="bv-footer-mail">
                 <Mail size={14} aria-hidden /> contact@bismarkvault.org
               </a>
-              <button type="button" onClick={() => openLegal("impressum")}>Impressum</button>
-              <button type="button" onClick={() => openLegal("privacy")}>Datenschutz</button>
-              <button type="button" onClick={() => openLegal("terms")}>AGB</button>
+              <a className="bv-footer-legal" href="/impressum">Impressum</a>
+              <a className="bv-footer-legal" href="/datenschutz">Datenschutz</a>
+              <a className="bv-footer-legal" href="/agb">AGB</a>
               <address dir="ltr" className="not-italic leading-relaxed">
                 {IMPRESSUM_ADDRESS.map((line) => (
                   <span key={line} className="block">{line}</span>
