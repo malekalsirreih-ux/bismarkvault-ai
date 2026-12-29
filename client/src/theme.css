@@ -4542,3 +4542,47 @@ main:has(.bv-vault-page) { max-width: 1440px; }
 .bv-percent, .bv-date { margin-inline: 0.16em; }
 .bv-topbar .bv-nav a.bv-nav-link { text-decoration: none; }
 #bv-letter-generator, #bv-negotiation-generator { scroll-margin-top: 132px; }
+
+/* Preview ten-defect repair: Trust card contrast in both modes, city
+   search button, unclipped icons, wide Developers, wordmark spacing,
+   lazy-view landing height. */
+html, body, .bv-main { overflow-anchor: none; }
+.bv-trust-contact {
+  background: linear-gradient(180deg, #fffdf4, #fdf3d7) !important;
+  color: #241d0d !important; border-color: rgba(184,134,11,.65) !important;
+}
+.bv-trust-contact p, .bv-trust-contact address, .bv-trust-contact .bv-module-note { color: #4a3f24 !important; }
+.bv-trust-contact p.font-bold { color: #241d0d !important; }
+.bv-app.bv-anime .bv-trust-contact {
+  background: linear-gradient(180deg, #141a2c, #0d1120) !important;
+  color: #f7f2e4 !important; border-color: rgba(243,210,122,.55) !important;
+}
+.bv-app.bv-anime .bv-trust-contact p, .bv-app.bv-anime .bv-trust-contact address,
+.bv-app.bv-anime .bv-trust-contact .bv-module-note { color: #e8e0c8 !important; }
+.bv-app.bv-anime .bv-trust-contact p.font-bold { color: #ffffff !important; }
+/* Every module card readable in Storm; explicit dark text in Formal. */
+.bv-app.bv-anime .bv-main .bv-module {
+  background: linear-gradient(180deg, #12172a, #0d1120) !important; color: #f7f2e4 !important;
+}
+.bv-app:not(.bv-anime) .bv-main .bv-module { color: #241d0d; }
+/* City search: icon and label never overlap or shrink. */
+.bv-city-search { flex-wrap: wrap; }
+.bv-city-search input { flex: 1 1 160px; min-width: 0; }
+.bv-city-search-btn {
+  flex: 0 0 auto; white-space: nowrap; display: inline-flex;
+  align-items: center; gap: 6px; min-height: 44px;
+}
+.bv-city-search-btn svg { flex: 0 0 auto; }
+@media (max-width: 380px) { .bv-city-search-btn { width: 100%; justify-content: center; } }
+/* Icons never clipped by flex shrink or tight line-height. */
+.bv-main svg, .bv-topbar svg, .bv-footer svg, .bv-drawer svg {
+  flex: 0 0 auto; overflow: visible;
+}
+.bv-main h2, .bv-main h3, .bv-main h4 { line-height: 1.35; }
+/* Developers uses the wide column like Vault. */
+.bv-main-wide .bv-developers-page { width: 100%; max-width: none; }
+.bv-developers-page { width: 100%; }
+/* Wordmark: visible space before AI. */
+.bv-wordmark-ai { margin-inline-start: .22em; letter-spacing: .02em; }
+/* Lazy view placeholder keeps page height so footer navigation lands top. */
+.bv-view-loading { min-height: 70vh; }

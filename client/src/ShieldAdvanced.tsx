@@ -120,7 +120,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcNote: "تقدير بسيط: (ساعات العمل × كلفتها + ساعات التوقف × كلفتها) × عدد الحوادث. لا يشمل غرامات أو فقدان سمعة أو فدية؛ الهدف مقارنة الخيارات لا التنبؤ الدقيق.",
     perYear: "/سنة",
     weatherTitle: "4) طقس التهديدات",
-    weatherSub: "مناخ الهجمات الحالي كما ترصده المصادر، بتاريخ ومصدر لكل بند، وما تفعله هذا الأسبوع. بيانات تهديد مشتركة كبيانات الطقس: نرى العاصفة قبل وصولها.",
+    weatherSub: "لوحة تهديدات مؤرخة بمصدر لكل بند وإجراء وقائي. إذا تجاوز تاريخها سبعة أيام تظهر كنسخة قديمة، لا كتحديث حالي.",
     weatherUpdated: "آخر تحديث", weatherRefresh: "حدّث من المصادر الآن",
     weatherRefreshing: "جارٍ جمع المصادر…", weatherError: "تعذّر التحديث الآن؛ المعروض آخر نسخة موثقة.",
     weatherSnapshot: "أحدث مصدر في هذه النسخة المنسقة", weatherStale: "تنبيه: هذه النسخة قديمة وليست تحديثًا حيًا؛ تحقق من المصادر قبل الاعتماد عليها.", weatherOwnerOnly: "التحديث من المصادر للمالك فقط؛ الزائر يرى آخر نسخة موثقة بتاريخها.",
@@ -245,7 +245,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcNote: "Simple estimate: (work hours × rate + downtime hours × rate) × incidents. Excludes fines, reputation loss, and ransom; it compares options, it does not predict precisely.",
     perYear: "/year",
     weatherTitle: "4) Threat Weather",
-    weatherSub: "The current attack climate from real sources, dated and sourced per item, with what to do this week. Shared threat data like weather data: see the storm before it arrives.",
+    weatherSub: "A dated threat panel with a source and a protective action per item. Older than seven days it is labelled old, never presented as current.",
     weatherUpdated: "Updated", weatherRefresh: "Refresh from sources now",
     weatherRefreshing: "Gathering sources…", weatherError: "Refresh failed just now; showing the last verified panel.",
     weatherSnapshot: "Latest source in this curated panel", weatherStale: "Note: this panel is old and is not a live update; check the sources before relying on it.", weatherOwnerOnly: "Refreshing from sources is owner-only; visitors see the last verified panel with its date.",
@@ -370,7 +370,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcNote: "Einfache Schätzung: (Arbeitsstunden × Satz + Ausfallstunden × Satz) × Vorfälle. Ohne Bußgelder, Rufschaden, Lösegeld; vergleicht Optionen, sagt nicht exakt voraus.",
     perYear: "/Jahr",
     weatherTitle: "4) Bedrohungswetter",
-    weatherSub: "Das aktuelle Angriffsklima aus echten Quellen, je Eintrag datiert und belegt, mit dem, was diese Woche zu tun ist. Geteilte Bedrohungsdaten wie Wetterdaten: den Sturm sehen, bevor er kommt.",
+    weatherSub: "Eine datierte Bedrohungstafel mit Quelle und Schutzmaßnahme je Eintrag. Älter als sieben Tage wird sie als alt gekennzeichnet, nie als aktuell dargestellt.",
     weatherUpdated: "Aktualisiert", weatherRefresh: "Jetzt aus Quellen aktualisieren",
     weatherRefreshing: "Quellen werden gesammelt…", weatherError: "Aktualisierung fehlgeschlagen; letzte geprüfte Fassung wird gezeigt.",
     weatherSnapshot: "Neueste Quelle in dieser kuratierten Fassung", weatherStale: "Hinweis: Diese Fassung ist alt und kein Live-Update; prüfen Sie die Quellen, bevor Sie sich darauf verlassen.", weatherOwnerOnly: "Aktualisieren aus Quellen ist nur für den Eigentümer; Besucher sehen die letzte geprüfte Fassung mit Datum.",
@@ -495,7 +495,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcNote: "Estimación simple: (horas trabajo × tarifa + horas caída × tarifa) × incidentes. Sin multas, reputación ni rescate; compara opciones, no predice exacto.",
     perYear: "/año",
     weatherTitle: "4) Tiempo de amenazas",
-    weatherSub: "El clima de ataques actual desde fuentes reales, fechado y con fuente por punto, y qué hacer esta semana. Datos de amenaza compartidos como datos del tiempo: ver la tormenta antes de que llegue.",
+    weatherSub: "Panel de amenazas fechado, con fuente y acción protectora por punto. Con más de siete días se marca como antiguo, nunca como actual.",
     weatherUpdated: "Actualizado", weatherRefresh: "Actualizar desde fuentes ahora",
     weatherRefreshing: "Recogiendo fuentes…", weatherError: "La actualización falló; se muestra el último panel verificado.",
     weatherSnapshot: "Fuente más reciente de este panel seleccionado", weatherStale: "Nota: este panel es antiguo y no es una actualización en vivo; compruebe las fuentes antes de confiar en él.", weatherOwnerOnly: "Actualizar desde fuentes es solo para el propietario; los visitantes ven el último panel verificado con su fecha.",
@@ -620,7 +620,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcNote: "Estimation simple : (heures travail × tarif + heures arrêt × tarif) × incidents. Hors amendes, réputation, rançon ; compare des options, ne prédit pas exactement.",
     perYear: "/an",
     weatherTitle: "4) Météo des menaces",
-    weatherSub: "Le climat d'attaque actuel depuis des sources réelles, daté et sourcé par point, et quoi faire cette semaine. Données de menace partagées comme la météo : voir la tempête avant son arrivée.",
+    weatherSub: "Panneau de menaces daté, avec source et action protectrice par point. Au-delà de sept jours, il est marqué ancien, jamais présenté comme actuel.",
     weatherUpdated: "Mis à jour", weatherRefresh: "Actualiser depuis les sources",
     weatherRefreshing: "Collecte des sources…", weatherError: "Actualisation échouée ; dernier panneau vérifié affiché.",
     weatherSnapshot: "Source la plus récente de ce panneau sélectionné", weatherStale: "Note : ce panneau est ancien et n’est pas une mise à jour en direct ; vérifiez les sources avant de vous y fier.", weatherOwnerOnly: "L’actualisation depuis les sources est réservée au propriétaire ; les visiteurs voient le dernier panneau vérifié avec sa date.",
@@ -745,7 +745,7 @@ const S: Record<AdvLang, AdvStrings> = {
     calcNote: "Basit tahmin: (çalışma saati × ücret + kesinti saati × ücret) × olay. Ceza, itibar, fidye hariç; seçenekleri karşılaştırır, kesin öngörmez.",
     perYear: "/yıl",
     weatherTitle: "4) Tehdit Havası",
-    weatherSub: "Gerçek kaynaklardan güncel saldırı iklimi, her madde tarihli ve kaynaklı, bu hafta ne yapılacağıyla. Hava verisi gibi paylaşılan tehdit verisi: fırtınayı gelmeden görmek.",
+    weatherSub: "Her madde için kaynak ve koruyucu eylem içeren tarihli tehdit paneli. Yedi günden eskiyse güncel gibi sunulmaz, eski olarak işaretlenir.",
     weatherUpdated: "Güncellendi", weatherRefresh: "Şimdi kaynaklardan güncelle",
     weatherRefreshing: "Kaynaklar toplanıyor…", weatherError: "Güncelleme başarısız; son doğrulanmış panel gösteriliyor.",
     weatherSnapshot: "Bu seçilmiş paneldeki en yeni kaynak", weatherStale: "Not: Bu panel eskidir ve canlı güncelleme değildir; güvenmeden önce kaynakları kontrol edin.", weatherOwnerOnly: "Kaynaklardan güncelleme yalnızca sahibine özeldir; ziyaretçiler tarihiyle son doğrulanmış paneli görür.",
@@ -864,7 +864,7 @@ function normalizeScanHost(raw: string): string | null {
   } catch {
     return null;
   }
-  if (hostname.startsWith("www.")) hostname = hostname.slice(4);
+  // www stays: it is the host the user asked to scan.
   if (hostname.length < 4 || hostname.length > 253) return null;
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(":") || hostname.includes("_")) return null;
   const labels = hostname.split(".");
@@ -880,18 +880,18 @@ function normalizeScanHost(raw: string): string | null {
 type EvidenceText = {
   inherited: string; noSpf: string; noDmarc: string; noCaa: string; noMx: string;
   mayNotReceive: string; noDs: string; noSelector: string; customSelector: string;
-  selectors: string; noAddress: string; httpsUnreachable: string; expires: string;
+  selectors: string; noAddress: string; noPublicDns: string; certNoResolve: string; httpsUnreachable: string; expires: string;
   days: string; validTls: string; noCert: string; notChecked: string; noHttps: string;
   servedNoRedirect: string; httpUnreachable: string; missing: string;
   framePresent: string; noFrame: string; dnssecPresent: string;
 };
 const EVIDENCE_TEXT: Record<AdvLang, EvidenceText> = {
-  ar: { inherited: "موروث من", noSpf: "لا يوجد سجل SPF عند", noDmarc: "لا يوجد سجل DMARC عند", noCaa: "لا يوجد سجل CAA عند", noMx: "لا يوجد سجل MX عند", mayNotReceive: "قد لا يستقبل النطاق بريدًا", noDs: "لا يوجد سجل DS عند", noSelector: "لا يوجد محدّد DKIM شائع عند", customSelector: "قد يوجد محدّد خاص", selectors: "المحدّدات", noAddress: "لا يوجد سجل A/AAAA", httpsUnreachable: "تعذّر الوصول عبر HTTPS", expires: "تنتهي في", days: "يومًا", validTls: "شهادة TLS صالحة، وتاريخ الانتهاء غير موجود في سجل الشهادات", noCert: "لم يُعثر على شهادة صالحة", notChecked: "لم يُفحص", noHttps: "لا توجد استجابة HTTPS", servedNoRedirect: "يُقدَّم دون تحويل", httpUnreachable: "تعذّر الوصول عبر HTTP", missing: "مفقودة", framePresent: "توجيه frame-ancestors في CSP موجود", noFrame: "لا يوجد X-Frame-Options ولا frame-ancestors", dnssecPresent: "سجل DS / علم AD موجود" },
-  en: { inherited: "Inherited from", noSpf: "No SPF record at", noDmarc: "No DMARC record at", noCaa: "No CAA record at", noMx: "No MX record at", mayNotReceive: "domain may not receive mail", noDs: "No DS record found at", noSelector: "No common DKIM selector found at", customSelector: "custom selector possible", selectors: "Selectors", noAddress: "No A/AAAA record", httpsUnreachable: "HTTPS unreachable", expires: "Expires", days: "days", validTls: "Valid TLS, expiry not in CT log", noCert: "No valid certificate found", notChecked: "Not checked", noHttps: "no HTTPS response", servedNoRedirect: "served without redirect", httpUnreachable: "HTTP unreachable", missing: "missing", framePresent: "CSP frame-ancestors present", noFrame: "No X-Frame-Options / frame-ancestors", dnssecPresent: "DS record / AD flag present" },
-  de: { inherited: "Geerbt von", noSpf: "Kein SPF-Eintrag bei", noDmarc: "Kein DMARC-Eintrag bei", noCaa: "Kein CAA-Eintrag bei", noMx: "Kein MX-Eintrag bei", mayNotReceive: "Domain empfängt möglicherweise keine E-Mail", noDs: "Kein DS-Eintrag gefunden bei", noSelector: "Kein üblicher DKIM-Selektor gefunden bei", customSelector: "eigener Selektor möglich", selectors: "Selektoren", noAddress: "Kein A/AAAA-Eintrag", httpsUnreachable: "HTTPS nicht erreichbar", expires: "Läuft ab", days: "Tage", validTls: "Gültiges TLS, Ablauf nicht im CT-Protokoll", noCert: "Kein gültiges Zertifikat gefunden", notChecked: "Nicht geprüft", noHttps: "keine HTTPS-Antwort", servedNoRedirect: "ohne Weiterleitung ausgeliefert", httpUnreachable: "HTTP nicht erreichbar", missing: "fehlt", framePresent: "CSP frame-ancestors vorhanden", noFrame: "Kein X-Frame-Options / frame-ancestors", dnssecPresent: "DS-Eintrag / AD-Flag vorhanden" },
-  es: { inherited: "Heredado de", noSpf: "Sin registro SPF en", noDmarc: "Sin registro DMARC en", noCaa: "Sin registro CAA en", noMx: "Sin registro MX en", mayNotReceive: "el dominio puede no recibir correo", noDs: "Sin registro DS en", noSelector: "Sin selector DKIM común en", customSelector: "selector personalizado posible", selectors: "Selectores", noAddress: "Sin registro A/AAAA", httpsUnreachable: "HTTPS no alcanzable", expires: "Caduca", days: "días", validTls: "TLS válido, caducidad no consta en el registro CT", noCert: "Sin certificado válido", notChecked: "No comprobado", noHttps: "sin respuesta HTTPS", servedNoRedirect: "servido sin redirección", httpUnreachable: "HTTP no alcanzable", missing: "ausente", framePresent: "frame-ancestors de CSP presente", noFrame: "Sin X-Frame-Options / frame-ancestors", dnssecPresent: "Registro DS / indicador AD presente" },
-  fr: { inherited: "Hérité de", noSpf: "Aucun enregistrement SPF chez", noDmarc: "Aucun enregistrement DMARC chez", noCaa: "Aucun enregistrement CAA chez", noMx: "Aucun enregistrement MX chez", mayNotReceive: "le domaine ne reçoit peut-être pas d’e-mail", noDs: "Aucun enregistrement DS chez", noSelector: "Aucun sélecteur DKIM courant chez", customSelector: "sélecteur personnalisé possible", selectors: "Sélecteurs", noAddress: "Aucun enregistrement A/AAAA", httpsUnreachable: "HTTPS inaccessible", expires: "Expire", days: "jours", validTls: "TLS valide, expiration absente du journal CT", noCert: "Aucun certificat valide", notChecked: "Non vérifié", noHttps: "aucune réponse HTTPS", servedNoRedirect: "servi sans redirection", httpUnreachable: "HTTP inaccessible", missing: "absent", framePresent: "frame-ancestors CSP présent", noFrame: "Aucun X-Frame-Options / frame-ancestors", dnssecPresent: "Enregistrement DS / indicateur AD présent" },
-  tr: { inherited: "Şuradan miras", noSpf: "SPF kaydı yok:", noDmarc: "DMARC kaydı yok:", noCaa: "CAA kaydı yok:", noMx: "MX kaydı yok:", mayNotReceive: "alan e-posta almıyor olabilir", noDs: "DS kaydı bulunamadı:", noSelector: "Yaygın DKIM seçicisi bulunamadı:", customSelector: "özel seçici olabilir", selectors: "Seçiciler", noAddress: "A/AAAA kaydı yok", httpsUnreachable: "HTTPS erişilemiyor", expires: "Bitiş", days: "gün", validTls: "Geçerli TLS, bitiş CT günlüğünde yok", noCert: "Geçerli sertifika bulunamadı", notChecked: "Kontrol edilmedi", noHttps: "HTTPS yanıtı yok", servedNoRedirect: "yönlendirmeden sunuluyor", httpUnreachable: "HTTP erişilemiyor", missing: "eksik", framePresent: "CSP frame-ancestors var", noFrame: "X-Frame-Options / frame-ancestors yok", dnssecPresent: "DS kaydı / AD bayrağı var" },
+  ar: { inherited: "موروث من", noSpf: "لا يوجد سجل SPF عند", noDmarc: "لا يوجد سجل DMARC عند", noCaa: "لا يوجد سجل CAA عند", noMx: "لا يوجد سجل MX عند", mayNotReceive: "قد لا يستقبل النطاق بريدًا", noDs: "لا يوجد سجل DS عند", noSelector: "لا يوجد محدّد DKIM شائع عند", customSelector: "قد يوجد محدّد خاص", selectors: "المحدّدات", noAddress: "لا يوجد سجل A/AAAA", noPublicDns: "لم تُرجع DNS العامة سجل A/AAAA لهذا المضيف", certNoResolve: "المضيف لا يُحلّ في DNS العامة، فلا شهادة يمكن تقديمها", httpsUnreachable: "تعذّر الوصول عبر HTTPS", expires: "تنتهي في", days: "يومًا", validTls: "شهادة TLS صالحة، وتاريخ الانتهاء غير موجود في سجل الشهادات", noCert: "لم يُعثر على شهادة صالحة", notChecked: "لم يُفحص", noHttps: "لا توجد استجابة HTTPS", servedNoRedirect: "يُقدَّم دون تحويل", httpUnreachable: "تعذّر الوصول عبر HTTP", missing: "مفقودة", framePresent: "توجيه frame-ancestors في CSP موجود", noFrame: "لا يوجد X-Frame-Options ولا frame-ancestors", dnssecPresent: "سجل DS / علم AD موجود" },
+  en: { inherited: "Inherited from", noSpf: "No SPF record at", noDmarc: "No DMARC record at", noCaa: "No CAA record at", noMx: "No MX record at", mayNotReceive: "domain may not receive mail", noDs: "No DS record found at", noSelector: "No common DKIM selector found at", customSelector: "custom selector possible", selectors: "Selectors", noAddress: "No A/AAAA record", noPublicDns: "Public DNS returned no A/AAAA record for this host", certNoResolve: "Host does not resolve in public DNS, so no certificate can be presented", httpsUnreachable: "HTTPS unreachable", expires: "Expires", days: "days", validTls: "Valid TLS, expiry not in CT log", noCert: "No valid certificate found", notChecked: "Not checked", noHttps: "no HTTPS response", servedNoRedirect: "served without redirect", httpUnreachable: "HTTP unreachable", missing: "missing", framePresent: "CSP frame-ancestors present", noFrame: "No X-Frame-Options / frame-ancestors", dnssecPresent: "DS record / AD flag present" },
+  de: { inherited: "Geerbt von", noSpf: "Kein SPF-Eintrag bei", noDmarc: "Kein DMARC-Eintrag bei", noCaa: "Kein CAA-Eintrag bei", noMx: "Kein MX-Eintrag bei", mayNotReceive: "Domain empfängt möglicherweise keine E-Mail", noDs: "Kein DS-Eintrag gefunden bei", noSelector: "Kein üblicher DKIM-Selektor gefunden bei", customSelector: "eigener Selektor möglich", selectors: "Selektoren", noAddress: "Kein A/AAAA-Eintrag", noPublicDns: "Öffentliches DNS lieferte keinen A/AAAA-Eintrag für diesen Host", certNoResolve: "Host löst im öffentlichen DNS nicht auf, daher kann kein Zertifikat vorgelegt werden", httpsUnreachable: "HTTPS nicht erreichbar", expires: "Läuft ab", days: "Tage", validTls: "Gültiges TLS, Ablauf nicht im CT-Protokoll", noCert: "Kein gültiges Zertifikat gefunden", notChecked: "Nicht geprüft", noHttps: "keine HTTPS-Antwort", servedNoRedirect: "ohne Weiterleitung ausgeliefert", httpUnreachable: "HTTP nicht erreichbar", missing: "fehlt", framePresent: "CSP frame-ancestors vorhanden", noFrame: "Kein X-Frame-Options / frame-ancestors", dnssecPresent: "DS-Eintrag / AD-Flag vorhanden" },
+  es: { inherited: "Heredado de", noSpf: "Sin registro SPF en", noDmarc: "Sin registro DMARC en", noCaa: "Sin registro CAA en", noMx: "Sin registro MX en", mayNotReceive: "el dominio puede no recibir correo", noDs: "Sin registro DS en", noSelector: "Sin selector DKIM común en", customSelector: "selector personalizado posible", selectors: "Selectores", noAddress: "Sin registro A/AAAA", noPublicDns: "El DNS público no devolvió registro A/AAAA para este host", certNoResolve: "El host no se resuelve en el DNS público, así que no puede presentarse certificado", httpsUnreachable: "HTTPS no alcanzable", expires: "Caduca", days: "días", validTls: "TLS válido, caducidad no consta en el registro CT", noCert: "Sin certificado válido", notChecked: "No comprobado", noHttps: "sin respuesta HTTPS", servedNoRedirect: "servido sin redirección", httpUnreachable: "HTTP no alcanzable", missing: "ausente", framePresent: "frame-ancestors de CSP presente", noFrame: "Sin X-Frame-Options / frame-ancestors", dnssecPresent: "Registro DS / indicador AD presente" },
+  fr: { inherited: "Hérité de", noSpf: "Aucun enregistrement SPF chez", noDmarc: "Aucun enregistrement DMARC chez", noCaa: "Aucun enregistrement CAA chez", noMx: "Aucun enregistrement MX chez", mayNotReceive: "le domaine ne reçoit peut-être pas d’e-mail", noDs: "Aucun enregistrement DS chez", noSelector: "Aucun sélecteur DKIM courant chez", customSelector: "sélecteur personnalisé possible", selectors: "Sélecteurs", noAddress: "Aucun enregistrement A/AAAA", noPublicDns: "Le DNS public n’a renvoyé aucun enregistrement A/AAAA pour cet hôte", certNoResolve: "L’hôte ne se résout pas dans le DNS public, aucun certificat ne peut être présenté", httpsUnreachable: "HTTPS inaccessible", expires: "Expire", days: "jours", validTls: "TLS valide, expiration absente du journal CT", noCert: "Aucun certificat valide", notChecked: "Non vérifié", noHttps: "aucune réponse HTTPS", servedNoRedirect: "servi sans redirection", httpUnreachable: "HTTP inaccessible", missing: "absent", framePresent: "frame-ancestors CSP présent", noFrame: "Aucun X-Frame-Options / frame-ancestors", dnssecPresent: "Enregistrement DS / indicateur AD présent" },
+  tr: { inherited: "Şuradan miras", noSpf: "SPF kaydı yok:", noDmarc: "DMARC kaydı yok:", noCaa: "CAA kaydı yok:", noMx: "MX kaydı yok:", mayNotReceive: "alan e-posta almıyor olabilir", noDs: "DS kaydı bulunamadı:", noSelector: "Yaygın DKIM seçicisi bulunamadı:", customSelector: "özel seçici olabilir", selectors: "Seçiciler", noAddress: "A/AAAA kaydı yok", noPublicDns: "Genel DNS bu ana bilgisayar için A/AAAA kaydı döndürmedi", certNoResolve: "Ana bilgisayar genel DNS’te çözülmüyor, bu yüzden sertifika sunulamaz", httpsUnreachable: "HTTPS erişilemiyor", expires: "Bitiş", days: "gün", validTls: "Geçerli TLS, bitiş CT günlüğünde yok", noCert: "Geçerli sertifika bulunamadı", notChecked: "Kontrol edilmedi", noHttps: "HTTPS yanıtı yok", servedNoRedirect: "yönlendirmeden sunuluyor", httpUnreachable: "HTTP erişilemiyor", missing: "eksik", framePresent: "CSP frame-ancestors var", noFrame: "X-Frame-Options / frame-ancestors yok", dnssecPresent: "DS kaydı / AD bayrağı var" },
 };
 
 /* Server evidence templates are localized here; literal DNS records and
@@ -909,6 +909,8 @@ function localizeEvidence(evidence: string, lang: AdvLang): string {
   if ((m = evidence.match(/^no common selector found at (.+) \(custom selector possible\)$/))) return `${t.noSelector} ${m[1]} (${t.customSelector})`;
   if ((m = evidence.match(/^selectors: (.+)$/))) return `${t.selectors}: ${m[1]}`;
   if (evidence === "no A/AAAA record") return t.noAddress;
+  if (evidence === "public DNS returned no A/AAAA record for this host") return t.noPublicDns;
+  if (evidence === "host does not resolve in public DNS, so no certificate can be presented") return t.certNoResolve;
   if (evidence === "HTTPS unreachable") return t.httpsUnreachable;
   if ((m = evidence.match(/^expires (\d{4}-\d{2}-\d{2}) \((\d+)d\)$/))) return `${t.expires} ${m[1]} (${m[2]} ${t.days})`;
   if (evidence === "valid TLS, expiry not in CT log") return t.validTls;
@@ -1235,6 +1237,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
       <section aria-label={t.weatherTitle} className={sectionCls}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className={h3Cls}><CloudLightning size={20} className="text-[var(--accent)]" aria-hidden /> {t.weatherTitle}</h3>
+          {weatherIsStale && <span className="rounded-full border border-[var(--warn)] px-2.5 py-1 text-[11px] font-bold text-[var(--warn)]">{t.weatherStale}</span>}
           {canRefreshWeather && (
             <button type="button" onClick={() => weatherMut.mutate()} disabled={weatherMut.isPending}
               className="flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] disabled:opacity-60">
@@ -1245,7 +1248,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
         <p className={subCls}>{t.weatherSub}</p>
         <ModuleNote id="threatWeather" lang={lang} />
         <p className="mt-1 text-xs text-[var(--dim)]">{livePanel ? t.weatherUpdated : t.weatherSnapshot}: <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>
-        {weatherIsStale && <p className="mt-2 rounded-xl border border-[var(--warn)] p-3 text-sm font-semibold text-[var(--warn)]">{t.weatherStale}</p>}
+        {weatherIsStale && <p role="alert" className="mt-2 rounded-xl border-2 border-[var(--warn)] p-3 text-sm font-bold text-[var(--warn)]">{t.weatherStale} · <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>}
         {!canRefreshWeather && <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">{t.weatherOwnerOnly}</p>}
         {weatherError && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">{weatherError}</p>}
         <div className="mt-4 grid gap-3 lg:grid-cols-3">

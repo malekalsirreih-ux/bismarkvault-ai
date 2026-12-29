@@ -2912,7 +2912,11 @@ function groupIbanToken(raw: string): string {
 }
 function normalizeDisplayText(value: string, lang: Lang): string {
   if (!value) return value;
-  let out = value.replace(/\u00a0/g, " ");
+  const protectedParts: string[] = [];
+  let out = value.replace(/\u00a0/g, " ").replace(
+    /https?:\/\/[^\s]+|www\.[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+    (m) => { protectedParts.push(m); return `\uE000${protectedParts.length - 1}\uE001`; },
+  );
   // IBANs always grouped in fours, whether the model returned them
   // compact, hyphenated, lower-case or irregularly spaced.
   out = out.replace(/\b[A-Za-z]{2}\d{2}(?:[\s-]?[A-Za-z0-9]{4}){2,7}(?:[\s-]?[A-Za-z0-9]{1,3})?\b/g,
@@ -2965,7 +2969,15 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/([،؛])(?=\S)/g, "$1 ");
   out = out.replace(/\s+([،؛.:!?؟])/g, "$1");
   out = out.replace(/([.!?؟])(?=[\p{L}])/gu, "$1 ");
+  out = out.replace(/([\p{L}\d])\(/gu, "$1 (");
+  out = out.replace(/\)([\p{L}\d])/gu, ") $1");
+  out = out.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+  out = out.replace(/([\u0600-\u06FF])\/(?=[\u0600-\u06FF])/g, "$1 / ");
+  out = out.replace(/(?<=[\p{L}]);(?=[\p{L}])/gu, "; ");
+  out = out.replace(/([\p{L}])(\d{2}\.\d{2}\.20\d{2})/gu, "$1 $2");
+  out = out.replace(/(\d{2}\.\d{2}\.20\d{2})([\p{L}])/gu, "$1 $2");
   out = out.replace(/[ \t]{2,}/g, " ");
+  out = out.replace(/\uE000(\d+)\uE001/g, (_m, i: string) => protectedParts[Number(i)] ?? "");
   // Free text stays in its original language: no single-word swaps
   // (e.g. High -> عالية) inside a sentence. Headings and known values
   // are localized separately, with the result-language note shown.
@@ -3331,8 +3343,21 @@ export function App() {
     const toTop = () => window.scrollTo({ top: 0, behavior: "auto" });
     toTop();
     const raf = requestAnimationFrame(() => requestAnimationFrame(toTop));
-    const timer = window.setTimeout(toTop, 380);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(timer); };
+    // Lazy views (Developers from the Vault footer) mount after the first
+    // frames; keep landing at the top until the page height settles,
+    // unless the reader starts scrolling themselves.
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    window.addEventListener("wheel", cancel, { passive: true, once: true });
+    window.addEventListener("touchmove", cancel, { passive: true, once: true });
+    const timers = [120, 380, 900, 1600].map((ms) =>
+      window.setTimeout(() => { if (!cancelled) toTop(); }, ms));
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchmove", cancel);
+    };
   }, [view]);
   function goAnalyze() {
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -4076,7 +4101,7 @@ export function App() {
               <img src={bismarkVaultLogo} alt="" width={38} height={38} />
             </span>
             <span className="font-display bv-wordmark" dir="ltr">
-              BismarkVault <span className="text-[var(--accent)]">AI</span>
+              {"BismarkVault "}<span className="bv-wordmark-ai text-[var(--accent)]">AI</span>
             </span>
           </button>
           <nav className="bv-nav" aria-label="Main">
@@ -4135,7 +4160,7 @@ export function App() {
         />
       )}
 
-      <main className={`bv-main${view === "history" ? " bv-main-wide" : ""}`}>
+      <main className={`bv-main${view === "history" || view === "developers" ? " bv-main-wide" : ""}`}>
         {!vaultBlocked && deadlineAlerts.length > 0 && view !== "history" && (
           <div role="alert" className="bv-deadline-alert">
             <BellRing size={20} color="var(--warn)" aria-hidden />
@@ -5172,7 +5197,7 @@ export function App() {
                     <>
                       <h4 className="mt-4 font-bold text-[var(--ok)]">{t.scamLegit}</h4>
                       <ul className="mt-1.5 list-disc space-y-1 ps-5 text-sm leading-relaxed text-[var(--dim)]">
-                        {scamResult.legitSignals.map((s, i) => <li key={i}>{s}</li>)}
+                        {scamResult.legitSignals.map((s, i) => <li key={i}>{renderIsolatedText(s, lang)}</li>)}
                       </ul>
                     </>
                   )}
@@ -5610,7 +5635,7 @@ export function App() {
           </section>
         )}
 
-        {view === "control" && <Suspense fallback={null}><ControlCenter lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "control" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><ControlCenter lang={lang} onNavigate={setView} /></Suspense>}
 
         {view === "shield" && (
           <>
@@ -5627,17 +5652,17 @@ export function App() {
           </>
         )}
 
-        {view === "money" && <Suspense fallback={null}><Money lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "money" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Money lang={lang} onNavigate={setView} /></Suspense>}
 
-        {view === "legal" && <Suspense fallback={null}><Legal lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "legal" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Legal lang={lang} onNavigate={setView} /></Suspense>}
 
-        {view === "family" && <Suspense fallback={null}><Family lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "family" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Family lang={lang} onNavigate={setView} /></Suspense>}
 
-        {view === "business" && <Suspense fallback={null}><Business lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "business" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Business lang={lang} onNavigate={setView} /></Suspense>}
 
-        {view === "operations" && <Suspense fallback={null}><Operations lang={lang} onNavigate={setView} /></Suspense>}
-        {view === "sentinel" && <Suspense fallback={null}><Sentinel lang={lang} onNavigate={setView} /></Suspense>}
-        {view === "trust" && <Suspense fallback={null}><TrustNetwork lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "operations" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Operations lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "sentinel" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Sentinel lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "trust" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><TrustNetwork lang={lang} onNavigate={setView} /></Suspense>}
 
         {view === "history" && (
           <section data-guide="vault" className="bv-vault-page py-6" aria-label={t.historyTitle}>
@@ -6045,7 +6070,7 @@ export function App() {
           </section>
         )}
 
-        {view === "developers" && <Suspense fallback={null}><Developers lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "developers" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Developers lang={lang} onNavigate={setView} /></Suspense>}
 
         {view === "about" && (
           <section data-guide="trust" className="py-6" aria-label={t.aboutTitle}>
@@ -6056,7 +6081,7 @@ export function App() {
               <ShieldCheck size={14} aria-hidden /> {t.freeBadge}
             </p>
 
-            <div className="bv-module mt-4 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--accent-soft)] p-4">
+            <div className="bv-module bv-trust-contact mt-4 rounded-[var(--radius)] border border-[var(--accent)] p-4">
               <p className="flex items-center gap-2 font-bold">
                 <Mail size={18} color="var(--accent)" aria-hidden /> {t.contactTitle}
               </p>
@@ -6080,9 +6105,8 @@ export function App() {
 
 
             <p className="font-display mt-5 text-xl font-bold italic leading-relaxed text-[var(--accent)]">
-              “Understand any document, in any language, before you sign.”
+              “{t.mission}”
             </p>
-            <p className="mt-1 text-base font-semibold">{t.mission}</p>
 
             <h3 className="mt-8 flex items-center gap-2 text-lg font-bold">
               <ShieldCheck size={20} color="var(--accent)" aria-hidden /> {t.trustTitle}
@@ -6239,7 +6263,7 @@ export function App() {
               </address>
             </div>
             <div className="bv-footer-col">
-              <p className="bv-footer-head" dir="ltr">BismarkVault <span className="text-[var(--accent)]">AI</span></p>
+              <p className="bv-footer-head" dir="ltr">{"BismarkVault "}<span className="bv-wordmark-ai text-[var(--accent)]">AI</span></p>
               <p>{t.tagline}</p>
               <p>{t.freeBadge}</p>
               <p>Malek Alsirreih, Mettmann</p>

@@ -522,7 +522,7 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
                   <LocateFixed size={16} aria-hidden /> {locating ? DASH.en.locating : DASH.en.useLocation}
                 </button>
               )}
-              <div className="mt-2.5 flex gap-2">
+              <div className="bv-city-search mt-2.5 flex gap-2">
                 <input
                   aria-label={DASH.en.searchCityPh}
                   value={cityQuery}
@@ -532,8 +532,8 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
                   placeholder={DASH.en.searchCityPh}
                   className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm"
                 />
-                <button type="button" onClick={submitSearch} disabled={searchMut.isPending} className={ghostBtn}>
-                  <Search size={15} aria-hidden /> {searchMut.isPending ? DASH.en.searching : DASH.en.search}
+                <button type="button" onClick={submitSearch} disabled={searchMut.isPending} className={`${ghostBtn} bv-city-search-btn`}>
+                  <Search size={15} aria-hidden className="shrink-0" /> <span>{searchMut.isPending ? DASH.en.searching : DASH.en.search}</span>
                 </button>
               </div>
               {searchError && <p className="mt-2 text-sm text-[var(--danger)]">{searchError}</p>}

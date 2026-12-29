@@ -1387,7 +1387,6 @@ function normalizeDomain(raw) {
   } catch {
     return null;
   }
-  if (hostname.startsWith("www.")) hostname = hostname.slice(4);
   const d = hostname;
   if (d.length < 4 || d.length > 253) return null;
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(d) || d.includes(":") || d.includes("_")) return null;
@@ -1688,6 +1687,17 @@ async function doh(name, type) {
   }
   return { answers: [], ad: false };
 }
+async function resolvePublicAddresses(host, depth = 0, seen = /* @__PURE__ */ new Set()) {
+  if (depth > 5 || seen.has(host)) return [];
+  seen.add(host);
+  const [a, aaaa, cname] = await Promise.all([doh(host, "A"), doh(host, "AAAA"), doh(host, "CNAME")]);
+  const answers = [...a.answers, ...aaaa.answers, ...cname.answers];
+  const ips = answers.filter((x) => x.type === 1 || x.type === 28).map((x) => x.data);
+  if (ips.length > 0) return ips;
+  const target = answers.find((x) => x.type === 5)?.data.replace(/\.$/, "").toLowerCase();
+  if (!target || target === host) return [];
+  return resolvePublicAddresses(target, depth + 1, seen);
+}
 function txtRecords(answers) {
   return answers.filter((a) => a.type === 16).map((a) => a.data.replace(/"\s*"/g, "").replace(/^"|"$/g, "").trim());
 }
@@ -1735,7 +1745,7 @@ async function runAttackSurfaceScan(domain) {
   const add = (id, status, evidence) => findings.push({ id, status, evidence: evidence.slice(0, 300) });
   const organizationalDomain = registrableDomain(domain);
   const inherited = (owner, evidence) => owner === domain ? evidence : `inherited from ${owner} \xB7 ${evidence}`;
-  const [aRec, aaaaRec, txtRec, orgTxtRec, dmarcRec, orgDmarcRec, mxRec, orgMxRec, dsRec] = await Promise.all([
+  const [aRec, , txtRec, orgTxtRec, dmarcRec, orgDmarcRec, mxRec, orgMxRec, dsRec] = await Promise.all([
     doh(domain, "A"),
     doh(domain, "AAAA"),
     doh(domain, "TXT"),
@@ -1746,7 +1756,7 @@ async function runAttackSurfaceScan(domain) {
     organizationalDomain === domain ? Promise.resolve({ answers: [], ad: false }) : doh(organizationalDomain, "MX"),
     doh(organizationalDomain, "DS")
   ]);
-  const ips = [...aRec.answers.filter((x) => x.type === 1), ...aaaaRec.answers.filter((x) => x.type === 28)].map((x) => x.data);
+  const ips = await resolvePublicAddresses(domain);
   if (ips.some(isPrivateIp)) {
     throw new Error("\u0647\u0630\u0627 \u0627\u0644\u0646\u0637\u0627\u0642 \u064A\u0634\u064A\u0631 \u0625\u0644\u0649 \u0639\u0646\u0648\u0627\u0646 \u062F\u0627\u062E\u0644\u064A/\u062E\u0627\u0635\u060C \u0648\u0644\u0646 \u0646\u0641\u062D\u0635\u0647. / This domain points to a private/internal address and will not be scanned.");
   }
@@ -1763,7 +1773,8 @@ async function runAttackSurfaceScan(domain) {
       if (res.status >= 300 && res.status < 400 && res.location) {
         try {
           const next = new URL(res.location, url);
-          const sameHost = next.hostname === domain || next.hostname === `www.${domain}`;
+          const apex = domain.startsWith("www.") ? domain.slice(4) : domain;
+          const sameHost = next.hostname === domain || next.hostname === apex || next.hostname === `www.${apex}`;
           if (next.protocol === "https:" && sameHost) {
             url = next.toString();
             continue;
@@ -1777,8 +1788,8 @@ async function runAttackSurfaceScan(domain) {
   }
   add(
     "https",
-    httpsOk ? "pass" : ips.length === 0 ? "info" : "fail",
-    httpsOk ? `HTTPS ${finalStatus}` : ips.length === 0 ? "no A/AAAA record" : "HTTPS unreachable"
+    httpsOk ? "pass" : "fail",
+    httpsOk ? `HTTPS ${finalStatus}` : ips.length === 0 ? "public DNS returned no A/AAAA record for this host" : "HTTPS unreachable"
   );
   let certExpiresAt = null;
   let certDaysLeft = null;
@@ -1796,7 +1807,10 @@ async function runAttackSurfaceScan(domain) {
     }));
     const certs = certLists.flat();
     const now = Date.now();
-    const valid = (Array.isArray(certs) ? certs : []).filter((c) => !c.revoked && c.server_auth !== false && Date.parse(c.not_before) <= now && Date.parse(c.not_after) > now && (c.dns_names ?? []).some((n) => n === domain || n === `www.${domain}` || n === `*.${domain}` || domain.includes(".") && n === `*.${domain.split(".").slice(1).join(".")}`));
+    const valid = (Array.isArray(certs) ? certs : []).filter((c) => !c.revoked && c.server_auth !== false && Date.parse(c.not_before) <= now && Date.parse(c.not_after) > now && (c.dns_names ?? []).some((n) => {
+      const apex = domain.startsWith("www.") ? domain.slice(4) : domain;
+      return n === domain || n === apex || n === `www.${apex}` || n === `*.${apex}` || domain.includes(".") && n === `*.${domain.split(".").slice(1).join(".")}`;
+    }));
     const latest = valid.sort((x, y) => Date.parse(y.not_after) - Date.parse(x.not_after))[0];
     if (latest) {
       certExpiresAt = latest.not_after;
@@ -1804,10 +1818,14 @@ async function runAttackSurfaceScan(domain) {
     }
   } catch {
   }
+  if (ips.length === 0) {
+    certExpiresAt = null;
+    certDaysLeft = null;
+  }
   add(
     "cert",
-    certDaysLeft === null ? httpsOk ? "info" : "fail" : certDaysLeft > 30 ? "pass" : certDaysLeft > 7 ? "warn" : "fail",
-    certExpiresAt ? `expires ${certExpiresAt.slice(0, 10)} (${certDaysLeft}d)` : httpsOk ? "valid TLS, expiry not in CT log" : "no valid certificate found"
+    ips.length === 0 ? "fail" : certDaysLeft === null ? httpsOk ? "info" : "fail" : certDaysLeft > 30 ? "pass" : certDaysLeft > 7 ? "warn" : "fail",
+    ips.length === 0 ? "host does not resolve in public DNS, so no certificate can be presented" : certExpiresAt ? `expires ${certExpiresAt.slice(0, 10)} (${certDaysLeft}d)` : httpsOk ? "valid TLS, expiry not in CT log" : "no valid certificate found"
   );
   let redirectStatus = "info";
   let redirectEvidence = "not checked";
@@ -1935,7 +1953,8 @@ async function runAttackSurfaceScan(domain) {
     possible += w;
     earned += f.status === "pass" ? w : f.status === "warn" ? w / 2 : 0;
   }
-  const score = possible > 0 ? Math.round(earned / possible * 100) : 0;
+  const rawScore = possible > 0 ? Math.round(earned / possible * 100) : 0;
+  const score = ips.length === 0 ? Math.min(rawScore, 25) : rawScore;
   return {
     domain,
     organizationalDomain,
@@ -2242,6 +2261,50 @@ function normalizeIndicator(kind, value) {
   if (kind === "iban" || kind === "phone") v = v.replace(/[\s()-]/g, "");
   return v;
 }
+var OFFICIAL_BRAND_DOMAINS = {
+  paypal: ["paypal.com", "paypal.de"],
+  apple: ["apple.com", "icloud.com"],
+  microsoft: ["microsoft.com", "live.com", "outlook.com", "office.com"],
+  amazon: ["amazon.com", "amazon.de", "amazon.co.uk"],
+  dhl: ["dhl.com", "dhl.de", "deutschepost.de"],
+  google: ["google.com", "google.de", "gmail.com"],
+  meta: ["meta.com"],
+  instagram: ["instagram.com"],
+  whatsapp: ["whatsapp.com"],
+  facebook: ["facebook.com"],
+  sparkasse: ["sparkasse.de"],
+  postbank: ["postbank.de"],
+  commerzbank: ["commerzbank.de"],
+  telekom: ["telekom.de", "t-mobile.de"],
+  vodafone: ["vodafone.de", "vodafone.com"],
+  finanzamt: ["finanzamt.de", "bund.de"],
+  revolut: ["revolut.com"],
+  netflix: ["netflix.com"],
+  hermes: ["hermesworld.com", "myhermes.de"],
+  dpd: ["dpd.com", "dpd.de"],
+  ups: ["ups.com"],
+  fedex: ["fedex.com"],
+  ebay: ["ebay.com", "ebay.de"],
+  n26: ["n26.com"],
+  ing: ["ing.de", "ing.com"],
+  dkb: ["dkb.de"],
+  santander: ["santander.de", "santander.com"],
+  targobank: ["targobank.de"],
+  zoll: ["zoll.de"],
+  polizei: ["polizei.de"],
+  bundesbank: ["bundesbank.de"]
+};
+function brandImpersonationHost(host) {
+  const h = host.toLowerCase();
+  const registrable = registrableDomain(h);
+  for (const [brand, domains] of Object.entries(OFFICIAL_BRAND_DOMAINS)) {
+    if (!h.includes(brand)) continue;
+    const official = domains.some((d) => registrable === d || h === d || h.endsWith(`.${d}`));
+    if (!official) return brand;
+  }
+  if (h.includes("volksbank") && !/^volksbank[a-z-]*\.de$/.test(registrable) && !registrable.endsWith(".volksbank.de")) return "volksbank";
+  return null;
+}
 function trustSignals(kind, input) {
   const out = [];
   const text2 = input.toLowerCase();
@@ -2261,7 +2324,7 @@ function trustSignals(kind, input) {
       if (host.split(".").length > 3) add("many_subdomains", -12, "warn");
       if (/\.(zip|mov|top|xyz|click|loan|work|gq|tk|ml|cf)$/.test(host)) add("risky_tld", -18, "warn");
       if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].includes(host)) add("shortener", -20, "warn");
-      if (/(paypal|apple|microsoft|amazon|bank|dhl|post|google|meta|instagram|whatsapp)/.test(host) && !/(paypal\.com|apple\.com|microsoft\.com|amazon\.(com|de)|dhl\.(com|de)|google\.com|meta\.com|instagram\.com|whatsapp\.com)$/.test(host)) add("brand_lookalike", -35, "bad");
+      if (brandImpersonationHost(host)) add("brand_lookalike", -55, "bad");
       if (url.username || url.password) add("credentials_in_url", -30, "bad");
       if (input.length > 120) add("very_long_url", -8, "warn");
       if (!out.some((x) => x.severity !== "good")) add("no_structural_flags", 15, "good");
@@ -2881,7 +2944,7 @@ ${recipient}` : "Recipient: take the company/authority name and address from the
         doNot: z.array(z.string()),
         verifySteps: z.array(z.string())
       });
-      return ctx.inference.complete(
+      const result = await ctx.inference.complete(
         [
           `Answer entirely in ${LANG_NAME[args.language]}.`,
           "You are a fraud-prevention analyst. Examine the suspicious message/invoice/letter below for scam and phishing signals: pressure and urgency, threats, too-good offers, requests for passwords/PIN/TAN/gift cards/crypto, payment to unusual accounts or foreign IBANs, sender/link/domain mismatches, spelling and formatting oddities, missing Impressum or reference numbers, generic greeting, unexpected attachments or links, amounts that do not match any known contract, impersonation of banks, authorities (Finanzamt, Polizei, Gericht), parcel services, or family members.",
@@ -2895,6 +2958,41 @@ ${args.text}
         ].join("\n\n"),
         { schema: schemaOut, system: SYSTEM, timeout_secs: 240 }
       );
+      const lowerText = args.text.toLowerCase();
+      const hosts = [...args.text.matchAll(/https?:\/\/[^\s"'<>]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s"'<>]*)?/gi)].map((m) => {
+        try {
+          return new URL(m[0].includes("://") ? m[0] : `https://${m[0]}`).hostname.toLowerCase();
+        } catch {
+          return "";
+        }
+      }).filter(Boolean);
+      let floor = 0;
+      let impersonated = "";
+      for (const host of hosts) {
+        const brand = brandImpersonationHost(host);
+        if (brand) {
+          impersonated = brand;
+          floor = Math.max(floor, lowerText.includes(brand) ? 85 : 75);
+        }
+      }
+      if (floor === 0) return result;
+      const score = Math.max(result.score, floor);
+      const signalText = {
+        ar: { title: "\u0627\u0646\u062A\u062D\u0627\u0644 \u0639\u0644\u0627\u0645\u0629 \u0645\u0639\u0631\u0648\u0641\u0629", detail: `\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062A\u0630\u0643\u0631 ${impersonated.toUpperCase()} \u0644\u0643\u0646 \u0627\u0644\u0631\u0627\u0628\u0637 \u0644\u0627 \u064A\u0642\u0648\u062F \u0625\u0644\u0649 \u0646\u0637\u0627\u0642\u0647\u0627 \u0627\u0644\u0631\u0633\u0645\u064A. \u0644\u0627 \u062A\u0646\u0642\u0631 \u0648\u0644\u0627 \u062A\u062F\u0641\u0639\u061B \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0623\u0648 \u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u0631\u0633\u0645\u064A \u0628\u0646\u0641\u0633\u0643.` },
+        en: { title: "Known-brand impersonation", detail: `The message names ${impersonated.toUpperCase()} but the link does not lead to its official domain. Do not tap or pay; verify in the official app or site yourself.` },
+        de: { title: "Imitation einer bekannten Marke", detail: `Die Nachricht nennt ${impersonated.toUpperCase()}, aber der Link f\xFChrt nicht auf die offizielle Domain. Nicht tippen, nicht zahlen; selbst \xFCber App oder offizielle Seite pr\xFCfen.` },
+        es: { title: "Suplantaci\xF3n de una marca conocida", detail: `El mensaje nombra a ${impersonated.toUpperCase()}, pero el enlace no lleva a su dominio oficial. No toques ni pagues; verifica en la app o el sitio oficial.` },
+        fr: { title: "Usurpation d'une marque connue", detail: `Le message cite ${impersonated.toUpperCase()}, mais le lien ne m\xE8ne pas \xE0 son domaine officiel. Ne touchez pas, ne payez pas ; v\xE9rifiez dans l'application ou le site officiel.` },
+        tr: { title: "Bilinen marka taklidi", detail: `Mesaj ${impersonated.toUpperCase()} diyor ama ba\u011Flant\u0131 resmi alan ad\u0131na gitmiyor. Dokunmay\u0131n, \xF6demeyin; resmi uygulama veya siteden kendiniz do\u011Frulay\u0131n.` }
+      };
+      const sig = signalText[args.language] ?? signalText.en;
+      return {
+        ...result,
+        score,
+        verdict: "likely_scam",
+        signals: [{ title: sig.title, detail: sig.detail, severity: "high" }, ...result.signals],
+        legitSignals: []
+      };
     }
   }),
   compareDocuments: defineAction({
@@ -3660,6 +3758,8 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
         if (tld) facts.push(`Top-level domain ${tld} is frequently abused for phishing (cheap/disposable domains).`);
         if (/\d/.test(labels[labels.length - 2] ?? "") && /[a-z]/i.test(labels[labels.length - 2] ?? ""))
           facts.push("The main domain label mixes letters and digits, a common look-alike trick (e.g. paypa1, amaz0n).");
+        const impersonated = brandImpersonationHost(host);
+        if (impersonated) facts.push(`Brand impersonation: the host contains "${impersonated}" but its registrable domain is not ${impersonated.toUpperCase()}'s official domain.`);
         if (host.includes("-") && /(secure|login|verify|account|update|confirm|support|service|bank|pay)/i.test(host))
           facts.push("Domain combines hyphens with trust words (secure/login/verify/account\u2026), a classic phishing pattern.");
         if (raw.length > 120) facts.push(`Very long URL (${raw.length} characters), which can hide the real destination.`);
@@ -3705,6 +3805,8 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
         if (parsed.username || raw.includes("@")) floor = Math.max(floor, 70);
         if (h.includes("xn--")) floor = Math.max(floor, 60);
         if (/(paypal|apple|microsoft|amazon|dhl|sparkasse|volksbank|postbank|commerzbank|telekom|finanzamt|revolut|netflix)/.test(h) && /(secure|login|verify|account|update|confirm|support|banking)/.test(h + parsed.pathname.toLowerCase())) floor = Math.max(floor, 75);
+        const impersonatedBrand = brandImpersonationHost(h);
+        if (impersonatedBrand) floor = Math.max(floor, args.claimedSender.toLowerCase().includes(impersonatedBrand) ? 85 : 75);
         if (parsed.protocol !== "https:" && floor > 0) floor = Math.max(floor, 80);
       } else {
         floor = Math.max(floor, 50);

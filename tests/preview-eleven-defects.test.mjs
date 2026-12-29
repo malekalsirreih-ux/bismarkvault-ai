@@ -54,7 +54,7 @@ test("4 scanner input is reduced to a real host only", () => {
     assert.match(source, /new URL\(hasScheme \? trimmed/);
     assert.match(source, /url\.hostname\.toLowerCase\(\)/);
     assert.match(source, /authority\.includes\("@"\)/);
-    assert.match(source, /hostname\.startsWith\("www\."\)|hostname\.startsWith\("www\."\)/);
+    assert.doesNotMatch(source, /hostname\.startsWith\("www\."\)\) hostname = hostname\.slice\(4\)/);
   }
   assert.match(server, /function normalizeDomain\(raw: string\)/);
   assert.match(adv, /function normalizeScanHost\(raw: string\)/);

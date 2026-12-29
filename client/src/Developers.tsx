@@ -391,7 +391,7 @@ export function Developers({ lang, onNavigate }: { lang: DevLang; onNavigate: (v
   const inputCls = "w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 py-2.5 text-base text-[var(--text)]";
 
   return (
-    <section data-guide="developers" className="py-6" aria-label={t.title}>
+    <section data-guide="developers" className="bv-developers-page py-6" aria-label={t.title}>
       <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--warn)] px-3 py-1 text-xs font-bold text-[var(--warn)]">
         <Rocket size={14} aria-hidden /> {t.honestBadge}
       </p>

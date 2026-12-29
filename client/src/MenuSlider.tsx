@@ -217,7 +217,7 @@ export function MenuDrawer({
         <div className="bv-drawer-head">
           <span className="bv-brand-mark bv-brand-logo"><img src={bismarkVaultLogo} alt="" width={38} height={38} /></span>
           <span className="font-display bv-wordmark" dir="ltr">
-            BismarkVault <span className="text-[var(--accent)]">AI</span>
+            {"BismarkVault "}<span className="bv-wordmark-ai text-[var(--accent)]">AI</span>
           </span>
           <button ref={closeRef} type="button" className="bv-drawer-close" aria-label={s.close} onClick={onClose}>
             <X size={20} aria-hidden />

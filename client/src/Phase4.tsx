@@ -294,7 +294,12 @@ function scanUrlLocal(raw: string): LocalResult {
     if (/\.(zip|mov|top|xyz|click|loan|work|gq|tk|ml|cf)$/.test(host)) { signals.push("risky_tld"); score -= 18; }
     if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].includes(host)) { signals.push("shortener"); score -= 20; }
     const brand = /(paypal|apple|microsoft|amazon|dhl|google|meta|instagram|whatsapp|sparkasse|volksbank|raiffeisen|postbank|commerzbank|deutsche-?bank|ing-?diba|comdirect|consorsbank|n26|revolut|telekom|vodafone|finanzamt|zoll|polizei|bundesbank|dkb|targobank|santander|hermes|dpd|gls|ups|fedex|netflix|spotify|ebay|kleinanzeigen|immobilienscout)/.test(host);
-    const official = /(paypal\.com|apple\.com|microsoft\.com|amazon\.(com|de)|dhl\.(com|de)|google\.(com|de)|meta\.com|instagram\.com|whatsapp\.com|sparkasse\.de|volksbank[^.]*\.de|postbank\.de|commerzbank\.de|deutsche-bank\.de|ing\.de|comdirect\.de|consorsbank\.de|n26\.com|revolut\.com|telekom\.de|vodafone\.de|finanzamt\.de|zoll\.de|polizei\.de|bundesbank\.de|dkb\.de|targobank\.de|santander\.de|hermesworld\.com|dpd\.(com|de)|gls-pakete\.de|ups\.com|fedex\.com|netflix\.com|spotify\.com|ebay\.(com|de)|kleinanzeigen\.de|immobilienscout24\.de)$/.test(host);
+    // Official = the registrable domain itself or a true subdomain of it.
+    // fake-dhl.de must never match dhl.de; dhl.example.com is not DHL either.
+    const OFFICIAL = ["paypal.com","paypal.de","apple.com","microsoft.com","amazon.com","amazon.de","dhl.com","dhl.de","deutschepost.de","google.com","google.de","meta.com","instagram.com","whatsapp.com","sparkasse.de","postbank.de","commerzbank.de","deutsche-bank.de","ing.de","comdirect.de","consorsbank.de","n26.com","revolut.com","telekom.de","vodafone.de","finanzamt.de","zoll.de","polizei.de","bundesbank.de","dkb.de","targobank.de","santander.de","hermesworld.com","myhermes.de","dpd.com","dpd.de","gls-pakete.de","ups.com","fedex.com","netflix.com","spotify.com","ebay.com","ebay.de","kleinanzeigen.de","immobilienscout24.de"];
+    const registrable = host.split(".").slice(-2).join(".");
+    const official = OFFICIAL.some((d) => registrable === d || host === d || host.endsWith(`.${d}`))
+      || /^volksbank[a-z-]*\.de$/.test(registrable);
     if (brand && !official) { signals.push("brand_lookalike"); score -= 55; }
     // Trust-word bait in host or path (login/verify/secure…) on a domain
     // that is not the official one is a classic phishing shape.

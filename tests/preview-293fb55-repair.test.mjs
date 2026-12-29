@@ -17,7 +17,7 @@ test("header opaque with enough scroll offset", () => {
 });
 test("section switch scrolls to top after lazy mount, no white gap", () => {
   assert.match(app, /requestAnimationFrame\(\(\) => requestAnimationFrame\(toTop\)\)/);
-  assert.match(app, /setTimeout\(toTop, 380\)/);
+  assert.match(app, /\[120, 380, 900, 1600\]/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-main \{ background:#05070d !important; \}/);
   assert.match(css, /\.bv-shield-page \{ margin-top:0 !important; \}/);
 });
