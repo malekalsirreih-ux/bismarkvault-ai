@@ -7,6 +7,38 @@ import { useEffect, useState } from "react";
 // surface. The server independently rejects every AI action that does not
 // carry aiConsent=true.
 const KEY = "bv-ai-consent-session";
+// Cross-tab handshake keys carry only timestamps (events), never the
+// consent itself: consent stays in sessionStorage of each tab, so it
+// still dies with the browser session. A freshly opened tab asks the
+// other tabs; a tab that already holds consent answers, and the new tab
+// adopts it for its own session. Grant/revoke propagate the same way.
+const EV_GRANT = "bv-ai-consent-granted-at";
+const EV_REVOKE = "bv-ai-consent-revoked-at";
+const EV_REQUEST = "bv-ai-consent-requested-at";
+const EV_RESPONSE = "bv-ai-consent-responded-at";
+function ping(key: string): void {
+  try { localStorage.setItem(key, String(Date.now())); } catch { /* private mode */ }
+}
+let handshakeInstalled = false;
+function installHandshake(): void {
+  if (handshakeInstalled || typeof window === "undefined") return;
+  handshakeInstalled = true;
+  window.addEventListener("storage", (e) => {
+    if (e.key === EV_REQUEST && hasAiConsent()) ping(EV_RESPONSE);
+    else if (e.key === EV_RESPONSE && !hasAiConsent()) {
+      try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
+      window.dispatchEvent(new Event("bv-ai-consent"));
+    } else if (e.key === EV_GRANT && !hasAiConsent()) {
+      try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
+      window.dispatchEvent(new Event("bv-ai-consent"));
+    } else if (e.key === EV_REVOKE && hasAiConsent()) {
+      try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+      window.dispatchEvent(new Event("bv-ai-consent"));
+    }
+  });
+  // Ask sibling tabs whether this browser session already consented.
+  if (!hasAiConsent()) ping(EV_REQUEST);
+}
 
 export function hasAiConsent(): boolean {
   try {
@@ -21,11 +53,13 @@ export function setAiConsentSession(granted: boolean): void {
     if (granted) sessionStorage.setItem(KEY, "1");
     else sessionStorage.removeItem(KEY);
   } catch { /* session storage unavailable */ }
+  ping(granted ? EV_GRANT : EV_REVOKE);
   window.dispatchEvent(new Event("bv-ai-consent"));
 }
 
 /** Reactive view of the single session consent, synced across surfaces. */
 export function useAiConsent(): boolean {
+  installHandshake();
   const [granted, setGranted] = useState<boolean>(() => hasAiConsent());
   useEffect(() => {
     const sync = () => setGranted(hasAiConsent());

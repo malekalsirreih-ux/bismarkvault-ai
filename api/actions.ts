@@ -3261,7 +3261,20 @@ ${args.contextText.trim().slice(0, MAX_FREE_TEXT_CHARS)}
         ].join("\n\n"),
         { schema: schemaOut, system: SYSTEM, timeout_secs: 240 }
       );
-      return { host: host || raw.slice(0, 80), ...result };
+      let floor = 0;
+      if (parsed) {
+        const h = parsed.hostname.toLowerCase();
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(":")) floor = Math.max(floor, 75);
+        if (parsed.username || raw.includes("@")) floor = Math.max(floor, 70);
+        if (h.includes("xn--")) floor = Math.max(floor, 60);
+        if (/(paypal|apple|microsoft|amazon|dhl|sparkasse|volksbank|postbank|commerzbank|telekom|finanzamt|revolut|netflix)/.test(h) && /(secure|login|verify|account|update|confirm|support|banking)/.test(h + parsed.pathname.toLowerCase())) floor = Math.max(floor, 75);
+        if (parsed.protocol !== "https:" && floor > 0) floor = Math.max(floor, 80);
+      } else {
+        floor = Math.max(floor, 50);
+      }
+      const score = Math.max(result.score, floor);
+      const verdict = score >= 70 ? "likely_scam" : score >= 40 ? result.verdict === "likely_legit" ? "suspicious" : result.verdict : result.verdict;
+      return { host: host || raw.slice(0, 80), ...result, score, verdict };
     }
   }),
   analyzeBreach: defineAction({

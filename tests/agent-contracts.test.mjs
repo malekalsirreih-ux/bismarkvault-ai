@@ -68,7 +68,8 @@ test("memory scopes are explicit and vault fails closed", () => {
   assert.match(actions, /save: z\.boolean\(\)\.default\(false\)/);
   // session consent is not long-term memory
   assert.match(consent, /sessionStorage/);
-  assert.doesNotMatch(consent, /localStorage/);
+  // localStorage carries only cross-tab event timestamps, never consent.
+  assert.doesNotMatch(consent, /localStorage\.setItem\(KEY/);
 });
 
 test("source quotes are verified verbatim, invented quotes stripped", () => {

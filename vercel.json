@@ -6,7 +6,123 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!api/|impressum$|datenschutz$|agb$|sitemap\\.xml$|robots\\.txt$|favicon\\.svg$).*)",
+      "source": "/analyze",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/vault",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/history",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/shield",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/developers",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/control",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/money",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/legal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/family",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/business",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/operations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sentinel",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/trust",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/analyze/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/vault/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/history/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/shield/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/developers/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/control/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/money/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/legal/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/family/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/business/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/operations/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sentinel/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/trust/",
       "destination": "/index.html"
     }
   ],

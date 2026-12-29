@@ -2755,10 +2755,23 @@ function localizeKnownResultValue(value: string, lang: Lang): string {
 }
 
 function localizeResultLabel(value: string, lang: Lang): string {
-  // Headings/labels only: translate an exact known label, never rewrite a
-  // longer original title because it merely contains a known word.
   if (!normalizeResultLabel(value)) return value;
-  return localizeKnownResultValue(value, lang);
+  const exact = localizeKnownResultValue(value, lang);
+  if (exact !== value.trim()) return exact;
+  // Headings only (short titles): translate known label phrases inside a
+  // compound heading, longest alias first, leaving the rest untouched —
+  // so "Finance Center — Payment account" follows the interface language
+  // instead of mixing Arabic and English in one heading.
+  if (value.trim().length > 90) return value.trim();
+  let out = value.trim();
+  const aliases = RESULT_LABELS.flatMap((entry) =>
+    entry.aliases.filter((a) => a.length >= 4).map((a) => ({ a, label: entry.labels[lang] })),
+  ).sort((x, y) => y.a.length - x.a.length);
+  for (const { a, label } of aliases) {
+    const esc = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])`, "giu"), label);
+  }
+  return out;
 }
 
 
@@ -2788,6 +2801,25 @@ function viewFromHash(): BvView | null {
     return hit ? hit[0] : null;
   } catch { return null; }
 }
+/* Path deep links (/tools, /shield, /vault…) are rewritten to the app by
+   vercel.json; read the path so the right view opens, not the homepage. */
+function viewFromPath(): BvView | null {
+  try {
+    const seg = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0]?.toLowerCase() ?? "";
+    if (!seg) return null;
+    if (seg === "history") return "history";
+    const hit = (Object.entries(VIEW_HASH) as [BvView, string][]).find(([, v]) => v === seg);
+    return hit ? hit[0] : null;
+  } catch { return null; }
+}
+const VIEW_TITLES: Record<Lang, Partial<Record<BvView, string>>> = {
+  ar: { shield: "الدرع", developers: "المطورون", control: "مركز التحكم والكبح", money: "المال", legal: "القانون والإدارة", family: "العائلة", business: "الأعمال", operations: "العمليات", sentinel: "الحارس", trust: "شبكة الثقة" },
+  en: { shield: "Shield", developers: "Developers", control: "Control & Brake Center", money: "Money", legal: "Law & Administration", family: "Family", business: "Business", operations: "Operations", sentinel: "Sentinel", trust: "Trust Network" },
+  de: { shield: "Schild", developers: "Entwickler", control: "Kontroll- & Bremszentrum", money: "Geld", legal: "Recht & Verwaltung", family: "Familie", business: "Geschäft", operations: "Abläufe", sentinel: "Wächter", trust: "Vertrauensnetz" },
+  es: { shield: "Escudo", developers: "Desarrolladores", control: "Centro de control y freno", money: "Dinero", legal: "Derecho y administración", family: "Familia", business: "Negocios", operations: "Operaciones", sentinel: "Centinela", trust: "Red de confianza" },
+  fr: { shield: "Bouclier", developers: "Développeurs", control: "Centre de contrôle et de frein", money: "Argent", legal: "Droit et administration", family: "Famille", business: "Entreprise", operations: "Opérations", sentinel: "Sentinelle", trust: "Réseau de confiance" },
+  tr: { shield: "Kalkan", developers: "Geliştiriciler", control: "Kontrol ve Fren Merkezi", money: "Para", legal: "Hukuk ve Yönetim", family: "Aile", business: "İş", operations: "Operasyonlar", sentinel: "Nöbetçi", trust: "Güven Ağı" },
+};
 
 const PER_MONTH_TEXT: Record<Lang, string> = {
   ar: "كل شهر", en: "per month", de: "pro Monat", es: "al mes", fr: "par mois", tr: "ayda",
@@ -2878,6 +2910,17 @@ function normalizeDisplayText(value: string, lang: Lang): string {
     (_m, mon: string, d: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
   out = out.replace(/\b(\d)\.(\d{2})\.(20\d{2})\b/g, "0$1.$2.$3");
   out = out.replace(/\b(\d{2})\.(\d)\.(20\d{2})\b/g, "$1.0$2.$3");
+  // Arabic/Latin/digit glue and missing space after punctuation:
+  // "المبلغ450" / "450يورو" / "النوع:فاتورة" must read with spaces.
+  // Times (12:00), URLs (https://) and decimals stay untouched.
+  out = out.replace(/([\u0600-\u06FF])([A-Za-z])/g, "$1 $2");
+  out = out.replace(/([A-Za-z])([\u0600-\u06FF])/g, "$1 $2");
+  out = out.replace(/([\u0600-\u06FF])(\d)/g, "$1 $2");
+  out = out.replace(/(\d)([\u0600-\u06FF])/g, "$1 $2");
+  out = out.replace(/(?<=[\p{L}]):(?=[\p{L}])/gu, ": ");
+  out = out.replace(/([،؛])(?=\S)/g, "$1 ");
+  out = out.replace(/\s+([،؛.:!?؟])/g, "$1");
+  out = out.replace(/([.!?؟])(?=[\u0600-\u06FF])/g, "$1 ");
   // Free text stays in its original language: no single-word swaps
   // (e.g. High -> عالية) inside a sentence. Headings and known values
   // are localized separately, with the result-language note shown.
@@ -3111,7 +3154,10 @@ const SHIELD_LOADING: Record<Lang, string> = {
 export function App() {
   const queryClient = useQueryClient();
   // Vault access is enforced server-side; the flag arrives with the list.
-  const [vaultBlocked, setVaultBlocked] = useState(false);
+  // null = access not known yet: never flash the full Vault (or an enabled
+  // save option) to a non-owner while the server answer is in flight.
+  const [vaultAccess, setVaultAccess] = useState<boolean | null>(null);
+  const vaultBlocked = vaultAccess !== true;
   const [lang, setLang] = useState<Lang>(() => {
     try {
       const saved = window.localStorage.getItem("bv-lang");
@@ -3176,7 +3222,7 @@ export function App() {
   const [fbComment, setFbComment] = useState("");
   const [fbSent, setFbSent] = useState(false);
   const [fbError, setFbError] = useState("");
-  const [view, setView] = useState<BvView>(() => viewFromHash() ?? "analyze");
+  const [view, setView] = useState<BvView>(() => viewFromHash() ?? viewFromPath() ?? "analyze");
   const [saveNotice, setSaveNotice] = useState<"" | "saved" | "failed">("");
 
   // Deep links: keep the hash in sync with the view and honour
@@ -3189,8 +3235,28 @@ export function App() {
       }
     } catch { /* private mode */ }
   }, [view]);
+  // Tab title and document language follow the interface language and
+  // view (the English ticker stays English by design; the title does not).
   useEffect(() => {
-    const onHash = () => { const v = viewFromHash(); if (v) setView(v); };
+    try {
+      const name = view === "analyze" ? t.navAnalyze
+        : view === "tools" ? t.navTools
+        : view === "history" ? t.navHistory
+        : view === "about" ? t.navAbout
+        : VIEW_TITLES[lang][view] ?? "BismarkVault AI";
+      document.title = view === "analyze" ? `BismarkVault AI — ${t.heroTitle}` : `${name} — BismarkVault AI`;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+    } catch { /* private mode */ }
+  }, [lang, view, t]);
+  useEffect(() => {
+    const onHash = () => {
+      const v = viewFromHash();
+      // Unknown hash must not leave the previous page on screen under a
+      // wrong URL: fall back to Analyze (the hash-sync effect then
+      // rewrites the hash to #analyze).
+      setView(v ?? "analyze");
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -3343,7 +3409,7 @@ export function App() {
     queryFn: () => api.listAnalyses({ limit: 100 }),
   });
   useEffect(() => {
-    if (history.data) setVaultBlocked(!history.data.vaultAccess);
+    if (history.data) setVaultAccess(history.data.vaultAccess);
   }, [history.data]);
   const deadlinesQuery = useQuery({
     queryKey: ["deadlines"],
@@ -5524,7 +5590,12 @@ export function App() {
               <History size={24} color="var(--accent)" aria-hidden /> {t.historyTitle}
             </h2>
             <ModuleNote id="vault" lang={lang} />
-            {vaultBlocked ? (
+            {vaultAccess === null ? (
+              <p className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 text-center leading-relaxed" role="status">
+                <ShieldCheck size={22} color="var(--accent)" aria-hidden className="mx-auto mb-2" />
+                {t.vaultPrivate}
+              </p>
+            ) : vaultBlocked ? (
               <p className="mt-4 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-5 text-center leading-relaxed">
                 <ShieldCheck size={22} color="var(--accent)" aria-hidden className="mx-auto mb-2" />
                 {t.vaultPrivate}

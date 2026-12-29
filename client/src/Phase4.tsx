@@ -286,12 +286,23 @@ function scanUrlLocal(raw: string): LocalResult {
   if (url) {
     if (url.protocol === "https:") signals.push("https"); else { signals.push("no_https"); score -= 30; }
     const host = url.hostname;
-    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) { signals.push("ip_host"); score -= 35; }
+    // Raw IP host (v4 or v6): legitimate services almost never link this
+    // way — danger on its own, even over HTTPS.
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":")) { signals.push("ip_host"); score -= 55; }
     if (host.includes("xn--")) { signals.push("punycode"); score -= 30; }
     if (host.split(".").length > 3) { signals.push("many_subdomains"); score -= 12; }
     if (/\.(zip|mov|top|xyz|click|loan|work|gq|tk|ml|cf)$/.test(host)) { signals.push("risky_tld"); score -= 18; }
     if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].includes(host)) { signals.push("shortener"); score -= 20; }
-    if (/(paypal|apple|microsoft|amazon|dhl|google|meta|instagram|whatsapp)/.test(host) && !/(paypal\.com|apple\.com|microsoft\.com|amazon\.(com|de)|dhl\.(com|de)|google\.com|meta\.com|instagram\.com|whatsapp\.com)$/.test(host)) { signals.push("brand_lookalike"); score -= 40; }
+    const brand = /(paypal|apple|microsoft|amazon|dhl|google|meta|instagram|whatsapp|sparkasse|volksbank|raiffeisen|postbank|commerzbank|deutsche-?bank|ing-?diba|comdirect|consorsbank|n26|revolut|telekom|vodafone|finanzamt|zoll|polizei|bundesbank|dkb|targobank|santander|hermes|dpd|gls|ups|fedex|netflix|spotify|ebay|kleinanzeigen|immobilienscout)/.test(host);
+    const official = /(paypal\.com|apple\.com|microsoft\.com|amazon\.(com|de)|dhl\.(com|de)|google\.(com|de)|meta\.com|instagram\.com|whatsapp\.com|sparkasse\.de|volksbank[^.]*\.de|postbank\.de|commerzbank\.de|deutsche-bank\.de|ing\.de|comdirect\.de|consorsbank\.de|n26\.com|revolut\.com|telekom\.de|vodafone\.de|finanzamt\.de|zoll\.de|polizei\.de|bundesbank\.de|dkb\.de|targobank\.de|santander\.de|hermesworld\.com|dpd\.(com|de)|gls-pakete\.de|ups\.com|fedex\.com|netflix\.com|spotify\.com|ebay\.(com|de)|kleinanzeigen\.de|immobilienscout24\.de)$/.test(host);
+    if (brand && !official) { signals.push("brand_lookalike"); score -= 55; }
+    // Trust-word bait in host or path (login/verify/secure…) on a domain
+    // that is not the official one is a classic phishing shape.
+    if (!official && /(login|verify|secure|account|update|confirm|support|banking|signin|auth)/.test(host + url.pathname.toLowerCase()) && (brand || host.includes("-"))) {
+      if (!signals.includes("brand_lookalike")) signals.push("brand_lookalike");
+      score -= 20;
+    }
+    if (url.port && url.port !== "443" && url.port !== "80") { signals.push("many_subdomains"); score -= 15; }
     if (url.username || url.password) { signals.push("credentials_in_url"); score -= 30; }
     if (raw.length > 120) { signals.push("very_long_url"); score -= 8; }
     if (signals.length === 1 && signals[0] === "https") signals.push("no_structural_flags");
@@ -307,7 +318,21 @@ function scanTextLocal(name: string, text: string): LocalResult {
   if (/<script|javascript:|onerror=|onclick=/.test(lower)) { signals.push("script_tag"); score -= 35; }
   if (/(macro|powershell|cmd\.exe|shell\(|eval\(|base64|autoopen|document_open)/.test(lower)) { signals.push("macro_words"); score -= 30; }
   const urls = text.match(/https?:\/\/[^\s"'<>]+/gi) ?? [];
-  if (urls.length) { signals.push("urls_found"); score -= Math.min(20, urls.length * 5); }
+  if (urls.length) {
+    signals.push("urls_found"); score -= Math.min(20, urls.length * 5);
+    // Analyse every link inside the text with the same structural scan:
+    // a phishing or raw-IP link inside a message must surface here, not
+    // hide behind a generic "links found" note.
+    for (const u of urls.slice(0, 10)) {
+      const inner = scanUrlLocal(u.replace(/[).,;]+$/, ""));
+      for (const code of inner.signals) {
+        if (code === "https" || code === "no_structural_flags") continue;
+        if (!signals.includes(code)) signals.push(code);
+      }
+      if (inner.verdict === "danger") score -= 45;
+      else if (inner.verdict === "caution") score -= 20;
+    }
+  }
   if (/(password|passwort|كلمة المرور|verification code|رمز التحقق|tan\b|otp\b)/.test(lower)) { signals.push("credential_words"); score -= 25; }
   if (/(sofort zahlen|pay immediately|ادفع فورًا|urgent payment)/.test(lower)) { signals.push("payment_pressure"); score -= 20; }
   if (/\.(exe|scr|bat|cmd|ps1|vbs|js|jar|msi|apk)$/i.test(name)) { signals.push("executable_ext"); score -= 35; }

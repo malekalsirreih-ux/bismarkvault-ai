@@ -31,7 +31,7 @@ test("percent never glues to neighbouring words", () => {
 
 test("no single-word mixing in free result text", () => {
   assert.doesNotMatch(app, /RISK_WORDS/);
-  assert.match(app, /translate an exact known label, never rewrite/);
+  assert.match(app, /Headings only \(short titles\): translate known label phrases/);
   assert.match(app, /resultLanguageNote/);
 });
 
@@ -54,5 +54,5 @@ test("deep links for Shield Tools Vault and every view", () => {
   assert.match(app, /function viewFromHash/);
   assert.match(app, /addEventListener\("hashchange"/);
   assert.match(app, /href=\{`#\$\{VIEW_HASH\[v\]\}`\}/);
-  assert.match(app, /useState<BvView>\(\(\) => viewFromHash\(\) \?\? "analyze"\)/);
+  assert.match(app, /useState<BvView>\(\(\) => viewFromHash\(\) \?\? viewFromPath\(\) \?\? "analyze"\)/);
 });

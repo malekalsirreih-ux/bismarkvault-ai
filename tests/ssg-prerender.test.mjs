@@ -16,8 +16,11 @@ test("build prerenders homepage and legal pages, no Next.js", () => {
 
 test("legal pages are clean final URLs excluded from the SPA rewrite", () => {
   assert.equal(vercel.cleanUrls, true);
-  const source = vercel.rewrites[0].source;
-  for (const slug of ["impressum", "datenschutz", "agb"]) assert.ok(source.includes(`${slug}$`), slug);
+  // Explicit view rewrites only: legal pages are never rewritten to the SPA.
+  for (const slug of ["impressum", "datenschutz", "agb"]) {
+    assert.ok(!vercel.rewrites.some((r) => r.source === `/${slug}` || r.source === `/${slug}/`), slug);
+  }
+  assert.ok(vercel.rewrites.some((r) => r.source === "/tools" && r.destination === "/index.html"));
 });
 
 test("sitemap lists only final direct URLs (no www, http, or .html)", () => {
