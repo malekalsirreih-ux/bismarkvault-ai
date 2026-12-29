@@ -9,7 +9,7 @@ test("formal proof light, storm dark consistent",()=>{
 });
 test("consent colon space and compact repeats",()=>{
  assert.match(consent,/الاصطناعي:  أوافق/);
- assert.match(consent,/if \(!isPrimary\) return null;/);
+ assert.match(consent,/bv-ai-consent-local/);
 });
 test("labels and shadda and direction",()=>{
  assert.match(app,/aliases: \["المُصدر", "المصدر", "issuer", "source"/);

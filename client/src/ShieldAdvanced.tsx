@@ -44,6 +44,7 @@ interface AdvStrings {
   calcSavings: string; calcNote: string; perYear: string;
   weatherTitle: string; weatherSub: string; weatherUpdated: string;
   weatherRefresh: string; weatherRefreshing: string; weatherError: string;
+  weatherSnapshot: string; weatherStale: string; weatherOwnerOnly: string;
   weatherAction: string; weatherSource: string;
   categories: Record<ThreatSeed["category"], string>;
   severity: Record<"low" | "medium" | "high", string>;
@@ -122,6 +123,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "مناخ الهجمات الحالي كما ترصده المصادر، بتاريخ ومصدر لكل بند، وما تفعله هذا الأسبوع. بيانات تهديد مشتركة كبيانات الطقس: نرى العاصفة قبل وصولها.",
     weatherUpdated: "آخر تحديث", weatherRefresh: "حدّث من المصادر الآن",
     weatherRefreshing: "جارٍ جمع المصادر…", weatherError: "تعذّر التحديث الآن؛ المعروض آخر نسخة موثقة.",
+    weatherSnapshot: "أحدث مصدر في هذه النسخة المنسقة", weatherStale: "تنبيه: هذه النسخة قديمة وليست تحديثًا حيًا؛ تحقق من المصادر قبل الاعتماد عليها.", weatherOwnerOnly: "التحديث من المصادر للمالك فقط؛ الزائر يرى آخر نسخة موثقة بتاريخها.",
     weatherAction: "افعل هذا الأسبوع", weatherSource: "المصدر",
     categories: { phishing: "تصيد بالذكاء الاصطناعي", ransomware: "برامج فدية", supply_chain: "هجمات سلسلة الإمداد" },
     severity: { low: "هادئ", medium: "متقلب", high: "عاصف" },
@@ -246,6 +248,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "The current attack climate from real sources, dated and sourced per item, with what to do this week. Shared threat data like weather data: see the storm before it arrives.",
     weatherUpdated: "Updated", weatherRefresh: "Refresh from sources now",
     weatherRefreshing: "Gathering sources…", weatherError: "Refresh failed just now; showing the last verified panel.",
+    weatherSnapshot: "Latest source in this curated panel", weatherStale: "Note: this panel is old and is not a live update; check the sources before relying on it.", weatherOwnerOnly: "Refreshing from sources is owner-only; visitors see the last verified panel with its date.",
     weatherAction: "Do this week", weatherSource: "Source",
     categories: { phishing: "AI phishing", ransomware: "Ransomware", supply_chain: "Supply-chain attacks" },
     severity: { low: "Calm", medium: "Unsettled", high: "Storm" },
@@ -370,6 +373,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Das aktuelle Angriffsklima aus echten Quellen, je Eintrag datiert und belegt, mit dem, was diese Woche zu tun ist. Geteilte Bedrohungsdaten wie Wetterdaten: den Sturm sehen, bevor er kommt.",
     weatherUpdated: "Aktualisiert", weatherRefresh: "Jetzt aus Quellen aktualisieren",
     weatherRefreshing: "Quellen werden gesammelt…", weatherError: "Aktualisierung fehlgeschlagen; letzte geprüfte Fassung wird gezeigt.",
+    weatherSnapshot: "Neueste Quelle in dieser kuratierten Fassung", weatherStale: "Hinweis: Diese Fassung ist alt und kein Live-Update; prüfen Sie die Quellen, bevor Sie sich darauf verlassen.", weatherOwnerOnly: "Aktualisieren aus Quellen ist nur für den Eigentümer; Besucher sehen die letzte geprüfte Fassung mit Datum.",
     weatherAction: "Diese Woche tun", weatherSource: "Quelle",
     categories: { phishing: "KI-Phishing", ransomware: "Ransomware", supply_chain: "Lieferketten-Angriffe" },
     severity: { low: "Ruhig", medium: "Unbeständig", high: "Sturm" },
@@ -494,6 +498,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "El clima de ataques actual desde fuentes reales, fechado y con fuente por punto, y qué hacer esta semana. Datos de amenaza compartidos como datos del tiempo: ver la tormenta antes de que llegue.",
     weatherUpdated: "Actualizado", weatherRefresh: "Actualizar desde fuentes ahora",
     weatherRefreshing: "Recogiendo fuentes…", weatherError: "La actualización falló; se muestra el último panel verificado.",
+    weatherSnapshot: "Fuente más reciente de este panel seleccionado", weatherStale: "Nota: este panel es antiguo y no es una actualización en vivo; compruebe las fuentes antes de confiar en él.", weatherOwnerOnly: "Actualizar desde fuentes es solo para el propietario; los visitantes ven el último panel verificado con su fecha.",
     weatherAction: "Haga esta semana", weatherSource: "Fuente",
     categories: { phishing: "Phishing con IA", ransomware: "Ransomware", supply_chain: "Ataques a la cadena de suministro" },
     severity: { low: "Calma", medium: "Inestable", high: "Tormenta" },
@@ -618,6 +623,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Le climat d'attaque actuel depuis des sources réelles, daté et sourcé par point, et quoi faire cette semaine. Données de menace partagées comme la météo : voir la tempête avant son arrivée.",
     weatherUpdated: "Mis à jour", weatherRefresh: "Actualiser depuis les sources",
     weatherRefreshing: "Collecte des sources…", weatherError: "Actualisation échouée ; dernier panneau vérifié affiché.",
+    weatherSnapshot: "Source la plus récente de ce panneau sélectionné", weatherStale: "Note : ce panneau est ancien et n’est pas une mise à jour en direct ; vérifiez les sources avant de vous y fier.", weatherOwnerOnly: "L’actualisation depuis les sources est réservée au propriétaire ; les visiteurs voient le dernier panneau vérifié avec sa date.",
     weatherAction: "À faire cette semaine", weatherSource: "Source",
     categories: { phishing: "Phishing par IA", ransomware: "Rançongiciels", supply_chain: "Attaques de chaîne d'approvisionnement" },
     severity: { low: "Calme", medium: "Instable", high: "Tempête" },
@@ -742,6 +748,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Gerçek kaynaklardan güncel saldırı iklimi, her madde tarihli ve kaynaklı, bu hafta ne yapılacağıyla. Hava verisi gibi paylaşılan tehdit verisi: fırtınayı gelmeden görmek.",
     weatherUpdated: "Güncellendi", weatherRefresh: "Şimdi kaynaklardan güncelle",
     weatherRefreshing: "Kaynaklar toplanıyor…", weatherError: "Güncelleme başarısız; son doğrulanmış panel gösteriliyor.",
+    weatherSnapshot: "Bu seçilmiş paneldeki en yeni kaynak", weatherStale: "Not: Bu panel eskidir ve canlı güncelleme değildir; güvenmeden önce kaynakları kontrol edin.", weatherOwnerOnly: "Kaynaklardan güncelleme yalnızca sahibine özeldir; ziyaretçiler tarihiyle son doğrulanmış paneli görür.",
     weatherAction: "Bu hafta yapın", weatherSource: "Kaynak",
     categories: { phishing: "Yapay zekâ kimlik avı", ransomware: "Fidye yazılımı", supply_chain: "Tedarik zinciri saldırıları" },
     severity: { low: "Sakin", medium: "Değişken", high: "Fırtına" },
@@ -837,6 +844,86 @@ const SEV_STYLE: Record<string, string> = {
 };
 const ZONE_ICONS = [Smartphone, Users, Wifi, Cpu, Lock];
 
+
+/* Host-only normalization, mirroring the server: a pasted URL such as
+   https://user@sub.example.co.uk:8443/path?x=1 scans sub.example.co.uk.
+   Raw IPs, localhost/internal names, underscores and bare email addresses
+   are rejected before the permission checkbox is consulted. */
+function normalizeScanHost(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
+  if (!hasScheme && !trimmed.startsWith("//")) {
+    const authority = trimmed.split(/[/?#]/)[0] ?? "";
+    if (authority.includes("@")) return null;
+  }
+  let hostname = "";
+  try {
+    const url = new URL(hasScheme ? trimmed : trimmed.startsWith("//") ? `https:${trimmed}` : `https://${trimmed}`);
+    hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  } catch {
+    return null;
+  }
+  if (hostname.startsWith("www.")) hostname = hostname.slice(4);
+  if (hostname.length < 4 || hostname.length > 253) return null;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(":") || hostname.includes("_")) return null;
+  const labels = hostname.split(".");
+  if (labels.length < 2) return null;
+  if (!labels.every((l) => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(l) && l.length <= 63)) return null;
+  const tld = labels[labels.length - 1] ?? "";
+  if (!/^[a-z]{2,}$/.test(tld) && !tld.startsWith("xn--")) return null;
+  if (["local", "internal", "lan", "home", "corp", "intranet", "invalid", "test", "example"].includes(tld)) return null;
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) return null;
+  return hostname;
+}
+
+type EvidenceText = {
+  inherited: string; noSpf: string; noDmarc: string; noCaa: string; noMx: string;
+  mayNotReceive: string; noDs: string; noSelector: string; customSelector: string;
+  selectors: string; noAddress: string; httpsUnreachable: string; expires: string;
+  days: string; validTls: string; noCert: string; notChecked: string; noHttps: string;
+  servedNoRedirect: string; httpUnreachable: string; missing: string;
+  framePresent: string; noFrame: string; dnssecPresent: string;
+};
+const EVIDENCE_TEXT: Record<AdvLang, EvidenceText> = {
+  ar: { inherited: "موروث من", noSpf: "لا يوجد سجل SPF عند", noDmarc: "لا يوجد سجل DMARC عند", noCaa: "لا يوجد سجل CAA عند", noMx: "لا يوجد سجل MX عند", mayNotReceive: "قد لا يستقبل النطاق بريدًا", noDs: "لا يوجد سجل DS عند", noSelector: "لا يوجد محدّد DKIM شائع عند", customSelector: "قد يوجد محدّد خاص", selectors: "المحدّدات", noAddress: "لا يوجد سجل A/AAAA", httpsUnreachable: "تعذّر الوصول عبر HTTPS", expires: "تنتهي في", days: "يومًا", validTls: "شهادة TLS صالحة، وتاريخ الانتهاء غير موجود في سجل الشهادات", noCert: "لم يُعثر على شهادة صالحة", notChecked: "لم يُفحص", noHttps: "لا توجد استجابة HTTPS", servedNoRedirect: "يُقدَّم دون تحويل", httpUnreachable: "تعذّر الوصول عبر HTTP", missing: "مفقودة", framePresent: "توجيه frame-ancestors في CSP موجود", noFrame: "لا يوجد X-Frame-Options ولا frame-ancestors", dnssecPresent: "سجل DS / علم AD موجود" },
+  en: { inherited: "Inherited from", noSpf: "No SPF record at", noDmarc: "No DMARC record at", noCaa: "No CAA record at", noMx: "No MX record at", mayNotReceive: "domain may not receive mail", noDs: "No DS record found at", noSelector: "No common DKIM selector found at", customSelector: "custom selector possible", selectors: "Selectors", noAddress: "No A/AAAA record", httpsUnreachable: "HTTPS unreachable", expires: "Expires", days: "days", validTls: "Valid TLS, expiry not in CT log", noCert: "No valid certificate found", notChecked: "Not checked", noHttps: "no HTTPS response", servedNoRedirect: "served without redirect", httpUnreachable: "HTTP unreachable", missing: "missing", framePresent: "CSP frame-ancestors present", noFrame: "No X-Frame-Options / frame-ancestors", dnssecPresent: "DS record / AD flag present" },
+  de: { inherited: "Geerbt von", noSpf: "Kein SPF-Eintrag bei", noDmarc: "Kein DMARC-Eintrag bei", noCaa: "Kein CAA-Eintrag bei", noMx: "Kein MX-Eintrag bei", mayNotReceive: "Domain empfängt möglicherweise keine E-Mail", noDs: "Kein DS-Eintrag gefunden bei", noSelector: "Kein üblicher DKIM-Selektor gefunden bei", customSelector: "eigener Selektor möglich", selectors: "Selektoren", noAddress: "Kein A/AAAA-Eintrag", httpsUnreachable: "HTTPS nicht erreichbar", expires: "Läuft ab", days: "Tage", validTls: "Gültiges TLS, Ablauf nicht im CT-Protokoll", noCert: "Kein gültiges Zertifikat gefunden", notChecked: "Nicht geprüft", noHttps: "keine HTTPS-Antwort", servedNoRedirect: "ohne Weiterleitung ausgeliefert", httpUnreachable: "HTTP nicht erreichbar", missing: "fehlt", framePresent: "CSP frame-ancestors vorhanden", noFrame: "Kein X-Frame-Options / frame-ancestors", dnssecPresent: "DS-Eintrag / AD-Flag vorhanden" },
+  es: { inherited: "Heredado de", noSpf: "Sin registro SPF en", noDmarc: "Sin registro DMARC en", noCaa: "Sin registro CAA en", noMx: "Sin registro MX en", mayNotReceive: "el dominio puede no recibir correo", noDs: "Sin registro DS en", noSelector: "Sin selector DKIM común en", customSelector: "selector personalizado posible", selectors: "Selectores", noAddress: "Sin registro A/AAAA", httpsUnreachable: "HTTPS no alcanzable", expires: "Caduca", days: "días", validTls: "TLS válido, caducidad no consta en el registro CT", noCert: "Sin certificado válido", notChecked: "No comprobado", noHttps: "sin respuesta HTTPS", servedNoRedirect: "servido sin redirección", httpUnreachable: "HTTP no alcanzable", missing: "ausente", framePresent: "frame-ancestors de CSP presente", noFrame: "Sin X-Frame-Options / frame-ancestors", dnssecPresent: "Registro DS / indicador AD presente" },
+  fr: { inherited: "Hérité de", noSpf: "Aucun enregistrement SPF chez", noDmarc: "Aucun enregistrement DMARC chez", noCaa: "Aucun enregistrement CAA chez", noMx: "Aucun enregistrement MX chez", mayNotReceive: "le domaine ne reçoit peut-être pas d’e-mail", noDs: "Aucun enregistrement DS chez", noSelector: "Aucun sélecteur DKIM courant chez", customSelector: "sélecteur personnalisé possible", selectors: "Sélecteurs", noAddress: "Aucun enregistrement A/AAAA", httpsUnreachable: "HTTPS inaccessible", expires: "Expire", days: "jours", validTls: "TLS valide, expiration absente du journal CT", noCert: "Aucun certificat valide", notChecked: "Non vérifié", noHttps: "aucune réponse HTTPS", servedNoRedirect: "servi sans redirection", httpUnreachable: "HTTP inaccessible", missing: "absent", framePresent: "frame-ancestors CSP présent", noFrame: "Aucun X-Frame-Options / frame-ancestors", dnssecPresent: "Enregistrement DS / indicateur AD présent" },
+  tr: { inherited: "Şuradan miras", noSpf: "SPF kaydı yok:", noDmarc: "DMARC kaydı yok:", noCaa: "CAA kaydı yok:", noMx: "MX kaydı yok:", mayNotReceive: "alan e-posta almıyor olabilir", noDs: "DS kaydı bulunamadı:", noSelector: "Yaygın DKIM seçicisi bulunamadı:", customSelector: "özel seçici olabilir", selectors: "Seçiciler", noAddress: "A/AAAA kaydı yok", httpsUnreachable: "HTTPS erişilemiyor", expires: "Bitiş", days: "gün", validTls: "Geçerli TLS, bitiş CT günlüğünde yok", noCert: "Geçerli sertifika bulunamadı", notChecked: "Kontrol edilmedi", noHttps: "HTTPS yanıtı yok", servedNoRedirect: "yönlendirmeden sunuluyor", httpUnreachable: "HTTP erişilemiyor", missing: "eksik", framePresent: "CSP frame-ancestors var", noFrame: "X-Frame-Options / frame-ancestors yok", dnssecPresent: "DS kaydı / AD bayrağı var" },
+};
+
+/* Server evidence templates are localized here; literal DNS records and
+   header values stay verbatim. */
+function localizeEvidence(evidence: string, lang: AdvLang): string {
+  const t = EVIDENCE_TEXT[lang];
+  const inherited = evidence.match(/^inherited from ([^·]+) · (.+)$/);
+  if (inherited) return `${t.inherited} ${inherited[1]?.trim()} · ${localizeEvidence(inherited[2] ?? "", lang)}`;
+  let m: RegExpMatchArray | null;
+  if ((m = evidence.match(/^no SPF record at (.+)$/))) return `${t.noSpf} ${m[1]}`;
+  if ((m = evidence.match(/^no DMARC record at (.+)$/))) return `${t.noDmarc} ${m[1]}`;
+  if ((m = evidence.match(/^no CAA record at (.+)$/))) return `${t.noCaa} ${m[1]}`;
+  if ((m = evidence.match(/^no MX record at (.+) \(domain may not receive mail\)$/))) return `${t.noMx} ${m[1]} (${t.mayNotReceive})`;
+  if ((m = evidence.match(/^no DS record found at (.+)$/))) return `${t.noDs} ${m[1]}`;
+  if ((m = evidence.match(/^no common selector found at (.+) \(custom selector possible\)$/))) return `${t.noSelector} ${m[1]} (${t.customSelector})`;
+  if ((m = evidence.match(/^selectors: (.+)$/))) return `${t.selectors}: ${m[1]}`;
+  if (evidence === "no A/AAAA record") return t.noAddress;
+  if (evidence === "HTTPS unreachable") return t.httpsUnreachable;
+  if ((m = evidence.match(/^expires (\d{4}-\d{2}-\d{2}) \((\d+)d\)$/))) return `${t.expires} ${m[1]} (${m[2]} ${t.days})`;
+  if (evidence === "valid TLS, expiry not in CT log") return t.validTls;
+  if (evidence === "no valid certificate found") return t.noCert;
+  if (evidence === "not checked") return t.notChecked;
+  if (evidence === "not checked (no HTTPS response)") return `${t.notChecked} (${t.noHttps})`;
+  if ((m = evidence.match(/^HTTP (\d+) served without redirect$/))) return `HTTP ${m[1]} ${t.servedNoRedirect}`;
+  if (evidence === "HTTP unreachable") return t.httpUnreachable;
+  if ((m = evidence.match(/^([a-z-]+) missing$/))) return `${m[1]} ${t.missing}`;
+  if (evidence === "CSP frame-ancestors present") return t.framePresent;
+  if (evidence === "no X-Frame-Options / frame-ancestors") return t.noFrame;
+  if (evidence === "DS record / AD flag present") return t.dnssecPresent;
+  return evidence;
+}
+
 export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const t = S[lang];
   const queryClient = useQueryClient();
@@ -859,17 +946,20 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [scanError, setScanError] = useState("");
   const scanMut = useMutation({
-    mutationFn: (refresh: boolean) => api.scanAttackSurface({ domain: domain.trim(), consent: true, refresh }),
+    mutationFn: (args: { refresh: boolean; host: string }) =>
+      api.scanAttackSurface({ domain: args.host, consent: true, refresh: args.refresh }),
     onSuccess: (data) => { setScanResult(data); setScanError(""); },
     onError: (e) => { setScanResult(null); setScanError(e instanceof Error && /valid domain|نطاقًا صحيحًا/.test(e.message) ? t.scanNeedDomain : t.scanError); },
   });
   function submitScan(refresh: boolean) {
+    // Validate the host first: a raw IP or invalid domain must produce the
+    // domain error even before the permission checkbox is ticked.
+    const host = normalizeScanHost(domain);
+    if (!host) { setScanError(t.scanNeedDomain); return; }
     if (!consent) { setScanError(t.scanNeedConsent); return; }
-    const cleaned = domain.trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "").split(/[/?#]/)[0] ?? "";
-    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(cleaned) || cleaned.includes(":");
-    if (cleaned.length < 4 || !cleaned.includes(".") || isIp || !/[a-z]{2,}$/.test(cleaned.replace(/\.$/, ""))) { setScanError(t.scanNeedDomain); return; }
+    setDomain(host);
     setScanError("");
-    scanMut.mutate(refresh);
+    scanMut.mutate({ refresh, host });
   }
   const grade = scanResult
     ? scanResult.score >= 85 ? t.grades[0] : scanResult.score >= 65 ? t.grades[1] : scanResult.score >= 40 ? t.grades[2] : t.grades[3]
@@ -915,8 +1005,11 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
     onError: () => setWeatherError(t.weatherError),
   });
   const livePanel: ThreatPanel | null = weatherQuery.data?.panel ?? null;
+  const canRefreshWeather = weatherQuery.data?.canRefresh === true;
   const weatherItems = livePanel ? livePanel.items : t.seed;
-  const weatherDate = livePanel ? livePanel.updatedAt : "2026-12-20T00:00:00.000Z";
+  const seedLatestSource = t.seed.map((item) => item.sourceDate).filter(Boolean).sort().at(-1) ?? "2026-12-15";
+  const weatherDate = livePanel ? livePanel.updatedAt : `${seedLatestSource}T00:00:00.000Z`;
+  const weatherIsStale = Date.now() - Date.parse(weatherDate) > 7 * 86400000;
 
   // 5) Zero-trust blueprint checklist
   const [bpChecks, setBpChecks] = useLocalList("bv-shield-zerotrust", 10, false);
@@ -991,7 +1084,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
               </div>
               <div className="min-w-0">
                 <p className="text-base font-bold">{t.scoreLabel}: {grade}</p>
-                <p className="text-sm text-[var(--dim)]" dir="ltr">{scanResult.domain}</p>
+                <p className="text-sm text-[var(--dim)]" dir="ltr">{scanResult.domain}{scanResult.organizationalDomain !== scanResult.domain ? ` · ${scanResult.organizationalDomain}` : ""}</p>
                 <p className="mt-1 text-xs text-[var(--dim)]">
                   {t.checkedAt} {dateFmt.format(new Date(scanResult.checkedAt))}
                   {scanResult.cached ? ` · ${t.cachedNote}` : ""}
@@ -1012,7 +1105,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                       {copy.title}
                       <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[f.status]}`}>{t.status[f.status]}</span>
                     </p>
-                    <p className="mt-1 break-all text-xs text-[var(--dim)]" dir="ltr">{t.evidence}: {f.evidence}</p>
+                    <p className="mt-1 text-xs text-[var(--dim)]"><span>{t.evidence}: </span><bdi className="break-all">{localizeEvidence(f.evidence, lang)}</bdi></p>
                     {(f.status === "warn" || f.status === "fail") && (
                       <p className="mt-1.5 text-sm leading-relaxed">{copy.fix}</p>
                     )}
@@ -1142,14 +1235,18 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
       <section aria-label={t.weatherTitle} className={sectionCls}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className={h3Cls}><CloudLightning size={20} className="text-[var(--accent)]" aria-hidden /> {t.weatherTitle}</h3>
-          <button type="button" onClick={() => weatherMut.mutate()} disabled={weatherMut.isPending}
-            className="flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] disabled:opacity-60">
-            <RefreshCw size={13} aria-hidden /> {weatherMut.isPending ? t.weatherRefreshing : t.weatherRefresh}
-          </button>
+          {canRefreshWeather && (
+            <button type="button" onClick={() => weatherMut.mutate()} disabled={weatherMut.isPending}
+              className="flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] disabled:opacity-60">
+              <RefreshCw size={13} aria-hidden /> {weatherMut.isPending ? t.weatherRefreshing : t.weatherRefresh}
+            </button>
+          )}
         </div>
         <p className={subCls}>{t.weatherSub}</p>
         <ModuleNote id="threatWeather" lang={lang} />
-        <p className="mt-1 text-xs text-[var(--dim)]">{t.weatherUpdated}: <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>
+        <p className="mt-1 text-xs text-[var(--dim)]">{livePanel ? t.weatherUpdated : t.weatherSnapshot}: <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>
+        {weatherIsStale && <p className="mt-2 rounded-xl border border-[var(--warn)] p-3 text-sm font-semibold text-[var(--warn)]">{t.weatherStale}</p>}
+        {!canRefreshWeather && <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">{t.weatherOwnerOnly}</p>}
         {weatherError && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">{weatherError}</p>}
         <div className="mt-4 grid gap-3 lg:grid-cols-3">
           {weatherItems.map((item) => (
@@ -1158,10 +1255,10 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                 <span className="bv-threat-category text-xs font-bold uppercase tracking-wide">{t.categories[item.category]}</span>
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${SEV_STYLE[item.severity]}`}>{t.severity[item.severity]}</span>
               </p>
-              <h4 className="mt-2 text-base font-bold leading-snug">{item.title}</h4>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{item.summary.replace(/\u00a0/g, " ").replace(/€\s*([\d.,]+)/g, "$1 €").replace(/(\d[\d.,]*)€/g, "$1 €").replace(/([\d.,]+)\s*(?:EUR|يورو)\b/g, "$1 €").replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%")}</p>
+              <h4 className="mt-2 text-base font-bold leading-snug">{spacePercents(item.title)}</h4>
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{spacePercents(item.summary.replace(/\u00a0/g, " ").replace(/€\s*([\d.,]+)/g, "$1 €").replace(/(\d[\d.,]*)€/g, "$1 €").replace(/([\d.,]+)\s*(?:EUR|يورو)\b/g, "$1 €"))}</p>
               <p className="mt-3 rounded-xl bg-[var(--surface)] p-2.5 text-sm leading-relaxed">
-                <strong>{t.weatherAction}:</strong> {item.action}
+                <strong>{t.weatherAction}:</strong> {spacePercents(item.action)}
               </p>
               <p className="mt-3 text-xs text-[var(--dim)]">
                 {t.weatherSource}:{" "}

@@ -1195,7 +1195,7 @@ export function BreachCenter({ lang }: { lang: BreachLang }) {
                 {result.indicators.map((ind, i) => (
                   <li key={i} className="rounded-2xl bg-[var(--surface2)] p-3">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                      {ind.title}
+                      {spacePercents(ind.title)}
                       <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${SEV_STYLE[ind.severity]}`}>
                         {t.severities[ind.severity]}
                       </span>

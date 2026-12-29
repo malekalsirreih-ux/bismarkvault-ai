@@ -411,7 +411,7 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
               </p>
               <p className="mt-2 text-sm font-semibold capitalize leading-snug">{dateText}</p>
               <p dir="ltr" className="mt-1 text-xs text-[var(--dim)]">
-                {tz}{offset ? ` · ${offset}` : ""}
+                {`${tz.replace(/_/g, " ")}${offset ? ` · ${offset}` : ""}`}
               </p>
             </div>
           </div>

@@ -6,7 +6,7 @@ const css = readFileSync(new URL("../client/src/theme.css", import.meta.url), "u
 const consent = readFileSync(new URL("../client/src/AiConsent.tsx", import.meta.url), "utf8");
 test("one primary consent gate, compact repeats, revoke syncs everywhere", () => {
   assert.match(consent, /primaryGate/);
-  assert.match(consent, /if \(!isPrimary\) return null;/);
+  assert.match(consent, /bv-ai-consent-local/);
   assert.match(consent, /bv-consent-gate/);
 });
 test("camera gives feedback and never auto-sends", () => {

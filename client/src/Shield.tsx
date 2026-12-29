@@ -1157,7 +1157,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
                 />
                 <span>
                   <span className="block text-sm font-bold">{item.title}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{item.detail}</span>
+                  <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{spacePercents(item.detail)}</span>
                 </span>
               </label>
             </li>
@@ -1312,7 +1312,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
                   {linkResult.signals.map((s, i) => (
                     <li key={i} className="rounded-2xl bg-[var(--surface2)] p-3">
                       <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                        {s.title}
+                        {spacePercents(s.title)}
                         <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${SEV_STYLE[s.severity]}`}>{t.severity[s.severity]}</span>
                       </p>
                       <p className="mt-0.5 text-sm leading-relaxed text-[var(--dim)]">{spacePercents(s.detail)}</p>
@@ -1369,13 +1369,13 @@ export function Shield({ lang }: { lang: ShieldLang }) {
         </h4>
         <ol className="mt-3 space-y-2">
           {t.roadmap.map((step, i) => (
-            <li key={step.title} className="flex items-start gap-3 rounded-2xl bg-[var(--surface2)] p-3">
+            <li key={spacePercents(step.title)} className="flex items-start gap-3 rounded-2xl bg-[var(--surface2)] p-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--accent)] text-[var(--accent)]">
                 {i === 0 ? <ShieldIcon size={14} aria-hidden /> : i === 1 ? <HardDrive size={14} aria-hidden /> : i === 2 ? <RefreshCw size={14} aria-hidden /> : i === 3 ? <ListChecks size={14} aria-hidden /> : <Lock size={14} aria-hidden />}
               </span>
               <span>
                 <span className="block text-sm font-bold">{step.title}</span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{step.detail}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{spacePercents(step.detail)}</span>
               </span>
             </li>
           ))}

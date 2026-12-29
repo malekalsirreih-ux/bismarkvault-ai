@@ -51,8 +51,8 @@ test("known result enums localize exactly and free-text language is disclosed", 
 
 test("saving optional line is visible outside folded options in six languages", () => {
   assert.equal((app.match(/saveOptional: "/g) ?? []).length, 6);
-  assert.match(app, /الحفظ اختياري وغير مفعّل افتراضيًا/);
-  assert.match(app, /Saving is optional and off by default/);
+  assert.match(app, /الحفظ في القبو للمالك فقط، وهو اختياري وغير مفعّل افتراضيًا/);
+  assert.match(app, /Vault saving is owner-only, optional and off by default/);
   const line = app.indexOf("RESULT_UI_TEXT[lang].saveOptional");
   const options = app.indexOf('<details className="bv-options">');
   assert.ok(line > 0 && options > line, "save line must render before folded options");

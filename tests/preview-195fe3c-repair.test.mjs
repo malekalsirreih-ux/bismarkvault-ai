@@ -24,7 +24,7 @@ test("Vault uses the full wide container", () => {
 });
 
 test("percent never glues to neighbouring words", () => {
-  assert.match(app, /of 5% per/);
+  assert.match(app, /of 60\.8% per/);
   assert.match(app, /\[\\p\{L\}\]\)\(\\d\+\(\?:\\\.\\d\+\)\?%\)/);
   assert.match(css, /\.bv-percent, \.bv-date \{ margin-inline: 0\.16em; \}/);
 });
@@ -53,6 +53,6 @@ test("deep links for Shield Tools Vault and every view", () => {
   assert.match(app, /history: "vault"/);
   assert.match(app, /function viewFromHash/);
   assert.match(app, /addEventListener\("hashchange"/);
-  assert.match(app, /href=\{`#\$\{VIEW_HASH\[v\]\}`\}/);
-  assert.match(app, /useState<BvView>\(\(\) => viewFromHash\(\) \?\? viewFromPath\(\) \?\? "analyze"\)/);
+  assert.match(app, /href=\{canonicalViewPath\(v\)\}/);
+  assert.match(app, /useState<BvView>\(\(\) => viewFromPath\(\) \?\? viewFromHash\(\) \?\? "analyze"\)/);
 });

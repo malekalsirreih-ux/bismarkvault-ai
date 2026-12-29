@@ -60,7 +60,7 @@ const ar = {
     shield: ["وكيل الدرع", "فحص الاحتيال والروابط وكشف علامات الاختراق وفحص نطاقك"],
     letters: ["وكيل الرسائل", "صياغة الرسائل الرسمية والتفاوض — إجراء حساس يحتاج موافقتك افتراضيًا"],
     council: ["مجلس الوكلاء", "المجلس والفريق الأحمر ومحاكاة المستقبل وأشعة البنود"],
-    subscriptions: ["صيّاد الاشتراكات", "اكتشاف التكاليف المتكررة وفرص التوفير من تحليلاتك"],
+    subscriptions: ["صيّاد الاشتراكات", "للمالك فقط: اكتشاف التكاليف المتكررة من تحليلات القبو"],
     deadlines: ["حارس المهل", "المواعيد النهائية والتذكيرات وملفات التقويم"],
     money: ["وكيل المال", "تعليم فاتورة مدفوعة وحذف بنود المال — حساس، يحتاج موافقتك افتراضيًا"],
     legal: ["وكيل القانون والإدارة", "خطوة الاعتراض وحذف القضايا — حساس، يحتاج موافقتك افتراضيًا"],
@@ -158,7 +158,7 @@ const en: Strings = {
     shield: ["Shield agent", "Scam and link checks, breach signs, your own domain scan"],
     letters: ["Letter agent", "Official letters and negotiation — sensitive, needs your approval by default"],
     council: ["Agent Council", "Council, Red Team, Future Simulator and Clause X-Ray"],
-    subscriptions: ["Subscription finder", "Recurring costs and savings from your saved analyses"],
+    subscriptions: ["Subscription finder", "Owner only: recurring costs and savings from saved vault analyses"],
     deadlines: ["Deadline guard", "Deadlines, reminders and calendar files"],
     money: ["Money agent", "Marking paid and deleting money items — sensitive, needs your approval by default"],
     legal: ["Legal & admin agent", "Objection step and case deletion — sensitive, needs your approval by default"],
@@ -1102,7 +1102,7 @@ export function ControlCenter({
               <ul className="mt-3 space-y-2">
                 {shieldResult.signals.map((s, i) => (
                   <li key={i} className="rounded-xl bg-[var(--surface)] p-3 text-sm">
-                    <span className="font-bold">{s.title}</span>
+                    <span className="font-bold">{spacePercents(s.title)}</span>
                     <span className="mt-0.5 block text-[var(--dim)]">{spacePercents(s.detail)}</span>
                   </li>
                 ))}
@@ -1180,7 +1180,7 @@ export function ControlCenter({
                 {vaultItems.slice(0, 12).map((i) => (
                   <li key={i.id} className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4">
                     <div className="min-w-0">
-                      <p className="truncate font-bold">{i.title}</p>
+                      <p className="truncate font-bold">{spacePercents(i.title)}</p>
                       <p className="mt-0.5 line-clamp-2 text-sm text-[var(--dim)]">{spacePercents(i.summary)}</p>
                       <p className="mt-1 text-xs text-[var(--dim)]">
                         {t.types[i.docType] ?? i.docType} · {fmtTime(i.createdAt, lang)}

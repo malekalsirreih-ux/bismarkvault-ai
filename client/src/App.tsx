@@ -73,7 +73,7 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     sub: "أنت صاحب القرار: نعرض الدليل والمخاطر، ولا نوقّع أو ندفع أو نرسل نيابة عنك.",
     cta: "افتح مركز السيطرة والكبح",
     items: [
-      ["السيطرة", "أنت تختار ما تشاركه، وهل يُحفظ، ومتى يُحذف."],
+      ["السيطرة", "أنت تختار ما تشاركه؛ الحفظ في القبو للمالك فقط، والزائر يستخدم الأدوات دون حفظ."],
       ["الكبح", "لا إجراء مهم دون موافقتك الصريحة؛ تستطيع إيقافه قبل التنفيذ."],
       ["التوقف الطارئ", "زر واحد يوقف إجراءات الذكاء فورًا عند الحاجة."],
     ],
@@ -83,7 +83,7 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     sub: "You decide: we show evidence and risks; we do not sign, pay or send on your behalf.",
     cta: "Open the Control & Brake Center",
     items: [
-      ["Control", "You choose what to share, whether it is saved, and when it is deleted."],
+      ["Control", "You choose what to share; Vault saving is owner-only, and visitors use the tools without saving."],
       ["The brake", "No important action without your explicit approval; stop it before it runs."],
       ["Emergency stop", "One button pauses AI actions instantly when needed."],
     ],
@@ -93,7 +93,7 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     sub: "Sie entscheiden: Wir zeigen Belege und Risiken; wir unterschreiben, zahlen oder senden nicht für Sie.",
     cta: "Kontroll- & Bremszentrum öffnen",
     items: [
-      ["Kontrolle", "Sie wählen, was Sie teilen, ob es gespeichert wird und wann es gelöscht wird."],
+      ["Kontrolle", "Sie wählen, was Sie teilen; Speichern im Tresor ist nur für den Eigentümer, Besucher nutzen die Werkzeuge ohne Speicherung."],
       ["Die Bremse", "Keine wichtige Aktion ohne Ihre ausdrückliche Freigabe; vorher stoppbar."],
       ["Notstopp", "Ein Knopf pausiert KI-Aktionen sofort, wenn nötig."],
     ],
@@ -103,7 +103,7 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     sub: "Tú decides: mostramos pruebas y riesgos; no firmamos, pagamos ni enviamos por ti.",
     cta: "Abrir el centro de control y freno",
     items: [
-      ["Control", "Tú eliges qué compartir, si se guarda y cuándo se borra."],
+      ["Control", "Tú eliges qué compartir; guardar en la bóveda es solo para el propietario y los visitantes usan las herramientas sin guardar."],
       ["El freno", "Ninguna acción importante sin tu aprobación explícita; puedes detenerla antes."],
       ["Parada de emergencia", "Un botón pausa las acciones de IA al instante."],
     ],
@@ -113,7 +113,7 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     sub: "Vous décidez : nous montrons preuves et risques ; nous ne signons, payons ni envoyons à votre place.",
     cta: "Ouvrir le centre de contrôle et de freinage",
     items: [
-      ["Contrôle", "Vous choisissez quoi partager, si c’est enregistré et quand c’est supprimé."],
+      ["Contrôle", "Vous choisissez quoi partager ; l’enregistrement dans le Coffre est réservé au propriétaire, les visiteurs utilisent les outils sans enregistrer."],
       ["Le frein", "Aucune action importante sans votre accord explicite ; arrêtable avant exécution."],
       ["Arrêt d’urgence", "Un bouton met les actions IA en pause immédiatement."],
     ],
@@ -123,7 +123,7 @@ const DARK_SCENE: Record<Lang, { title: string; sub: string; cta: string; items:
     sub: "Karar sizin: kanıtları ve riskleri gösteririz; sizin yerinize imzalamaz, ödemez veya göndermeyiz.",
     cta: "Kontrol ve Fren Merkezini aç",
     items: [
-      ["Kontrol", "Neyi paylaşacağınızı, kaydedilip kaydedilmeyeceğini ve ne zaman silineceğini siz seçersiniz."],
+      ["Kontrol", "Neyi paylaşacağınızı siz seçersiniz; Kasaya kaydetmek yalnızca sahibine özeldir, ziyaretçiler araçları kaydetmeden kullanır."],
       ["Fren", "Açık onayınız olmadan önemli eylem yok; çalışmadan durdurabilirsiniz."],
       ["Acil durdurma", "Tek düğme yapay zekâ eylemlerini anında duraklatır."],
     ],
@@ -344,12 +344,12 @@ const CAMERA_MSG: Record<Lang, { opening: string; cancelled: string; failed: str
   tr: { opening: "Kamera açılıyor… Bir şey görünmezse kamera izni verin veya görsel yükleyin. Hiçbir şey otomatik gönderilmez.", cancelled: "Çekim iptal edildi veya kamera açılamadı. İzin verin veya görsel yükleyin.", failed: "Görsel okunamadı. Yeniden çekin veya daha net bir görsel yükleyin." },
 };
 const TRUST_NEAR: Record<Lang, [string, string, string]> = {
-  ar: ["إيقاف الحفظ يعني عدم تخزين المستند أو النتيجة", "احذف أي تحليل محفوظ أو السجل كاملًا من القبو", "الذكاء الاصطناعي قد يخطئ — راجع الأصل قبل القرار"],
-  en: ["Saving off means the document and result are not stored", "Delete any saved analysis, or the whole history, from the Vault", "AI can be wrong — check the original before deciding"],
-  de: ["Ohne Speicherung werden Dokument und Ergebnis nicht abgelegt", "Gespeicherte Analyse oder gesamten Verlauf im Tresor löschen", "KI kann irren — Original vor der Entscheidung prüfen"],
-  es: ["Sin guardar, el documento y el resultado no se almacenan", "Borra cualquier análisis guardado o todo el historial en la Bóveda", "La IA puede equivocarse: revisa el original antes de decidir"],
-  fr: ["Sans enregistrement, document et résultat ne sont pas conservés", "Supprimez une analyse ou tout l’historique dans le Coffre", "L’IA peut se tromper — vérifiez l’original avant de décider"],
-  tr: ["Kaydetme kapalıyken belge ve sonuç saklanmaz", "Kayıtlı analizi veya tüm geçmişi Kasadan silin", "Yapay zekâ yanılabilir — karar öncesi aslı kontrol edin"],
+  ar: ["إيقاف الحفظ يعني عدم تخزين المستند أو النتيجة", "للمالك فقط: حذف أي تحليل محفوظ أو السجل كاملًا من القبو", "الذكاء الاصطناعي قد يخطئ — راجع الأصل قبل القرار"],
+  en: ["Saving off means the document and result are not stored", "Owner only: delete any saved analysis, or the whole history, from the Vault", "AI can be wrong — check the original before deciding"],
+  de: ["Ohne Speicherung werden Dokument und Ergebnis nicht abgelegt", "Nur Eigentümer: gespeicherte Analyse oder gesamten Verlauf im Tresor löschen", "KI kann irren — Original vor der Entscheidung prüfen"],
+  es: ["Sin guardar, el documento y el resultado no se almacenan", "Solo propietario: borra cualquier análisis guardado o todo el historial en la Bóveda", "La IA puede equivocarse: revisa el original antes de decidir"],
+  fr: ["Sans enregistrement, document et résultat ne sont pas conservés", "Propriétaire uniquement : supprimez une analyse ou tout l’historique dans le Coffre", "L’IA peut se tromper — vérifiez l’original avant de décider"],
+  tr: ["Kaydetme kapalıyken belge ve sonuç saklanmaz", "Yalnızca sahip: kayıtlı analizi veya tüm geçmişi Kasadan silin", "Yapay zekâ yanılabilir — karar öncesi aslı kontrol edin"],
 };
 
 /* Explicit consent gate: nothing is sent to the AI provider before the
@@ -520,7 +520,7 @@ const T = {
       ["استمع وشارك", "قراءة صوتية للملخص وبطاقة ملخص جاهزة للنسخ إلى العائلة أو واتساب."],
     ] as [string, string][],
     privacyTitle: "الخصوصية وبياناتك",
-    privacyBody: "التحليلات والرسائل والمواعيد المحفوظة تُخزَّن داخل هذا التطبيق فقط لترجع إليها، ويمكنك حذف أي تحليل أو السجل كاملًا في أي وقت من «القبو». عند إيقاف خيار الحفظ لا يُخزَّن المستند ولا نتيجته. لا تُدخل كلمات مرور أو أرقامًا سرية في أي مستند تحلّله.",
+    privacyBody: "القبو خاص بالمالك فقط؛ الزائر لا يحفظ ولا يعود إلى تحليل محفوظ. التحليلات والرسائل والمواعيد المحفوظة تُخزَّن داخل هذا التطبيق فقط لترجع إليها، ويمكن للمالك حذف أي تحليل أو السجل كاملًا في أي وقت من «القبو». عند إيقاف خيار الحفظ لا يُخزَّن المستند ولا نتيجته. لا تُدخل كلمات مرور أو أرقامًا سرية في أي مستند تحلّله.",
     legalTitle: "بيانات المشروع والمسؤولية",
     legalBody: "BismarkVault AI — فكرة وتصميم وملكية: Malek Alsirreih. مشروع غير ربحي في مرحلة أولى. النتائج مولّدة بالذكاء الاصطناعي وقد تخطئ؛ تحقق دائمًا من المستند الأصلي. ليست استشارة قانونية (keine Rechtsberatung) ولا بديلًا عن محامٍ أو مستشار ضرائب.",
     errorGeneric: "حدث خطأ أثناء التحليل. تحقق من النص وحاول مجددًا.",
@@ -589,9 +589,9 @@ const T = {
     redactNone: "لم يُكتشف أي عنصر حساس بعد. الصق نصًا فيه بيانات لترى الإخفاء فورًا.",
     redactWarn: "الإخفاء تلقائي وقد يفوّت شيئًا: راجع النسخة المخفية بنفسك دائمًا قبل مشاركتها.",
     subsTitle: "صيّاد الاشتراكات والتوفير",
-    subsSub: "نراجع تحليلاتك المحفوظة ونجمع تكاليفك المتكررة مع مواعيد التجديد وخطوات التوفير.",
+    subsSub: "للمالك فقط: نراجع التحليلات المحفوظة في القبو ونجمع تكاليفك المتكررة مع مواعيد التجديد وخطوات التوفير.",
     subsBtn: "امسح القبو بحثًا عن اشتراكات", subsBusy: "جارٍ المسح…",
-    subsEmpty: "لا تحليلات محفوظة بعد، أو لا تكاليف متكررة فيها. حلّل عقودك وفواتيرك واحفظها في القبو ثم عد هنا.",
+    subsEmpty: "لا تحليلات محفوظة بعد، أو لا تكاليف متكررة فيها. هذه الأداة للمالك فقط؛ الزائر يستطيع التحليل دون حفظ.",
     subsTotal: "المجموع الشهري التقديري", perYear: "سنويًا", renewal: "التجديد/الإلغاء",
     savingsAction: "خطوة التوفير", sourceDoc: "من مستند",
     confidence: { high: "مؤكد", medium: "مرجح", low: "محتمل" },
@@ -666,7 +666,7 @@ const T = {
     trustTitle: "الثقة والشفافية",
     trustIntro: "BismarkVault AI مشروع مجاني غير ربحي من Malek Alsirreih وله رسالة عالمية واحدة. هذه الصفحة تقول بوضوح كيف تُعامل بياناتك — دون ألعاب حروف صغيرة.",
     trustDataTitle: "كيف تُعامل بياناتك",
-    trustDataBody: "المستندات التي تحلّلها تُعالج لإنتاج النتيجة. إن كان الحفظ مفعّلًا تُخزَّن التحليلات والرسائل والمهل داخل هذا التطبيق لترجع إليها؛ واحذف أي عنصر أو كل شيء في أي وقت من القبو. وإن كان الحفظ موقوفًا لا يُخزَّن المستند ولا النتيجة. الملاحظات تحفظ تقييمك وتعليقك ولغتك وحزمة دولتك فقط — أبدًا نص مستندك. لا تلصق كلمات مرور أو أرقامًا سرية في أي مستند.",
+    trustDataBody: "المستندات التي تحلّلها تُعالج لإنتاج النتيجة. الحفظ في القبو للمالك فقط؛ إن فعّله المالك تُخزَّن التحليلات والرسائل والمهل داخل هذا التطبيق ليرجع إليها؛ ويمكنه حذف أي عنصر أو كل شيء في أي وقت من القبو. وإن كان الحفظ موقوفًا لا يُخزَّن المستند ولا النتيجة. الملاحظات تحفظ تقييمك وتعليقك ولغتك وحزمة دولتك فقط — أبدًا نص مستندك. لا تلصق كلمات مرور أو أرقامًا سرية في أي مستند.",
     trustVaultTitle: "قبو للمالك فقط",
     trustVaultBody: "التحليلات والرسائل والمهل والقضايا المحفوظة وصندوق الملاحظات لا يراها إلا مالك المشروع. الزوار الآخرون يستطيعون استخدام التحليل والأدوات المجانية دون حفظ، ولا يستطيعون قراءة قبو المالك.",
     trustNoSellTitle: "لا بيع، لا أسعار، لا إعلانات",
@@ -731,7 +731,7 @@ const T = {
       ["Listen & share", "Read-aloud of the summary and a ready-to-copy summary card for family or WhatsApp."],
     ] as [string, string][],
     privacyTitle: "Privacy and your data",
-    privacyBody: "Saved analyses, letters, and deadlines are stored inside this app only so you can return to them; delete any analysis or the whole history anytime from the Vault. With saving off, neither document nor result is stored. Never paste passwords or secret numbers into a document you analyze.",
+    privacyBody: "The Vault is owner-only; visitors cannot save or return to a saved analysis. Saved analyses, letters, and deadlines are stored inside this app only so you can return to them; the owner can delete any analysis or the whole history anytime from the Vault. With saving off, neither document nor result is stored. Never paste passwords or secret numbers into a document you analyze.",
     legalTitle: "Project details & liability",
     legalBody: "BismarkVault AI — idea, design, and ownership: Malek Alsirreih. Non-profit project in an early phase. Results are AI-generated and can be wrong; always verify against the original document. Not legal advice (keine Rechtsberatung) and no substitute for a lawyer or tax advisor.",
     errorGeneric: "Something went wrong during analysis. Check the text and try again.",
@@ -800,9 +800,9 @@ const T = {
     redactNone: "No sensitive items detected yet. Paste text containing data to see masking instantly.",
     redactWarn: "Masking is automatic and can miss things: always review the masked version yourself before sharing it.",
     subsTitle: "Subscription & savings finder",
-    subsSub: "The agent scans your saved vault analyses and collects your recurring costs: subscriptions, memberships, installments, insurance — with renewal dates and concrete savings steps.",
+    subsSub: "Owner only: the agent scans saved vault analyses and collects your recurring costs: subscriptions, memberships, installments, insurance — with renewal dates and concrete savings steps.",
     subsBtn: "Scan the vault for subscriptions", subsBusy: "Scanning…",
-    subsEmpty: "No saved analyses yet, or no recurring costs in them. Analyze and save your contracts and bills to the vault, then come back.",
+    subsEmpty: "No saved analyses yet, or no recurring costs in them. This tool is owner-only; visitors can analyze without saving.",
     subsTotal: "Estimated monthly total", perYear: "per year", renewal: "Renewal/cancellation",
     savingsAction: "Savings step", sourceDoc: "From document",
     confidence: { high: "Confirmed", medium: "Likely", low: "Possible" },
@@ -877,7 +877,7 @@ const T = {
     trustTitle: "Trust & transparency",
     trustIntro: "BismarkVault AI is a free, non-profit project by Malek Alsirreih with one global mission. This page says plainly how your data is handled — no fine print games.",
     trustDataTitle: "How your data is handled",
-    trustDataBody: "Documents you analyze are processed to produce the result. If saving is on, the analysis, letters, and deadlines are stored inside this app so you can return to them; delete any entry or everything anytime in the Vault. If saving is off, the document and result are not stored. Feedback stores only your rating, comment, language, and country pack — never your document text. Never paste passwords or secret numbers into any document.",
+    trustDataBody: "Documents you analyze are processed to produce the result. Vault saving is owner-only; if the owner enables it, the analysis, letters, and deadlines are stored inside this app so the owner can return to them; the owner can delete any entry or everything anytime in the Vault. If saving is off, the document and result are not stored. Feedback stores only your rating, comment, language, and country pack — never your document text. Never paste passwords or secret numbers into any document.",
     trustVaultTitle: "Owner-only vault",
     trustVaultBody: "Saved analyses, letters, deadlines, cases, and the feedback inbox are visible only to the project owner. Other visitors can use the free analysis and tools without saving, and cannot read the owner's vault.",
     trustNoSellTitle: "No selling, no pricing, no ads",
@@ -942,7 +942,7 @@ const T = {
       ["Anhören & teilen", "Vorlesen der Zusammenfassung und eine kopierfertige Zusammenfassung für Familie oder WhatsApp."],
     ] as [string, string][],
     privacyTitle: "Datenschutz und Ihre Daten",
-    privacyBody: "Gespeicherte Analysen, Briefe und Fristen liegen nur in dieser App, damit Sie darauf zurückgreifen können; löschen Sie einzelne Analysen oder den ganzen Verlauf jederzeit im Tresor. Bei ausgeschalteter Speicherung wird weder Dokument noch Ergebnis gespeichert. Niemals Passwörter oder Geheimnummern einfügen.",
+    privacyBody: "Der Tresor ist nur für den Eigentümer; Besucher können nichts speichern oder zu einer gespeicherten Analyse zurückkehren. Gespeicherte Analysen, Briefe und Fristen liegen nur in dieser App, damit Sie darauf zurückgreifen können; der Eigentümer kann einzelne Analysen löschen oder den ganzen Verlauf jederzeit im Tresor. Bei ausgeschalteter Speicherung wird weder Dokument noch Ergebnis gespeichert. Niemals Passwörter oder Geheimnummern einfügen.",
     legalTitle: "Projektangaben & Haftung",
     legalBody: "BismarkVault AI — Idee, Design und Eigentum: Malek Alsirreih. Non-Profit-Projekt in früher Phase. Ergebnisse sind KI-generiert und können fehlerhaft sein; immer mit dem Original abgleichen. Keine Rechtsberatung und kein Ersatz für Anwalt oder Steuerberater.",
     errorGeneric: "Bei der Analyse ist ein Fehler aufgetreten. Text prüfen und erneut versuchen.",
@@ -1011,9 +1011,9 @@ const T = {
     redactNone: "Noch keine sensiblen Angaben erkannt. Fügen Sie Text mit Daten ein, um das Schwärzen sofort zu sehen.",
     redactWarn: "Das Schwärzen ist automatisch und kann etwas übersehen: Prüfen Sie die geschwärzte Version vor dem Teilen immer selbst.",
     subsTitle: "Abo- & Sparfinder",
-    subsSub: "Der Agent durchsucht Ihre gespeicherten Analysen im Tresor und sammelt Ihre laufenden Kosten: Abos, Mitgliedschaften, Raten, Versicherungen — mit Verlängerungsdaten und konkreten Sparschritten.",
+    subsSub: "Nur Eigentümer: Der Agent durchsucht gespeicherte Analysen im Tresor und sammelt Ihre laufenden Kosten: Abos, Mitgliedschaften, Raten, Versicherungen — mit Verlängerungsdaten und konkreten Sparschritten.",
     subsBtn: "Tresor nach Abos durchsuchen", subsBusy: "Wird durchsucht…",
-    subsEmpty: "Noch keine gespeicherten Analysen oder keine laufenden Kosten darin. Analysieren und speichern Sie Verträge und Rechnungen im Tresor und kommen Sie dann zurück.",
+    subsEmpty: "Noch keine gespeicherten Analysen oder keine laufenden Kosten darin. Dieses Werkzeug ist nur für den Eigentümer; Besucher analysieren ohne Speicherung.",
     subsTotal: "Geschätzte Monatssumme", perYear: "pro Jahr", renewal: "Verlängerung/Kündigung",
     savingsAction: "Sparschritt", sourceDoc: "Aus Dokument",
     confidence: { high: "Bestätigt", medium: "Wahrscheinlich", low: "Möglich" },
@@ -1088,7 +1088,7 @@ const T = {
     trustTitle: "Vertrauen & Transparenz",
     trustIntro: "BismarkVault AI ist ein kostenloses Non-Profit-Projekt von Malek Alsirreih mit einer globalen Mission. Diese Seite sagt klar, wie Ihre Daten behandelt werden — ohne Kleingedrucktes-Spiele.",
     trustDataTitle: "Wie Ihre Daten behandelt werden",
-    trustDataBody: "Analysierte Dokumente werden verarbeitet, um das Ergebnis zu erzeugen. Bei aktivierter Speicherung liegen Analysen, Briefe und Fristen in dieser App, damit Sie darauf zurückgreifen können; löschen Sie Einträge oder alles jederzeit im Tresor. Bei deaktivierter Speicherung werden weder Dokument noch Ergebnis gespeichert. Feedback speichert nur Bewertung, Kommentar, Sprache und Länderpaket — niemals Ihren Dokumenttext. Niemals Passwörter oder Geheimnummern einfügen.",
+    trustDataBody: "Analysierte Dokumente werden verarbeitet, um das Ergebnis zu erzeugen. Speichern im Tresor ist nur für den Eigentümer; bei aktivierter Speicherung liegen Analysen, Briefe und Fristen in dieser App, damit der Eigentümer darauf zurückgreifen und Einträge löschen kann oder alles jederzeit im Tresor. Bei deaktivierter Speicherung werden weder Dokument noch Ergebnis gespeichert. Feedback speichert nur Bewertung, Kommentar, Sprache und Länderpaket — niemals Ihren Dokumenttext. Niemals Passwörter oder Geheimnummern einfügen.",
     trustVaultTitle: "Tresor nur für den Eigentümer",
     trustVaultBody: "Gespeicherte Analysen, Briefe, Fristen, Fälle und das Feedback-Postfach sieht nur der Projekteigentümer. Andere Besucher können Analyse und Werkzeuge kostenlos ohne Speicherung nutzen und den Tresor nicht lesen.",
     trustNoSellTitle: "Kein Verkauf, keine Preise, keine Werbung",
@@ -1244,7 +1244,7 @@ const T = {
       ],
     ] as [string, string][],
     privacyTitle: "Privacidad y tus datos",
-    privacyBody: "Los análisis, las cartas y las fechas límite guardados se almacenan solo dentro de esta app para que puedas volver a consultarlos; elimina cualquier análisis o todo el historial en cualquier momento desde la bóveda. Con el guardado desactivado, no se almacena ni el documento ni el resultado. Nunca pegues contraseñas ni números secretos en un documento que analices.",
+    privacyBody: "La bóveda es solo para el propietario; los visitantes no pueden guardar ni volver a un análisis guardado. Los análisis, las cartas y las fechas límite guardados se almacenan solo dentro de esta app para que puedas volver a consultarlos; el propietario puede eliminar cualquier análisis o todo el historial en cualquier momento desde la bóveda. Con el guardado desactivado, no se almacena ni el documento ni el resultado. Nunca pegues contraseñas ni números secretos en un documento que analices.",
     legalTitle: "Detalles del proyecto y responsabilidad",
     legalBody: "BismarkVault AI — idea, diseño y propiedad: Malek Alsirreih. Proyecto sin fines de lucro en una fase inicial. Los resultados los genera la IA y pueden ser incorrectos; compruébalos siempre con el documento original. No es asesoramiento legal (keine Rechtsberatung) ni sustituye a un abogado o asesor fiscal.",
     errorGeneric: "Algo salió mal durante el análisis. Revisa el texto e inténtalo de nuevo.",
@@ -1381,10 +1381,10 @@ const T = {
     redactNone: "Aún no se han detectado datos sensibles. Pega un texto con datos para ver cómo se ocultan al instante.",
     redactWarn: "El enmascarado es automático y puede pasar algo por alto: revisa siempre personalmente la versión enmascarada antes de compartirla.",
     subsTitle: "Buscador de suscripciones y ahorros",
-    subsSub: "El agente escanea los análisis guardados en tu bóveda y recopila tus gastos recurrentes: suscripciones, membresías, pagos a plazos y seguros — con fechas de renovación y pasos concretos para ahorrar.",
+    subsSub: "Solo propietario: el agente escanea los análisis guardados en tu bóveda y recopila tus gastos recurrentes: suscripciones, membresías, pagos a plazos y seguros — con fechas de renovación y pasos concretos para ahorrar.",
     subsBtn: "Escanear la bóveda en busca de suscripciones",
     subsBusy: "Escaneando…",
-    subsEmpty: "Aún no hay análisis guardados o no contienen gastos recurrentes. Analiza y guarda tus contratos y facturas en la bóveda, y luego vuelve.",
+    subsEmpty: "Aún no hay análisis guardados o no contienen gastos recurrentes. Esta herramienta es solo para el propietario; los visitantes analizan sin guardar.",
     subsTotal: "Total mensual estimado",
     perYear: "al año",
     renewal: "Renovación/cancelación",
@@ -1556,7 +1556,7 @@ const T = {
     trustTitle: "Confianza y transparencia",
     trustIntro: "BismarkVault AI es un proyecto gratuito y sin fines de lucro de Malek Alsirreih con una misión global. Esta página explica con claridad cómo se tratan tus datos, sin trucos en la letra pequeña.",
     trustDataTitle: "Cómo se tratan tus datos",
-    trustDataBody: "Los documentos que analizas se procesan para producir el resultado. Si el guardado está activado, el análisis, las cartas y los plazos se guardan dentro de esta app para que puedas volver a ellos; elimina cualquier entrada o todo en cualquier momento en la Bóveda. Si el guardado está desactivado, el documento y el resultado no se guardan. Los comentarios solo guardan tu calificación, comentario, idioma y paquete de país, nunca el texto de tu documento. Nunca pegues contraseñas ni números secretos en ningún documento.",
+    trustDataBody: "Los documentos que analizas se procesan para producir el resultado. Guardar en la bóveda es solo para el propietario; si el propietario lo activa, el análisis, las cartas y los plazos se guardan dentro de esta app para que el propietario pueda volver a ellos y eliminar cualquier entrada o todo en cualquier momento en la Bóveda. Si el guardado está desactivado, el documento y el resultado no se guardan. Los comentarios solo guardan tu calificación, comentario, idioma y paquete de país, nunca el texto de tu documento. Nunca pegues contraseñas ni números secretos en ningún documento.",
     trustVaultTitle: "Bóveda solo para el propietario",
     trustVaultBody: "Los análisis, cartas, plazos y casos guardados, y la bandeja de comentarios, solo son visibles para el propietario del proyecto. Otros visitantes pueden usar el análisis y las herramientas gratuitas sin guardar, y no pueden leer la bóveda del propietario.",
     trustNoSellTitle: "Sin venta, sin precios, sin anuncios",
@@ -1712,7 +1712,7 @@ const T = {
       ],
     ] as [string, string][],
     privacyTitle: "Confidentialité et vos données",
-    privacyBody: "Les analyses, lettres et échéances enregistrées sont conservées uniquement dans cette application afin que vous puissiez y revenir ; supprimez à tout moment une analyse ou tout l'historique depuis le Coffre. Si l'enregistrement est désactivé, ni le document ni le résultat ne sont conservés. Ne collez jamais de mots de passe ou de numéros secrets dans un document que vous analysez.",
+    privacyBody: "Le Coffre est réservé au propriétaire ; les visiteurs ne peuvent rien enregistrer ni revenir à une analyse enregistrée. Les analyses, lettres et échéances enregistrées sont conservées uniquement dans cette application afin que vous puissiez y revenir ; le propriétaire peut supprimer à tout moment une analyse ou tout l'historique depuis le Coffre. Si l'enregistrement est désactivé, ni le document ni le résultat ne sont conservés. Ne collez jamais de mots de passe ou de numéros secrets dans un document que vous analysez.",
     legalTitle: "Détails du projet et responsabilité",
     legalBody: "BismarkVault AI — idée, conception et propriété : Malek Alsirreih. Projet à but non lucratif en phase de démarrage. Les résultats sont générés par IA et peuvent être erronés ; vérifiez-les toujours par rapport au document original. Ce n'est pas un conseil juridique (keine Rechtsberatung) ni un substitut à un avocat ou à un conseiller fiscal.",
     errorGeneric: "Une erreur s'est produite pendant l'analyse. Vérifiez le texte et réessayez.",
@@ -1849,10 +1849,10 @@ const T = {
     redactNone: "Aucun élément sensible détecté pour l'instant. Collez un texte contenant des données pour voir le masquage instantanément.",
     redactWarn: "Le masquage est automatique et peut laisser passer certaines informations : relisez toujours vous-même la version masquée avant de la partager.",
     subsTitle: "Recherche d'abonnements et d'économies",
-    subsSub: "L'agent analyse vos analyses enregistrées dans le coffre-fort et recense vos frais récurrents : abonnements, adhésions, paiements échelonnés, assurances — avec les dates de renouvellement et des actions concrètes pour économiser.",
+    subsSub: "Propriétaire uniquement : l'agent analyse les analyses enregistrées dans le coffre-fort et recense vos frais récurrents : abonnements, adhésions, paiements échelonnés, assurances — avec les dates de renouvellement et des actions concrètes pour économiser.",
     subsBtn: "Rechercher les abonnements dans le coffre-fort",
     subsBusy: "Analyse en cours…",
-    subsEmpty: "Aucune analyse enregistrée pour l'instant, ou aucun frais récurrent détecté. Analysez et enregistrez vos contrats et factures dans le coffre-fort, puis revenez ici.",
+    subsEmpty: "Aucune analyse enregistrée pour l'instant, ou aucun frais récurrent détecté. Cet outil est réservé au propriétaire ; les visiteurs analysent sans enregistrer.",
     subsTotal: "Total mensuel estimé",
     perYear: "par an",
     renewal: "Renouvellement / résiliation",
@@ -2024,7 +2024,7 @@ const T = {
     trustTitle: "Confiance & transparence",
     trustIntro: "BismarkVault AI est un projet gratuit et à but non lucratif de Malek Alsirreih, avec une mission mondiale unique. Cette page explique clairement comment vos données sont traitées — sans pièges dans les petites lignes.",
     trustDataTitle: "Comment vos données sont traitées",
-    trustDataBody: "Les documents que vous analysez sont traités pour produire le résultat. Si l'enregistrement est activé, l'analyse, les lettres et les délais sont conservés dans cette application afin que vous puissiez y revenir ; supprimez une entrée ou tout, à tout moment, dans le Coffre-fort. Si l'enregistrement est désactivé, le document et le résultat ne sont pas conservés. Les avis ne conservent que votre note, votre commentaire, votre langue et votre pack pays — jamais le texte de votre document. Ne collez jamais de mots de passe ni de numéros secrets dans un document.",
+    trustDataBody: "Les documents que vous analysez sont traités pour produire le résultat. L'enregistrement dans le Coffre est réservé au propriétaire ; si le propriétaire l'active, l'analyse, les lettres et les délais sont conservés dans cette application afin que le propriétaire puisse y revenir et supprimer une entrée ou tout, à tout moment, dans le Coffre-fort. Si l'enregistrement est désactivé, le document et le résultat ne sont pas conservés. Les avis ne conservent que votre note, votre commentaire, votre langue et votre pack pays — jamais le texte de votre document. Ne collez jamais de mots de passe ni de numéros secrets dans un document.",
     trustVaultTitle: "Coffre-fort réservé au propriétaire",
     trustVaultBody: "Les analyses, lettres, délais et dossiers enregistrés, ainsi que la boîte de réception des avis, ne sont visibles que par le propriétaire du projet. Les autres visiteurs peuvent utiliser l'analyse et les outils gratuits sans enregistrement, et ne peuvent pas lire le coffre-fort du propriétaire.",
     trustNoSellTitle: "Aucune vente, aucun prix, aucune publicité",
@@ -2177,7 +2177,7 @@ const T = {
       ["Dinleyin ve paylaşın", "Özetin sesli okunması ve aileniz veya WhatsApp için kopyalamaya hazır özet kartı."],
     ] as [string, string][],
     privacyTitle: "Gizlilik ve verileriniz",
-    privacyBody: "Kaydedilen analizler, mektuplar ve son tarihler, onlara geri dönebilmeniz için yalnızca bu uygulamanın içinde saklanır; istediğiniz zaman herhangi bir analizi veya tüm geçmişi Kasa'dan silebilirsiniz. Kaydetme kapalıyken ne belge ne de sonuç saklanır. Analiz ettiğiniz bir belgeye asla parolalarınızı veya gizli numaralarınızı yapıştırmayın.",
+    privacyBody: "Kasa yalnızca sahibine özeldir; ziyaretçiler kaydedemez veya kayıtlı bir analize geri dönemez. Kaydedilen analizler, mektuplar ve son tarihler, onlara geri dönebilmeniz için yalnızca bu uygulamanın içinde saklanır; sahip istediği zaman herhangi bir analizi veya tüm geçmişi Kasa'dan silebilir. Kaydetme kapalıyken ne belge ne de sonuç saklanır. Analiz ettiğiniz bir belgeye asla parolalarınızı veya gizli numaralarınızı yapıştırmayın.",
     legalTitle: "Proje ayrıntıları & sorumluluk",
     legalBody: "BismarkVault AI — fikir, tasarım ve sahiplik: Malek Alsirreih. Erken aşamada, kâr amacı gütmeyen bir proje. Sonuçlar yapay zekâ tarafından oluşturulur ve hatalı olabilir; her zaman özgün belgeyle karşılaştırarak doğrulayın. Hukuki danışmanlık değildir (keine Rechtsberatung) ve avukatın veya vergi danışmanının yerini tutmaz.",
     errorGeneric: "Analiz sırasında bir şeyler ters gitti. Metni kontrol edip tekrar deneyin.",
@@ -2314,10 +2314,10 @@ const T = {
     redactNone: "Henüz hassas öğe tespit edilmedi. Maskelemeyi anında görmek için veri içeren bir metin yapıştırın.",
     redactWarn: "Maskeleme otomatiktir ve bazı şeyleri kaçırabilir: paylaşmadan önce maskelenmiş sürümü her zaman kendiniz gözden geçirin.",
     subsTitle: "Abonelik & tasarruf bulucu",
-    subsSub: "Ajan, kasada kayıtlı analizlerinizi tarar ve yinelenen maliyetlerinizi toplar: abonelikler, üyelikler, taksitler, sigortalar — yenileme tarihleri ve somut tasarruf adımlarıyla birlikte.",
+    subsSub: "Yalnızca sahip: Ajan, kasada kayıtlı analizleri tarar ve yinelenen maliyetlerinizi toplar: abonelikler, üyelikler, taksitler, sigortalar — yenileme tarihleri ve somut tasarruf adımlarıyla birlikte.",
     subsBtn: "Kasayı abonelikler için tarayın",
     subsBusy: "Taranıyor…",
-    subsEmpty: "Henüz kayıtlı analiz yok veya bunlarda yinelenen maliyet bulunmuyor. Sözleşmelerinizi ve faturalarınızı analiz edip kasaya kaydedin, sonra tekrar gelin.",
+    subsEmpty: "Henüz kayıtlı analiz yok veya bunlarda yinelenen maliyet bulunmuyor. Bu araç yalnızca sahibine özeldir; ziyaretçiler kaydetmeden analiz eder.",
     subsTotal: "Tahmini aylık toplam",
     perYear: "yıllık",
     renewal: "Yenileme/iptal",
@@ -2489,7 +2489,7 @@ const T = {
     trustTitle: "Güven ve şeffaflık",
     trustIntro: "BismarkVault AI, Malek Alsirreih tarafından yürütülen, tek bir küresel misyona sahip, ücretsiz ve kâr amacı gütmeyen bir projedir. Bu sayfa verilerinizin nasıl işlendiğini açıkça anlatır — küçük puntolu yazı oyunları yok.",
     trustDataTitle: "Verileriniz nasıl işlenir",
-    trustDataBody: "Analiz ettiğiniz belgeler, sonucu üretmek için işlenir. Kaydetme açıksa analiz, mektuplar ve son tarihler, daha sonra onlara dönebilmeniz için bu uygulamanın içinde saklanır; Kasada herhangi bir kaydı veya her şeyi istediğiniz zaman silin. Kaydetme kapalıysa belge ve sonuç saklanmaz. Geri bildirim yalnızca puanınızı, yorumunuzu, dilinizi ve ülke paketinizi saklar — belge metninizi asla saklamaz. Hiçbir belgeye asla parola veya gizli numaralar yapıştırmayın.",
+    trustDataBody: "Analiz ettiğiniz belgeler, sonucu üretmek için işlenir. Kasaya kaydetmek yalnızca sahibine özeldir; sahip kaydetmeyi açarsa analiz, mektuplar ve son tarihler, daha sonra sahibinin onlara dönebilmesi için bu uygulamanın içinde saklanır; sahip Kasada herhangi bir kaydı veya her şeyi istediği zaman silebilir. Kaydetme kapalıysa belge ve sonuç saklanmaz. Geri bildirim yalnızca puanınızı, yorumunuzu, dilinizi ve ülke paketinizi saklar — belge metninizi asla saklamaz. Hiçbir belgeye asla parola veya gizli numaralar yapıştırmayın.",
     trustVaultTitle: "Yalnızca sahibe ait kasa",
     trustVaultBody: "Kaydedilen analizler, mektuplar, son tarihler, dosyalar ve geri bildirim gelen kutusu yalnızca proje sahibi tarafından görülebilir. Diğer ziyaretçiler ücretsiz analizi ve araçları kaydetmeden kullanabilir ve sahibin kasasını okuyamaz.",
     trustNoSellTitle: "Satış yok, ücretlendirme yok, reklam yok",
@@ -2639,12 +2639,12 @@ const SCAM_TOO_SHORT_TEXT: Record<Lang, string> = {
 };
 
 const RESULT_UI_TEXT: Record<Lang, { saveOptional: string; resultLanguageNote: string }> = {
-  ar: { saveOptional: "الحفظ اختياري وغير مفعّل افتراضيًا.", resultLanguageNote: "عناوين الأقسام والقيم المعروفة تتبع لغة الواجهة؛ أما نص النتيجة الحر فيبقى بلغة التحليل الأصلية." },
-  en: { saveOptional: "Saving is optional and off by default.", resultLanguageNote: "Section headings and known values follow the interface language; free result text remains in the original analysis language." },
-  de: { saveOptional: "Speichern ist optional und standardmäßig aus.", resultLanguageNote: "Abschnittsüberschriften und bekannte Werte folgen der Oberflächensprache; freier Ergebnistext bleibt in der ursprünglichen Analysesprache." },
-  es: { saveOptional: "Guardar es opcional y está desactivado por defecto.", resultLanguageNote: "Los títulos de sección y los valores conocidos siguen el idioma de la interfaz; el texto libre del resultado permanece en el idioma original del análisis." },
-  fr: { saveOptional: "L’enregistrement est facultatif et désactivé par défaut.", resultLanguageNote: "Les titres de section et les valeurs connues suivent la langue de l’interface ; le texte libre du résultat reste dans la langue d’analyse d’origine." },
-  tr: { saveOptional: "Kaydetme isteğe bağlıdır ve varsayılan olarak kapalıdır.", resultLanguageNote: "Bölüm başlıkları ve bilinen değerler arayüz dilini izler; serbest sonuç metni özgün analiz dilinde kalır." },
+  ar: { saveOptional: "الحفظ في القبو للمالك فقط، وهو اختياري وغير مفعّل افتراضيًا. الزائر يستخدم التحليل دون حفظ.", resultLanguageNote: "عناوين الأقسام والقيم المعروفة تتبع لغة الواجهة؛ أما نص النتيجة الحر فيبقى بلغة التحليل الأصلية." },
+  en: { saveOptional: "Vault saving is owner-only, optional and off by default. Visitors analyze without saving.", resultLanguageNote: "Section headings and known values follow the interface language; free result text remains in the original analysis language." },
+  de: { saveOptional: "Speichern im Tresor ist nur für den Eigentümer, optional und standardmäßig aus. Besucher analysieren ohne Speicherung.", resultLanguageNote: "Abschnittsüberschriften und bekannte Werte folgen der Oberflächensprache; freier Ergebnistext bleibt in der ursprünglichen Analysesprache." },
+  es: { saveOptional: "Guardar en la bóveda es solo para el propietario, opcional y desactivado por defecto. Los visitantes analizan sin guardar.", resultLanguageNote: "Los títulos de sección y los valores conocidos siguen el idioma de la interfaz; el texto libre del resultado permanece en el idioma original del análisis." },
+  fr: { saveOptional: "L’enregistrement dans le Coffre est réservé au propriétaire, facultatif et désactivé par défaut. Les visiteurs analysent sans enregistrer.", resultLanguageNote: "Les titres de section et les valeurs connues suivent la langue de l’interface ; le texte libre du résultat reste dans la langue d’analyse d’origine." },
+  tr: { saveOptional: "Kasaya kaydetmek yalnızca sahibine özeldir, isteğe bağlıdır ve varsayılan olarak kapalıdır. Ziyaretçiler kaydetmeden analiz eder.", resultLanguageNote: "Bölüm başlıkları ve bilinen değerler arayüz dilini izler; serbest sonuç metni özgün analiz dilinde kalır." },
 };
 
 /* Result content is generated in the analysis language. When the UI
@@ -2739,6 +2739,40 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["إجمالي الفاتورة", "مبلغ الفاتورة", "invoice total", "invoice amount", "rechnungsbetrag", "importe de la factura", "montant de la facture", "fatura tutarı"], labels: { ar: "إجمالي الفاتورة", en: "Invoice total", de: "Rechnungsbetrag", es: "Importe de la factura", fr: "Montant de la facture", tr: "Fatura tutarı" } },
   { aliases: ["دفع الفاتورة", "pay invoice", "rechnung zahlen", "pagar factura", "payer la facture", "faturayı öde"], labels: { ar: "دفع الفاتورة", en: "Pay the invoice", de: "Rechnung bezahlen", es: "Pagar la factura", fr: "Payer la facture", tr: "Faturayı ödeyin" } },
   { aliases: ["الطرف", "the party", "contracting party", "vertragspartei", "la parte", "la partie", "tarafı"], labels: { ar: "الطرف", en: "Party", de: "Vertragspartei", es: "Parte", fr: "Partie", tr: "Taraf" } },
+  { aliases: ["اسم المُصدر", "اسم المصدر", "issuer name", "name of issuer", "ausstellername", "name des ausstellers", "nombre del emisor", "nom de l’émetteur", "düzenleyen adı"], labels: { ar: "اسم المُصدر", en: "Issuer name", de: "Name des Ausstellers", es: "Nombre del emisor", fr: "Nom de l’émetteur", tr: "Düzenleyen adı" } },
+  { aliases: ["اسم المستلم", "recipient name", "empfängername", "name des empfängers", "nombre del destinatario", "nom du destinataire", "alıcı adı"], labels: { ar: "اسم المستلم", en: "Recipient name", de: "Name des Empfängers", es: "Nombre del destinatario", fr: "Nom du destinataire", tr: "Alıcı adı" } },
+  { aliases: ["تاريخ الفاتورة", "invoice date", "rechnungsdatum", "fecha de la factura", "date de la facture", "fatura tarihi"], labels: { ar: "تاريخ الفاتورة", en: "Invoice date", de: "Rechnungsdatum", es: "Fecha de la factura", fr: "Date de la facture", tr: "Fatura tarihi" } },
+  { aliases: ["فترة الخدمة", "service period", "billing period", "leistungszeitraum", "abrechnungszeitraum", "periodo de servicio", "période de service", "hizmet dönemi"], labels: { ar: "فترة الخدمة", en: "Service period", de: "Leistungszeitraum", es: "Periodo de servicio", fr: "Période de service", tr: "Hizmet dönemi" } },
+  { aliases: ["المبلغ الصافي", "net amount", "nettobetrag", "importe neto", "montant net", "net tutar"], labels: { ar: "المبلغ الصافي", en: "Net amount", de: "Nettobetrag", es: "Importe neto", fr: "Montant net", tr: "Net tutar" } },
+  { aliases: ["ضريبة القيمة المضافة", "vat", "vat amount", "mehrwertsteuer", "mwst", "umsatzsteuer", "iva", "tva", "kdv"], labels: { ar: "ضريبة القيمة المضافة", en: "VAT", de: "Mehrwertsteuer", es: "IVA", fr: "TVA", tr: "KDV" } },
+  { aliases: ["نسبة الضريبة", "vat rate", "tax rate", "steuersatz", "mehrwertsteuersatz", "tipo de iva", "taux de tva", "kdv oranı"], labels: { ar: "نسبة الضريبة", en: "VAT rate", de: "Mehrwertsteuersatz", es: "Tipo de IVA", fr: "Taux de TVA", tr: "KDV oranı" } },
+  { aliases: ["المبلغ الإجمالي شامل الضريبة", "gross amount", "bruttobetrag", "importe bruto", "montant brut", "brüt tutar"], labels: { ar: "المبلغ الإجمالي شامل الضريبة", en: "Gross amount", de: "Bruttobetrag", es: "Importe bruto", fr: "Montant brut", tr: "Brüt tutar" } },
+  { aliases: ["بيانات البنك", "bank details", "bankverbindung", "datos bancarios", "coordonnées bancaires", "banka bilgileri"], labels: { ar: "بيانات البنك", en: "Bank details", de: "Bankverbindung", es: "Datos bancarios", fr: "Coordonnées bancaires", tr: "Banka bilgileri" } },
+  { aliases: ["طريقة الدفع", "payment method", "zahlungsart", "zahlungsweise", "método de pago", "mode de paiement", "ödeme yöntemi"], labels: { ar: "طريقة الدفع", en: "Payment method", de: "Zahlungsart", es: "Método de pago", fr: "Mode de paiement", tr: "Ödeme yöntemi" } },
+  { aliases: ["صاحب الحساب", "account holder", "kontoinhaber", "titular de la cuenta", "titulaire du compte", "hesap sahibi"], labels: { ar: "صاحب الحساب", en: "Account holder", de: "Kontoinhaber", es: "Titular de la cuenta", fr: "Titulaire du compte", tr: "Hesap sahibi" } },
+  { aliases: ["bic", "swift", "bank identifier code"], labels: { ar: "BIC", en: "BIC", de: "BIC", es: "BIC", fr: "BIC", tr: "BIC" } },
+  { aliases: ["بداية العقد", "contract start", "start of contract", "vertragsbeginn", "inicio del contrato", "début du contrat", "sözleşme başlangıcı"], labels: { ar: "بداية العقد", en: "Contract start", de: "Vertragsbeginn", es: "Inicio del contrato", fr: "Début du contrat", tr: "Sözleşme başlangıcı" } },
+  { aliases: ["نهاية العقد", "contract end", "end of contract", "vertragsende", "fin del contrato", "fin du contrat", "sözleşme bitişi"], labels: { ar: "نهاية العقد", en: "Contract end", de: "Vertragsende", es: "Fin del contrato", fr: "Fin du contrat", tr: "Sözleşme bitişi" } },
+  { aliases: ["تاريخ الإنهاء", "termination date", "kündigungsdatum", "fecha de rescisión", "date de résiliation", "fesih tarihi"], labels: { ar: "تاريخ الإنهاء", en: "Termination date", de: "Kündigungsdatum", es: "Fecha de rescisión", fr: "Date de résiliation", tr: "Fesih tarihi" } },
+  { aliases: ["تاريخ التجديد", "renewal date", "verlängerungsdatum", "fecha de renovación", "date de renouvellement", "yenileme tarihi"], labels: { ar: "تاريخ التجديد", en: "Renewal date", de: "Verlängerungsdatum", es: "Fecha de renovación", fr: "Date de renouvellement", tr: "Yenileme tarihi" } },
+  { aliases: ["الرسم الشهري", "monthly fee", "monatliche gebühr", "monatsgebühr", "cuota mensual", "frais mensuels", "aylık ücret"], labels: { ar: "الرسم الشهري", en: "Monthly fee", de: "Monatliche Gebühr", es: "Cuota mensual", fr: "Frais mensuels", tr: "Aylık ücret" } },
+  { aliases: ["رسم لمرة واحدة", "one-time fee", "one time fee", "einmalige gebühr", "cargo único", "frais uniques", "tek seferlik ücret"], labels: { ar: "رسم لمرة واحدة", en: "One-time fee", de: "Einmalige Gebühr", es: "Cargo único", fr: "Frais uniques", tr: "Tek seferlik ücret" } },
+  { aliases: ["الخصم", "discount", "rabatt", "descuento", "remise", "indirim"], labels: { ar: "الخصم", en: "Discount", de: "Rabatt", es: "Descuento", fr: "Remise", tr: "İndirim" } },
+  { aliases: ["مرجع الدفع", "payment reference", "verwendungszweck", "referencia de pago", "référence de paiement", "ödeme referansı"], labels: { ar: "مرجع الدفع", en: "Payment reference", de: "Verwendungszweck", es: "Referencia de pago", fr: "Référence de paiement", tr: "Ödeme referansı" } },
+  { aliases: ["الخصم المباشر", "direct debit", "lastschrift", "domiciliación", "prélèvement automatique", "otomatik ödeme"], labels: { ar: "الخصم المباشر", en: "Direct debit", de: "Lastschrift", es: "Domiciliación", fr: "Prélèvement automatique", tr: "Otomatik ödeme" } },
+  { aliases: ["الحد الأدنى لمدة العقد", "minimum term", "mindestlaufzeit", "plazo mínimo", "durée minimale", "asgari süre"], labels: { ar: "الحد الأدنى لمدة العقد", en: "Minimum term", de: "Mindestlaufzeit", es: "Plazo mínimo", fr: "Durée minimale", tr: "Asgari süre" } },
+  { aliases: ["التجديد التلقائي", "automatic renewal", "automatische verlängerung", "renovación automática", "renouvellement automatique", "otomatik yenileme"], labels: { ar: "التجديد التلقائي", en: "Automatic renewal", de: "Automatische Verlängerung", es: "Renovación automática", fr: "Renouvellement automatique", tr: "Otomatik yenileme" } },
+  { aliases: ["زيادة السعر", "price increase", "preiserhöhung", "aumento de precio", "augmentation de prix", "fiyat artışı"], labels: { ar: "زيادة السعر", en: "Price increase", de: "Preiserhöhung", es: "Aumento de precio", fr: "Augmentation de prix", tr: "Fiyat artışı" } },
+  { aliases: ["سعر الفائدة", "interest rate", "zinssatz", "tipo de interés", "taux d’intérêt", "faiz oranı"], labels: { ar: "سعر الفائدة", en: "Interest rate", de: "Zinssatz", es: "Tipo de interés", fr: "Taux d’intérêt", tr: "Faiz oranı" } },
+  { aliases: ["الرصيد المتبقي", "remaining balance", "restbetrag", "saldo restante", "solde restant", "kalan bakiye"], labels: { ar: "الرصيد المتبقي", en: "Remaining balance", de: "Restbetrag", es: "Saldo restante", fr: "Solde restant", tr: "Kalan bakiye" } },
+  { aliases: ["عنوان المرسل", "sender address", "absenderadresse", "dirección del remitente", "adresse de l’expéditeur", "gönderen adresi"], labels: { ar: "عنوان المرسل", en: "Sender address", de: "Absenderadresse", es: "Dirección del remitente", fr: "Adresse de l’expéditeur", tr: "Gönderen adresi" } },
+  { aliases: ["عنوان المستلم", "recipient address", "empfängeradresse", "dirección del destinatario", "adresse du destinataire", "alıcı adresi"], labels: { ar: "عنوان المستلم", en: "Recipient address", de: "Empfängeradresse", es: "Dirección del destinatario", fr: "Adresse du destinataire", tr: "Alıcı adresi" } },
+  { aliases: ["اسم الشركة", "company name", "firmenname", "nombre de la empresa", "nom de l’entreprise", "şirket adı"], labels: { ar: "اسم الشركة", en: "Company name", de: "Firmenname", es: "Nombre de la empresa", fr: "Nom de l’entreprise", tr: "Şirket adı" } },
+  { aliases: ["الرقم الضريبي", "tax number", "steuernummer", "número fiscal", "numéro fiscal", "vergi numarası"], labels: { ar: "الرقم الضريبي", en: "Tax number", de: "Steuernummer", es: "Número fiscal", fr: "Numéro fiscal", tr: "Vergi numarası" } },
+  { aliases: ["رقم ضريبة القيمة المضافة", "vat id", "vat number", "ust-idnr", "umsatzsteuer-identifikationsnummer", "número de iva", "numéro de tva", "kdv numarası"], labels: { ar: "رقم ضريبة القيمة المضافة", en: "VAT ID", de: "USt-IdNr.", es: "Número de IVA", fr: "Numéro de TVA", tr: "KDV numarası" } },
+  { aliases: ["رقم الطلب", "order number", "bestellnummer", "número de pedido", "numéro de commande", "sipariş numarası"], labels: { ar: "رقم الطلب", en: "Order number", de: "Bestellnummer", es: "Número de pedido", fr: "Numéro de commande", tr: "Sipariş numarası" } },
+  { aliases: ["تاريخ التسليم", "delivery date", "lieferdatum", "fecha de entrega", "date de livraison", "teslim tarihi"], labels: { ar: "تاريخ التسليم", en: "Delivery date", de: "Lieferdatum", es: "Fecha de entrega", fr: "Date de livraison", tr: "Teslim tarihi" } },
+  { aliases: ["فترة الضمان", "warranty period", "garantiezeit", "periodo de garantía", "période de garantie", "garanti süresi"], labels: { ar: "فترة الضمان", en: "Warranty period", de: "Garantiezeit", es: "Periodo de garantía", fr: "Période de garantie", tr: "Garanti süresi" } },
 ];
 
 function normalizeResultLabel(value: string): string {
@@ -2785,8 +2819,12 @@ const SAVE_TEXT: Record<Lang, { ownerOnly: string; savedOk: string; saveFailed: 
   tr: { ownerOnly: "Kasaya kaydetmek yalnızca proje sahibine özeldir, bu yüzden kaydetme seçeneği sizin için kapalıdır. Analiz ve ücretsiz araçlar kaydetmeden çalışır; mektup ve pazarlık üreticileri kaydedilmiş analiz ister.", savedOk: "Analiz kasaya kaydedildi. Mektup oluşturucu ve pazarlık yardımcısı sonucun altında açıldı.", saveFailed: "Kaydetmek istediniz ancak olmadı: kasa yalnızca sahibine özeldir. Sonucunuz gösteriliyor ve kaydedilmedi.", letterGen: "Mektup oluşturucu", negGen: "Pazarlık yardımcısı" },
 };
 
-/* Deep links: every view has a shareable hash (#shield, #tools, #vault…). */
-const VIEW_HASH: Record<BvView, string> = {
+/* Deep links: every view has one canonical shareable path (/shield,
+   /tools, /vault…). Legacy hash view links (#shield) are still honoured
+   on arrival, then replace-redirected to the canonical path so the same
+   page never exists as both /shield and /shield#shield. In-page anchors
+   such as #bv-letter-generator are not view links and stay untouched. */
+const VIEW_SLUG: Record<BvView, string> = {
   analyze: "analyze", history: "vault", tools: "tools", shield: "shield",
   about: "about", developers: "developers", control: "control", money: "money",
   legal: "legal", family: "family", business: "business",
@@ -2797,18 +2835,21 @@ function viewFromHash(): BvView | null {
     const h = window.location.hash.replace(/^#\/?/, "").toLowerCase();
     if (!h) return null;
     if (h === "history") return "history";
-    const hit = (Object.entries(VIEW_HASH) as [BvView, string][]).find(([, v]) => v === h);
+    const hit = (Object.entries(VIEW_SLUG) as [BvView, string][]).find(([, v]) => v === h);
     return hit ? hit[0] : null;
   } catch { return null; }
 }
 /* Path deep links (/tools, /shield, /vault…) are rewritten to the app by
    vercel.json; read the path so the right view opens, not the homepage. */
+function canonicalViewPath(view: BvView): string {
+  return view === "analyze" ? "/" : `/${VIEW_SLUG[view]}`;
+}
 function viewFromPath(): BvView | null {
   try {
     const seg = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0]?.toLowerCase() ?? "";
     if (!seg) return null;
     if (seg === "history") return "history";
-    const hit = (Object.entries(VIEW_HASH) as [BvView, string][]).find(([, v]) => v === seg);
+    const hit = (Object.entries(VIEW_SLUG) as [BvView, string][]).find(([, v]) => v === seg);
     return hit ? hit[0] : null;
   } catch { return null; }
 }
@@ -2887,11 +2928,14 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/(\d[\d.,]*\d|\d)\s*€/g, (_m, n: string) => `${normalizeAmountToken(n)} €`);
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*(?:٪|percent|per\s*cent|prozent|por\s*ciento|pour\s*cent|yüzde|بالمئة|بالمائة)/gi, "$1%");
   out = out.replace(/(?:٪|%)\s*(\d+(?:[.,]\d+)?)/g, "$1%");
-  out = out.replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%");
-  // Never glue a percent to neighbouring words: "of 5% per", not "of5%per".
+  out = out.replace(/(\d+),(\d+)%/g, "$1.$2%");
+  out = out.replace(/(\d+(?:\.\d+)?)\s+%/g, "$1%");
+  // Never glue a percent to neighbouring words: "of 60.8% per", not
+  // "of60,8%per". Punctuation stays attached: "60.8%." not "60.8% .".
   out = out.replace(/([\p{L}])(\d+(?:\.\d+)?%)/gu, "$1 $2");
   out = out.replace(/(\d+(?:\.\d+)?%)([\p{L}])/gu, "$1 $2");
-  out = out.replace(/(\d+),(\d+)%/g, "$1.$2%");
+  out = out.replace(/(\d+(?:\.\d+)?%)\s+([،؛.:!?؟])/g, "$1$2");
+  out = out.replace(/([,;])(?=[\p{L}])/gu, "$1 ");
   // Dates: one shape DD.MM.YYYY (ISO, slashes, month names in six languages).
   out = out.replace(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/g,
     (_m, y: string, mo: string, d: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.${y}`);
@@ -2920,7 +2964,8 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/(?<=[\p{L}]):(?=[\p{L}])/gu, ": ");
   out = out.replace(/([،؛])(?=\S)/g, "$1 ");
   out = out.replace(/\s+([،؛.:!?؟])/g, "$1");
-  out = out.replace(/([.!?؟])(?=[\u0600-\u06FF])/g, "$1 ");
+  out = out.replace(/([.!?؟])(?=[\p{L}])/gu, "$1 ");
+  out = out.replace(/[ \t]{2,}/g, " ");
   // Free text stays in its original language: no single-word swaps
   // (e.g. High -> عالية) inside a sentence. Headings and known values
   // are localized separately, with the result-language note shown.
@@ -2945,8 +2990,8 @@ function renderIsolatedText(value: string, lang: Lang) {
     const isPercent = /^\d+(?:\.\d+)?%$/.test(part);
     const isDate = /^\d{2}\.\d{2}\.20\d{2}$/.test(part);
     if (isIban) return <span key={i} dir="ltr" className="bv-iban">{part.replace(/ /g, "\u00a0")}</span>;
-    if (isPercent) return <span key={i}>{" "}<span dir="ltr" className="bv-percent">{part}</span>{" "}</span>;
-    if (isDate) return <span key={i}>{" "}<span dir="ltr" className="bv-date">{part}</span>{" "}</span>;
+    if (isPercent) return <span key={i} dir="ltr" className="bv-percent">{part}</span>;
+    if (isDate) return <span key={i} dir="ltr" className="bv-date">{part}</span>;
     if (isQuote) return <bdi key={i} dir="ltr" className="bv-german-quote">{part}</bdi>;
     return <span key={i}>{part}</span>;
   });
@@ -3222,16 +3267,21 @@ export function App() {
   const [fbComment, setFbComment] = useState("");
   const [fbSent, setFbSent] = useState(false);
   const [fbError, setFbError] = useState("");
-  const [view, setView] = useState<BvView>(() => viewFromHash() ?? viewFromPath() ?? "analyze");
+  const [view, setView] = useState<BvView>(() => viewFromPath() ?? viewFromHash() ?? "analyze");
   const [saveNotice, setSaveNotice] = useState<"" | "saved" | "failed">("");
 
-  // Deep links: keep the hash in sync with the view and honour
-  // back/forward or a pasted #shield / #tools / #vault link.
+  // Deep links: keep the canonical path in sync with the view. A pasted
+  // legacy #shield / #tools / #vault link opens that view, then this
+  // effect rewrites it to /shield, /tools or /vault without a hash.
   useEffect(() => {
     try {
-      const target = `#${VIEW_HASH[view]}`;
-      if (window.location.hash !== target) {
-        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${target}`);
+      const anchor = window.location.hash.startsWith("#bv-") && view === "analyze"
+        ? window.location.hash
+        : "";
+      const target = `${canonicalViewPath(view)}${window.location.search}${anchor}`;
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== target) {
+        window.history.replaceState(null, "", target);
       }
     } catch { /* private mode */ }
   }, [view]);
@@ -3252,14 +3302,21 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       const v = viewFromHash();
-      // Unknown hash must not leave the previous page on screen under a
-      // wrong URL: fall back to Analyze (the hash-sync effect then
-      // rewrites the hash to #analyze).
-      setView(v ?? "analyze");
+      if (v) {
+        setView(v);
+        return;
+      }
+      // In-page result anchors stay in place; any other unknown hash is
+      // removed by canonicalising to the current view's path.
+      if (!window.location.hash.startsWith("#bv-")) {
+        try {
+          window.history.replaceState(null, "", `${canonicalViewPath(view)}${window.location.search}`);
+        } catch { /* private mode */ }
+      }
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+  }, [view]);
 
   // Scene transition: every section starts at its top, except the Analyze
   // nav entry, which must land on the analysis (intake) section itself.
@@ -4035,7 +4092,7 @@ export function App() {
             ).map(([v, label, NavIcon]) => (
               <a
                 key={v}
-                href={`#${VIEW_HASH[v]}`}
+                href={canonicalViewPath(v)}
                 aria-label={label}
                 aria-current={view === v ? "page" : undefined}
                 onClick={(e) => { e.preventDefault(); if (v === "analyze") goAnalyze(); else setView(v); }}
@@ -5921,7 +5978,7 @@ export function App() {
                         className="min-w-0 flex-1 text-start"
                       >
                         <span className="block truncate font-bold">{item.title}</span>
-                        <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-[var(--dim)]">{item.summary}</span>
+                        <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-[var(--dim)]">{renderIsolatedText(item.summary, lang)}</span>
                         <span className="mt-2 flex flex-wrap gap-2 text-xs">
                           <span className="rounded-full px-2 py-0.5 font-bold" style={{ color: riskColor(item.overallRisk), border: `1px solid ${riskColor(item.overallRisk)}` }}>
                             <bdi>{labeledText(t.riskScore, t.riskLevels[item.overallRisk])}</bdi>
@@ -7046,7 +7103,7 @@ function CouncilPanel({
                   </>
                 )}
                 <p className="mt-4 rounded-lg bg-[var(--accent-soft)] p-3.5 text-sm font-semibold leading-relaxed">
-                  {sim.verdict}
+                  {renderIsolatedText(sim.verdict, lang)}
                 </p>
               </>
             )}

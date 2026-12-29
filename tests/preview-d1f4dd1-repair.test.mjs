@@ -17,8 +17,10 @@ test("mode variables drive Shield and Tools surfaces", () => {
   assert.match(shield, /bv-risk-track/);
   assert.match(shield, /answers\[i\] === oi \? "✓ "/);
 });
-test("one consent display only", () => {
-  assert.match(consent, /if \(!isPrimary\) return null;/);
+test("one full consent gate plus compact local scroll link", () => {
+  assert.match(consent, /bv-ai-consent-local/);
+  assert.match(consent, /data-bv-ai-consent-primary/);
+  assert.doesNotMatch(consent, /if \(!isPrimary\) return null;/);
 });
 test("camera timeout and translatable state", () => {
   assert.match(app, /useState<"" \| "opening" \| "cancelled" \| "failed">/);

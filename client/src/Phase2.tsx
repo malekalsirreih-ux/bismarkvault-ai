@@ -742,7 +742,7 @@ export function Money({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
                   {candidates.map((c, i) => (
                     <li key={`${c.title}-${i}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] p-3">
                       <span className="min-w-0">
-                        <span className="block font-semibold">{c.title}</span>
+                        <span className="block font-semibold">{spacePercents(c.title)}</span>
                         <span className="block text-sm text-[var(--dim)]">
                           <span dir="ltr">{fmtMoney(c.amountCents, c.currency, lang)}</span>
                           {c.dueDate ? ` · ${fmtDate(c.dueDate, lang)}` : ""}
@@ -779,7 +779,7 @@ export function Money({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
                     <li key={i.id} className={cardCls}>
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-bold">{i.title}</p>
+                          <p className="font-bold">{spacePercents(i.title)}</p>
                           <p className="mt-1 text-sm text-[var(--dim)]">
                             {t.kinds[i.kind]} · {t.cadences[i.cadence]} · {t.statuses[i.status]}
                             {i.counterparty ? ` · ${i.counterparty}` : ""}
@@ -1015,7 +1015,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
                     <button type="button" className="w-full text-start" aria-pressed={isSel}
                       onClick={() => { setSelectedId(c.id); setTemplate(null); setAiLetter(null); setNextStepDraft(null); }}>
                       <span className="flex flex-wrap items-start justify-between gap-2">
-                        <span className="font-bold">{c.title}</span>
+                        <span className="font-bold">{spacePercents(c.title)}</span>
                         <span className="rounded-full border border-[var(--accent)] px-3 py-1 text-xs font-bold text-[var(--accent)]">{t.stages[c.stage]}</span>
                       </span>
                       <span className="mt-1 block text-sm text-[var(--dim)]">
@@ -1051,7 +1051,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
 
           {selected && (
             <section className={cardCls} aria-label={selected.title}>
-              <h3 className="text-xl font-bold">{selected.title}</h3>
+              <h3 className="text-xl font-bold">{spacePercents(selected.title)}</h3>
               <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => {
                 e.preventDefault();
                 updateMut.mutate({ id: selected.id, nextStep: (nextStepDraft ?? selected.nextStep).trim() });
@@ -1076,7 +1076,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
                           aria-label={s.title}
                           onChange={(e) => toggleMut.mutate({ id: s.id, done: e.target.checked })} />
                         <span className={s.done ? "line-through opacity-60" : ""}>
-                          {s.title}{s.dueDate ? ` · ${fmtDate(s.dueDate, lang)}` : ""}
+                          {spacePercents(s.title)}{s.dueDate ? ` · ${fmtDate(s.dueDate, lang)}` : ""}
                         </span>
                       </label>
                     </li>
@@ -1363,7 +1363,7 @@ export function Family({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvVie
                   {space.data.items.map((i) => (
                     <li key={i.id} className="flex flex-wrap items-start justify-between gap-2 rounded-2xl border border-[var(--border)] p-3">
                       <span className="min-w-0">
-                        <span className="block font-semibold">{i.title}</span>
+                        <span className="block font-semibold">{spacePercents(i.title)}</span>
                         <span className="block text-sm text-[var(--dim)]">
                           {t.itemKinds[i.kind]}{i.itemDate ? ` · ${fmtDate(i.itemDate, lang)}` : ""}
                         </span>

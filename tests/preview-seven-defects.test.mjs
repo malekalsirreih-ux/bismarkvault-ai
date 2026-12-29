@@ -20,7 +20,7 @@ test("ticker/clock/weather stay English; non-weather Vault buttons localize", ()
 test("IBAN grouped in narrative and deterministically restored server-side", () => {
   assert.match(app, /function groupIbanToken/);
   assert.match(app, /\[\\s-\]\?\[A-Za-z0-9\]\{4\}/);
-  assert.match(server, /\[A-Za-z\]\{2\}\\d\{2\}\(\?:\[\\s\\u00a0-\]\?\[A-Za-z0-9\]\{4\}\)/);
+  assert.match(server, /function isValidIban/); assert.match(server, /\[ \\t\\r\\n\\u00a0-\]\{1,3\}\[A-Za-z0-9\]\{4\}/);
   assert.match(server, /value: iban\.grouped, sourceQuote: f\.sourceQuote \?\? iban\.line/);
   assert.match(server, /detail: f\.detail\.includes\(iban\.grouped\)/);
   assert.match(server, /financialFindings\.push\(\{ title: "IBAN"/);

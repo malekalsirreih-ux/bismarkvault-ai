@@ -625,7 +625,7 @@ export function Business({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvV
                 return (
                   <li key={i.id} className="rounded-2xl border border-[var(--border)] p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="font-bold">{i.title}</p>
+                      <p className="font-bold">{spacePercents(i.title)}</p>
                       {i.amountCents > 0 && <p className="font-bold text-[var(--accent)]">{fmtMoney(i.amountCents, i.currency, lang)}</p>}
                     </div>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
@@ -635,7 +635,7 @@ export function Business({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvV
                       {(i.kind === "risk" || i.kind === "compliance") ? ` · ${t.severity}: ${t.severities[i.severity]}` : ""}
                       {i.dueDate ? ` · ${fmtDate(i.dueDate, lang)}${d !== null && i.status !== "done" ? ` (${t.dueIn(d)})` : ""}` : ""}
                     </p>
-                    {i.note && <p className="mt-1 text-sm leading-relaxed">{i.note}</p>}
+                    {i.note && <p className="mt-1 text-sm leading-relaxed">{spacePercents(i.note)}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
                       {i.status !== "done" && (
                         <button type="button" className={ghostCls} disabled={statusMut.isPending}
@@ -842,13 +842,13 @@ export function Operations({ lang, onNavigate }: { lang: Lang; onNavigate: (v: B
                 const d = daysUntil(x.dueDate);
                 return (
                   <li key={x.id} className="rounded-2xl border border-[var(--border)] p-4">
-                    <p className={`font-bold ${x.status === "done" ? "line-through opacity-60" : ""}`}>{x.title}</p>
+                    <p className={`font-bold ${x.status === "done" ? "line-through opacity-60" : ""}`}>{spacePercents(x.title)}</p>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
                       {t.priorities[x.priority]}
                       {x.client ? ` · ${x.client}` : ""}
                       {x.dueDate ? ` · ${fmtDate(x.dueDate, lang)}${d !== null && x.status === "open" ? ` (${t.dueIn(d)})` : ""}` : ""}
                     </p>
-                    {x.note && <p className="mt-1 text-sm leading-relaxed">{x.note}</p>}
+                    {x.note && <p className="mt-1 text-sm leading-relaxed">{spacePercents(x.note)}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
                       {x.status === "open" ? (
                         <button type="button" className={ghostCls} disabled={taskStatusMut.isPending}

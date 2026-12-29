@@ -13,11 +13,13 @@ test("path deep links rewrite to the app and open the right view", () => {
     assert.ok(vercel.rewrites.some((r) => r.source === `/${v}` && r.destination === "/"), v);
   }
   assert.match(app, /function viewFromPath\(\)/);
-  assert.match(app, /viewFromHash\(\) \?\? viewFromPath\(\) \?\? "analyze"/);
+  assert.match(app, /viewFromPath\(\) \?\? viewFromHash\(\) \?\? "analyze"/);
 });
 
-test("unknown hash falls back to Analyze instead of keeping previous page", () => {
-  assert.match(app, /setView\(v \?\? "analyze"\)/);
+test("legacy hash opens its view then canonicalises to the path", () => {
+  assert.match(app, /const v = viewFromHash\(\);[\s\S]{0,120}if \(v\) \{[\s\S]{0,80}setView\(v\);/);
+  assert.match(app, /canonicalViewPath\(view\)/);
+  assert.match(app, /startsWith\("#bv-"\)/);
 });
 
 test("tab title and document language follow interface language and view", () => {

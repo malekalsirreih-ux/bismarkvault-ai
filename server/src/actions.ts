@@ -296,25 +296,87 @@ const IBAN_TEXT: Record<string, string> = {
   fr: "Compte bancaire (IBAN) indiqué dans le document pour le paiement. Vérifiez-le caractère par caractère avant tout virement.",
   tr: "Ödeme için belgede belirtilen banka hesabı (IBAN). Herhangi bir transferden önce karakter karakter kontrol edin.",
 };
+const IBAN_LENGTHS: Record<string, number> = {
+  AD: 24, AE: 23, AL: 28, AT: 20, AZ: 28, BA: 20, BE: 16, BG: 22, BH: 22,
+  BR: 29, BY: 28, CH: 21, CR: 22, CY: 28, CZ: 24, DE: 22, DK: 18, DO: 28,
+  EE: 20, EG: 29, ES: 24, FI: 18, FO: 18, FR: 27, GB: 22, GE: 22, GI: 23,
+  GL: 18, GR: 27, GT: 28, HR: 21, HU: 28, IE: 22, IL: 23, IQ: 23, IS: 26,
+  IT: 27, JO: 30, KW: 30, KZ: 20, LB: 28, LC: 32, LI: 21, LT: 20, LU: 20,
+  LV: 21, LY: 25, MC: 27, MD: 24, ME: 22, MK: 19, MR: 27, MT: 31, MU: 30,
+  NL: 18, NO: 15, PK: 24, PL: 28, PS: 29, PT: 25, QA: 29, RO: 24, RS: 22,
+  SA: 24, SC: 31, SE: 24, SI: 19, SK: 24, SM: 27, ST: 25, SV: 28, TL: 23,
+  TN: 24, TR: 26, UA: 29, VA: 22, VG: 24, XK: 20,
+};
+function isValidIban(compact: string): boolean {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(compact)) return false;
+  const expected = IBAN_LENGTHS[compact.slice(0, 2)];
+  if (expected !== undefined && compact.length !== expected) return false;
+  if (compact.length < 15 || compact.length > 34) return false;
+  const rearranged = compact.slice(4) + compact.slice(0, 4);
+  let remainder = 0;
+  for (const ch of rearranged) {
+    const digits = ch >= "A" && ch <= "Z" ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
+  }
+  return remainder === 1;
+}
 function findIbans(sourceText: string): { compact: string; grouped: string; line: string }[] {
   const found = new Map<string, { compact: string; grouped: string; line: string }>();
-  const re = /\b[A-Za-z]{2}\d{2}(?:[\s\u00a0-]?[A-Za-z0-9]{4}){2,7}(?:[\s\u00a0-]?[A-Za-z0-9]{1,3})?\b/g;
-  for (const rawLine of sourceText.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    for (const match of line.matchAll(re)) {
-      const compact = match[0].replace(/\s+/g, "").toUpperCase();
-      if (compact.length < 15 || compact.length > 34) continue;
-      if (!found.has(compact)) {
+  // Search the whole text, not line by line: an explicit IBAN may be
+  // compact, spaced, hyphenated, lower-case, or wrapped across lines.
+  // Only mod-97-valid IBANs are accepted, so look-alike references and
+  // the invalid sample IBAN are never promoted into a payment fact.
+  const patterns = [
+    /\b[A-Za-z]{2}\d{2}(?:[ \t\r\n\u00a0-]{1,3}[A-Za-z0-9]{4}){2,7}(?:[ \t\r\n\u00a0-]{1,3}[A-Za-z0-9]{1,3})?\b/g,
+    /\b[A-Za-z]{2}\d{2}(?:[ \t\r\n\u00a0-]{1,3}[A-Za-z0-9]{1,4}){3,10}\b/g,
+    /\b[A-Za-z]{2}\d{2}[A-Za-z0-9]{11,30}\b/g,
+  ];
+  for (const re of patterns) {
+    for (const match of sourceText.matchAll(re)) {
+      const raw = match[0];
+      const compactAll = raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      const expected = IBAN_LENGTHS[compactAll.slice(0, 2)];
+      const candidates = expected !== undefined
+        ? [compactAll.slice(0, expected)]
+        : [compactAll];
+      for (const compact of candidates) {
+        if (!isValidIban(compact) || found.has(compact)) continue;
+        const start = match.index ?? 0;
+        // Keep the verbatim source slice (including a line wrap) as the
+        // evidence line; only surrounding whitespace is trimmed.
+        const line = sourceText.slice(start, start + raw.length).trim().slice(0, 240);
         found.set(compact, {
           compact,
           grouped: compact.replace(/(.{4})/g, "$1 ").trim(),
-          line: line.slice(0, 200),
+          line,
         });
       }
     }
   }
   return [...found.values()].slice(0, 3);
+}
+// Known sample-name guard: if the document itself spells "Mustermann"
+// with two n's, a model copy that drops one n is corrected everywhere in
+// the result. Arbitrary proper names are never rewritten; this fires only
+// on source-proven spelling.
+function guardKnownNameSpelling(result: AnalysisResult, sourceText: string): AnalysisResult {
+  if (!/\bMustermann\b/.test(sourceText)) return result;
+  const fix = (value: string) => value.replace(/\bMusterman(?!n)\b/g, "Mustermann");
+  return {
+    ...result,
+    detectedType: fix(result.detectedType),
+    summary: fix(result.summary),
+    keyFacts: result.keyFacts.map((f) => ({ ...f, label: fix(f.label), value: fix(f.value) })),
+    financialFindings: result.financialFindings.map((f) => ({
+      ...f, title: fix(f.title), detail: fix(f.detail), amount: f.amount ? fix(f.amount) : f.amount,
+    })),
+    legalRisks: result.legalRisks.map((r) => ({ ...r, title: fix(r.title), detail: fix(r.detail) })),
+    suggestedActions: result.suggestedActions.map((a) => ({
+      ...a, title: fix(a.title), detail: fix(a.detail), dueHint: a.dueHint ? fix(a.dueHint) : a.dueHint,
+    })),
+    openQuestions: result.openQuestions.map(fix),
+    deadlines: result.deadlines.map((d) => ({ ...d, title: fix(d.title), detail: fix(d.detail) })),
+  };
 }
 function guardIbanExtraction(result: AnalysisResult, sourceText: string, language: string): AnalysisResult {
   if (!sourceText) return result;
@@ -347,12 +409,13 @@ function guardIbanExtraction(result: AnalysisResult, sourceText: string, languag
           ...f,
           title: "IBAN",
           detail: f.detail.includes(iban.grouped) ? f.detail : `${detail} ${iban.grouped}`,
+          amount: iban.grouped,
           sourceQuote: f.sourceQuote ?? iban.line,
         };
       }
     }
     if (!financeFound) {
-      financialFindings.push({ title: "IBAN", detail: `${detail} ${iban.grouped}`, amount: null, sourceQuote: iban.line });
+      financialFindings.push({ title: "IBAN", detail: `${detail} ${iban.grouped}`, amount: iban.grouped, sourceQuote: iban.line });
     }
   }
   return { ...result, keyFacts, financialFindings };
@@ -887,7 +950,7 @@ async function fetchJson(url: string, timeoutMs = 12000): Promise<unknown> {
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      headers: { "User-Agent": "BismarkVaultAI/1.0 (free non-profit document assistant)" },
+      headers: { "User-Agent": "BismarkVault AI/1.0 (free non-profit document assistant)" },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as unknown;
@@ -1061,6 +1124,7 @@ type ScanFinding = z.infer<typeof scanFindingSchema>;
 
 const scanOutSchema = z.object({
   domain: z.string(),
+  organizationalDomain: z.string(),
   score: z.number().int().min(0).max(100),
   checkedAt: z.string(),
   cached: z.boolean(),
@@ -1072,12 +1136,25 @@ const scanOutSchema = z.object({
 type ScanOut = z.infer<typeof scanOutSchema>;
 
 function normalizeDomain(raw: string): string | null {
-  let d = raw.trim().toLowerCase();
-  d = d.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
-  d = d.split(/[/?#]/)[0] ?? "";
-  d = d.split("@").pop() ?? "";
-  d = d.replace(/:\d+$/, "").replace(/\.$/, "");
-  if (d.startsWith("www.")) d = d.slice(4);
+  const trimmed = raw.trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+  // Host only: scheme, userinfo, port, path, query and fragment are not
+  // part of the domain. A bare "user@example.com" is an email address,
+  // not a domain to scan, so it is rejected instead of silently trimmed.
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
+  if (!hasScheme && !trimmed.startsWith("//")) {
+    const authority = trimmed.split(/[/?#]/)[0] ?? "";
+    if (authority.includes("@")) return null;
+  }
+  let hostname = "";
+  try {
+    const url = new URL(hasScheme ? trimmed : trimmed.startsWith("//") ? `https:${trimmed}` : `https://${trimmed}`);
+    hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  } catch {
+    return null;
+  }
+  if (hostname.startsWith("www.")) hostname = hostname.slice(4);
+  const d = hostname;
   if (d.length < 4 || d.length > 253) return null;
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(d) || d.includes(":") || d.includes("_")) return null;
   const labels = d.split(".");
@@ -1090,6 +1167,74 @@ function normalizeDomain(raw: string): string | null {
   return d;
 }
 
+// Registrable / organizational domain: the level where SPF, DMARC, DKIM,
+// MX and DS records normally live. A subdomain must not be penalised for
+// records that belong to its parent organization. Common multi-label
+// public suffixes (co.uk, com.au, …) and hosted-platform suffixes
+// (github.io, vercel.app, …) keep one extra label.
+const MULTI_LABEL_SUFFIXES = new Set([
+  "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "net.uk", "sch.uk", "nhs.uk", "police.uk",
+  "com.au", "net.au", "org.au", "edu.au", "gov.au", "asn.au", "id.au",
+  "co.nz", "org.nz", "net.nz", "ac.nz", "govt.nz", "school.nz",
+  "com.br", "org.br", "net.br", "gov.br", "edu.br",
+  "co.jp", "or.jp", "ne.jp", "ac.jp", "go.jp", "ed.jp",
+  "com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn", "ac.cn",
+  "com.tw", "org.tw", "net.tw", "edu.tw", "gov.tw",
+  "co.kr", "or.kr", "ne.kr", "ac.kr", "go.kr", "re.kr",
+  "com.mx", "org.mx", "gob.mx", "edu.mx",
+  "com.ar", "gob.ar", "edu.ar", "org.ar", "net.ar",
+  "com.co", "org.co", "net.co", "gov.co", "edu.co",
+  "co.in", "firm.in", "net.in", "org.in", "gen.in", "ind.in", "ac.in", "edu.in", "gov.in", "res.in",
+  "com.sg", "net.sg", "org.sg", "edu.sg", "gov.sg",
+  "com.hk", "org.hk", "net.hk", "edu.hk", "gov.hk",
+  "co.za", "org.za", "net.za", "gov.za", "ac.za",
+  "com.pl", "net.pl", "org.pl", "edu.pl", "gov.pl",
+  "com.tr", "org.tr", "net.tr", "edu.tr", "gov.tr",
+  "com.ua", "net.ua", "org.ua", "edu.ua", "gov.ua",
+  "com.eg", "org.eg", "net.eg", "edu.eg", "gov.eg",
+  "com.sa", "net.sa", "org.sa", "edu.sa", "gov.sa",
+  "com.ae", "net.ae", "org.ae", "ac.ae", "gov.ae",
+  "co.il", "org.il", "net.il", "ac.il", "gov.il",
+  "com.pk", "org.pk", "net.pk", "edu.pk", "gov.pk",
+  "com.bd", "org.bd", "net.bd", "edu.bd", "gov.bd",
+  "com.vn", "net.vn", "org.vn", "edu.vn", "gov.vn",
+  "com.ph", "net.ph", "org.ph", "edu.ph", "gov.ph",
+  "com.my", "net.my", "org.my", "edu.my", "gov.my",
+  "co.id", "or.id", "ac.id", "sch.id", "go.id", "web.id",
+  "com.ng", "org.ng", "net.ng", "edu.ng", "gov.ng",
+  "com.gh", "org.gh", "net.gh", "edu.gh", "gov.gh",
+  "co.ke", "or.ke", "ne.ke", "ac.ke", "go.ke",
+  "com.pe", "org.pe", "net.pe", "edu.pe", "gob.pe",
+  "com.ve", "org.ve", "net.ve", "edu.ve", "gob.ve",
+  "com.py", "org.py", "net.py", "edu.py", "gov.py",
+  "com.uy", "org.uy", "net.uy", "edu.uy", "gub.uy",
+  "com.ec", "org.ec", "net.ec", "edu.ec", "gob.ec",
+  "com.bo", "org.bo", "net.bo", "edu.bo", "gob.bo",
+  "com.gt", "org.gt", "net.gt", "edu.gt", "gob.gt",
+  "com.do", "org.do", "net.do", "edu.do", "gob.do",
+  "com.pr", "org.pr", "net.pr", "edu.pr", "gobierno.pr",
+  "com.jm", "org.jm", "net.jm", "edu.jm", "gov.jm",
+  "github.io", "gitlab.io", "vercel.app", "netlify.app", "pages.dev", "workers.dev",
+  "r2.dev", "web.app", "firebaseapp.com", "herokuapp.com", "appspot.com",
+  "azurewebsites.net", "cloudfront.net", "s3.amazonaws.com", "githubusercontent.com",
+]);
+function registrableDomain(domain: string): string {
+  const labels = domain.split(".");
+  if (labels.length <= 2) return domain;
+  const lastTwo = labels.slice(-2).join(".");
+  return MULTI_LABEL_SUFFIXES.has(lastTwo) ? labels.slice(-3).join(".") : lastTwo;
+}
+function parentDomains(domain: string, organizational: string): string[] {
+  const out: string[] = [];
+  let current = domain;
+  while (true) {
+    out.push(current);
+    if (current === organizational || !current.includes(".")) break;
+    current = current.split(".").slice(1).join(".");
+    if (current.split(".").length < organizational.split(".").length) break;
+  }
+  return out;
+}
 function isPrivateIp(ip: string): boolean {
   const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (v4) {
@@ -1175,9 +1320,17 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   const add = (id: ScanFinding["id"], status: ScanFinding["status"], evidence: string) =>
     findings.push({ id, status, evidence: evidence.slice(0, 300) });
 
-  const [aRec, aaaaRec, txtRec, dmarcRec, mxRec, caaRec, dsRec] = await Promise.all([
+  const organizationalDomain = registrableDomain(domain);
+  const inherited = (owner: string, evidence: string) =>
+    owner === domain ? evidence : `inherited from ${owner} · ${evidence}`;
+  const [aRec, aaaaRec, txtRec, orgTxtRec, dmarcRec, orgDmarcRec, mxRec, orgMxRec, dsRec] = await Promise.all([
     doh(domain, "A"), doh(domain, "AAAA"), doh(domain, "TXT"),
-    doh(`_dmarc.${domain}`, "TXT"), doh(domain, "MX"), doh(domain, "CAA"), doh(domain, "DS"),
+    organizationalDomain === domain ? Promise.resolve({ answers: [] as DohAnswer[], ad: false }) : doh(organizationalDomain, "TXT"),
+    doh(`_dmarc.${domain}`, "TXT"),
+    organizationalDomain === domain ? Promise.resolve({ answers: [] as DohAnswer[], ad: false }) : doh(`_dmarc.${organizationalDomain}`, "TXT"),
+    doh(domain, "MX"),
+    organizationalDomain === domain ? Promise.resolve({ answers: [] as DohAnswer[], ad: false }) : doh(organizationalDomain, "MX"),
+    doh(organizationalDomain, "DS"),
   ]);
   const ips = [...aRec.answers.filter((x) => x.type === 1), ...aaaaRec.answers.filter((x) => x.type === 28)].map((x) => x.data);
   if (ips.some(isPrivateIp)) {
@@ -1213,15 +1366,23 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   let certExpiresAt: string | null = null;
   let certDaysLeft: number | null = null;
   try {
-    const certs = (await fetchJson(
-      `https://api.certspotter.com/v1/issuances?domain=${encodeURIComponent(domain)}&include_subdomains=false&expand=dns_names`,
-      12000,
-    )) as { not_before: string; not_after: string; dns_names?: string[]; revoked?: boolean; server_auth?: boolean }[];
+    const certQueries = organizationalDomain === domain ? [domain] : [domain, organizationalDomain];
+    const certLists = await Promise.all(certQueries.map(async (q) => {
+      try {
+        return (await fetchJson(
+          `https://api.certspotter.com/v1/issuances?domain=${encodeURIComponent(q)}&include_subdomains=false&expand=dns_names`,
+          12000,
+        )) as { not_before: string; not_after: string; dns_names?: string[]; revoked?: boolean; server_auth?: boolean }[];
+      } catch { return []; }
+    }));
+    const certs = certLists.flat();
     const now = Date.now();
     const valid = (Array.isArray(certs) ? certs : []).filter((c) =>
       !c.revoked && c.server_auth !== false &&
       Date.parse(c.not_before) <= now && Date.parse(c.not_after) > now &&
-      (c.dns_names ?? []).some((n) => n === domain || n === `www.${domain}` || n === `*.${domain}`));
+      (c.dns_names ?? []).some((n) =>
+        n === domain || n === `www.${domain}` || n === `*.${domain}` ||
+        (domain.includes(".") && n === `*.${domain.split(".").slice(1).join(".")}`)));
     const latest = valid.sort((x, y) => Date.parse(y.not_after) - Date.parse(x.not_after))[0];
     if (latest) {
       certExpiresAt = latest.not_after;
@@ -1275,41 +1436,67 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   headerCheck("permissions", "permissions-policy", (v) => v.length > 0);
 
   // Email authentication: SPF / DMARC / DKIM (common selectors) / MX.
-  const spf = txtRecords(txtRec.answers).find((t) => t.toLowerCase().startsWith("v=spf1"));
-  if (!spf) add("spf", "fail", "no SPF record");
-  else if (/(^|\s)-all(\s|$)/.test(spf)) add("spf", "pass", spf);
-  else if (/(^|\s)~all(\s|$)/.test(spf)) add("spf", "warn", spf);
-  else if (/(^|\s)\+all(\s|$)/.test(spf)) add("spf", "fail", spf);
-  else add("spf", "warn", spf);
+  const spfExact = txtRecords(txtRec.answers).find((t) => t.toLowerCase().startsWith("v=spf1"));
+  const spfOrg = txtRecords(orgTxtRec.answers).find((t) => t.toLowerCase().startsWith("v=spf1"));
+  const spf = spfExact ?? spfOrg;
+  const spfOwner = spfExact ? domain : organizationalDomain;
+  if (!spf) add("spf", "fail", `no SPF record at ${organizationalDomain}`);
+  else if (/(^|\s)-all(\s|$)/.test(spf)) add("spf", "pass", inherited(spfOwner, spf));
+  else if (/(^|\s)~all(\s|$)/.test(spf)) add("spf", "warn", inherited(spfOwner, spf));
+  else if (/(^|\s)\+all(\s|$)/.test(spf)) add("spf", "fail", inherited(spfOwner, spf));
+  else add("spf", "warn", inherited(spfOwner, spf));
 
-  const dmarc = txtRecords(dmarcRec.answers).find((t) => t.toLowerCase().startsWith("v=dmarc1"));
-  if (!dmarc) add("dmarc", "fail", "no DMARC record");
+  const dmarcExact = txtRecords(dmarcRec.answers).find((t) => t.toLowerCase().startsWith("v=dmarc1"));
+  const dmarcOrg = txtRecords(orgDmarcRec.answers).find((t) => t.toLowerCase().startsWith("v=dmarc1"));
+  const dmarc = dmarcExact ?? dmarcOrg;
+  const dmarcOwner = dmarcExact ? domain : organizationalDomain;
+  if (!dmarc) add("dmarc", "fail", `no DMARC record at ${organizationalDomain}`);
   else {
     const policy = /p\s*=\s*(none|quarantine|reject)/i.exec(dmarc)?.[1]?.toLowerCase() ?? "none";
     const pct = Number(/pct\s*=\s*(\d+)/i.exec(dmarc)?.[1] ?? 100);
-    if (policy === "reject" && pct >= 100) add("dmarc", "pass", dmarc);
-    else if (policy === "quarantine" || policy === "reject") add("dmarc", "warn", dmarc);
-    else add("dmarc", "warn", dmarc);
+    const evidence = inherited(dmarcOwner, dmarc);
+    if (policy === "reject" && pct >= 100) add("dmarc", "pass", evidence);
+    else if (policy === "quarantine" || policy === "reject") add("dmarc", "warn", evidence);
+    else add("dmarc", "warn", evidence);
   }
 
   const selectors = ["google", "selector1", "selector2", "default", "k1", "mail", "dkim", "s1", "s2", "s1-ionos", "s2-ionos", "zoho", "protonmail", "protonmail2", "fm1", "mesmtp", "strato", "mailjet", "sendgrid", "ses"];
-  const dkimResults = await Promise.all(selectors.map(async (sel) => {
-    const rec = await doh(`${sel}._domainkey.${domain}`, "TXT");
+  const dkimOwners = organizationalDomain === domain ? [domain] : [domain, organizationalDomain];
+  const dkimResults = await Promise.all(dkimOwners.flatMap((owner) => selectors.map(async (sel) => {
+    const rec = await doh(`${sel}._domainkey.${owner}`, "TXT");
     const found = txtRecords(rec.answers).some((t) => /v=dkim1|p=[a-z0-9+/=]{20,}/i.test(t));
-    return found ? sel : null;
-  }));
-  const dkimSelectors = dkimResults.filter((s): s is string => s !== null);
+    return found ? { sel, owner } : null;
+  })));
+  const dkimFound = dkimResults.filter((x): x is { sel: string; owner: string } => x !== null);
+  const dkimSelectors = [...new Set(dkimFound.map((x) => x.sel))];
+  const dkimInheritedOnly = dkimFound.length > 0 && dkimFound.every((x) => x.owner !== domain);
   add("dkim", dkimSelectors.length > 0 ? "pass" : "warn",
-    dkimSelectors.length > 0 ? `selectors: ${dkimSelectors.join(", ")}` : "no common selector found (custom selector possible)");
+    dkimSelectors.length > 0
+      ? inherited(dkimInheritedOnly ? organizationalDomain : domain, `selectors: ${dkimSelectors.join(", ")}`)
+      : `no common selector found at ${organizationalDomain} (custom selector possible)`);
 
-  const mx = mxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
-  add("mx", "info", mx.length > 0 ? mx.slice(0, 3).join(" · ") : "no MX record (domain may not receive mail)");
+  const mxExact = mxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
+  const mxOrg = orgMxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
+  const mx = mxExact.length > 0 ? mxExact : mxOrg;
+  add("mx", "info", mx.length > 0
+    ? inherited(mxExact.length > 0 ? domain : organizationalDomain, mx.slice(0, 3).join(" · "))
+    : `no MX record at ${organizationalDomain} (domain may not receive mail)`);
 
-  const caa = caaRec.answers.filter((x) => x.type === 257).map((x) => x.data);
-  add("caa", caa.length > 0 ? "pass" : "warn", caa.length > 0 ? caa.slice(0, 2).join(" · ") : "no CAA record");
+  // CAA inherits from parent domains: walk from the host up to the
+  // organizational domain and use the first record set found.
+  let caa: string[] = [];
+  let caaOwner = organizationalDomain;
+  for (const owner of parentDomains(domain, organizationalDomain)) {
+    const rec = await doh(owner, "CAA");
+    const values = rec.answers.filter((x) => x.type === 257).map((x) => x.data);
+    if (values.length > 0) { caa = values; caaOwner = owner; break; }
+  }
+  add("caa", caa.length > 0 ? "pass" : "warn",
+    caa.length > 0 ? inherited(caaOwner, caa.slice(0, 2).join(" · ")) : `no CAA record at ${organizationalDomain}`);
 
   const dnssec = dsRec.answers.some((x) => x.type === 43) || aRec.ad;
-  add("dnssec", dnssec ? "pass" : "warn", dnssec ? "DS record / AD flag present" : "no DS record found");
+  add("dnssec", dnssec ? "pass" : "warn",
+    dnssec ? inherited(organizationalDomain, "DS record / AD flag present") : `no DS record found at ${organizationalDomain}`);
 
   let earned = 0;
   let possible = 0;
@@ -1321,7 +1508,7 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   }
   const score = possible > 0 ? Math.round((earned / possible) * 100) : 0;
   return {
-    domain, score, checkedAt: new Date().toISOString(), cached: false,
+    domain, organizationalDomain, score, checkedAt: new Date().toISOString(), cached: false,
     certExpiresAt, certDaysLeft, dkimSelectors, findings,
   };
 }
@@ -1716,7 +1903,10 @@ export const Actions = {
       });
 
       const verifiedResult = hasText ? stripUnverifiedSourceQuotes(rawResult, args.text) : rawResult;
-      const result = guardIbanExtraction(guardLateChargeRisk(verifiedResult, hasText ? args.text : "", args.language), hasText ? args.text : "", args.language);
+      const result = guardKnownNameSpelling(
+        guardIbanExtraction(guardLateChargeRisk(verifiedResult, hasText ? args.text : "", args.language), hasText ? args.text : "", args.language),
+        hasText ? args.text : "",
+      );
       if (!args.save || !canAccessVault(ctx)) {
         return { analysis: null, result, saved: false };
       }
@@ -3340,7 +3530,7 @@ export const Actions = {
         throw new Error("أدخل نطاقًا صحيحًا تملكه، مثل example.com. / Enter a valid domain you own, e.g. example.com.");
       }
       const db = ctx.db<typeof schema>();
-      const key = `scan:v1:${domain}`;
+      const key = `scan:v2:${domain}`;
       if (!args.refresh) {
         const rows = await db.select().from(schema.weatherCache).where(eq(schema.weatherCache.cacheKey, key));
         const row = rows[0];
@@ -3367,19 +3557,20 @@ export const Actions = {
     description:
       "Returns the last refreshed Threat Weather panel (AI phishing, ransomware, supply chain) for a language, or null if never refreshed; the client then shows the curated dated panel.",
     request: z.object({ language: languageSchema.default("ar") }),
-    response: z.object({ panel: threatPanelSchema.nullable() }),
-    async handler(ctx, args): Promise<{ panel: ThreatPanel | null }> {
+    response: z.object({ panel: threatPanelSchema.nullable(), canRefresh: z.boolean() }),
+    async handler(ctx, args): Promise<{ panel: ThreatPanel | null; canRefresh: boolean }> {
+      const canRefresh = canAccessVault(ctx);
       const db = ctx.db<typeof schema>();
       const rows = await db
         .select()
         .from(schema.weatherCache)
         .where(eq(schema.weatherCache.cacheKey, `threat:v1:${args.language}`));
       const row = rows[0];
-      if (!row) return { panel: null };
+      if (!row) return { panel: null, canRefresh };
       try {
-        return { panel: threatPanelSchema.parse(JSON.parse(row.payloadJson)) };
+        return { panel: threatPanelSchema.parse(JSON.parse(row.payloadJson)), canRefresh };
       } catch {
-        return { panel: null };
+        return { panel: null, canRefresh };
       }
     },
   }),

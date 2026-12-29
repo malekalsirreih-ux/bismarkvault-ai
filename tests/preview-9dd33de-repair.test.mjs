@@ -18,7 +18,7 @@ test("view paths are physical files and rewrites avoid /index.html", () => {
 
 test("IP scan is rejected client-side with localized domain message", () => {
   const adv = read("client/src/ShieldAdvanced.tsx");
-  assert.match(adv, /isIp/);
+  assert.match(adv, /normalizeScanHost/);
   assert.match(adv, /8\.8\.8\.8|IP address alone|عنوان IP وحده/);
   assert.equal((adv.match(/scanNeedDomain:/g) ?? []).length, 7); // type + 6 langs
 });
@@ -30,7 +30,7 @@ test("percents never glue to neighbouring words", () => {
     assert.match(read(`client/src/${f}`), /spacePercents\(/, f);
   }
   const app = read("client/src/App.tsx");
-  assert.match(app, /bv-percent">\{part\}<\/span>\{" "\}/);
+  assert.match(app, /className="bv-percent">\{part\}<\/span>/);
 });
 
 test("today label keeps space after separator; ticker stays English", () => {

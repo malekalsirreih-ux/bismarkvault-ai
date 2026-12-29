@@ -87,11 +87,23 @@ const GRANTED: Record<string, { active: string; revoke: string }> = {
   tr: { active: "Bu oturum için yapay zekâ onayı etkin.", revoke: "Onayı geri çek" },
 };
 
+const LOCAL_GATE: Record<string, { required: string; go: string }> = {
+  ar: { required: "موافقة الذكاء الاصطناعي مطلوبة لهذه الأداة.", go: "الانتقال إلى الموافقة" },
+  en: { required: "AI consent is required for this tool.", go: "Go to consent" },
+  de: { required: "Für dieses Werkzeug ist die KI-Einwilligung erforderlich.", go: "Zur Einwilligung" },
+  es: { required: "Se requiere el consentimiento de IA para esta herramienta.", go: "Ir al consentimiento" },
+  fr: { required: "Le consentement IA est requis pour cet outil.", go: "Aller au consentement" },
+  tr: { required: "Bu araç için yapay zekâ onayı gereklidir.", go: "Onaya git" },
+};
+
 /* Exactly one full gate is mounted at a time (the first surface claims
-   it and releases on unmount); every other surface shows only a compact
-   one-line status, so the consent box is never repeated four times.
-   Revoking anywhere hides every "active" strip immediately because all
-   surfaces subscribe to the same session event. */
+   it and releases on unmount). Every other surface still renders a compact
+   local status beside its own tool: when consent is missing it is a scroll
+   link to the full gate, and when consent is active it offers revocation
+   in place. This keeps consent discoverable at the link checker and every
+   other AI tool without repeating the long legal text. Revoking anywhere
+   updates every strip immediately because all surfaces subscribe to the
+   same session event. */
 let primaryGate: symbol | null = null;
 export function AiConsentGate({ lang }: { lang: string }) {
   const checked = useAiConsent();
@@ -113,10 +125,42 @@ export function AiConsentGate({ lang }: { lang: string }) {
     };
   }, []);
   const g = GRANTED[lang] ?? GRANTED.en!;
-  if (!isPrimary) return null;
+  const local = LOCAL_GATE[lang] ?? LOCAL_GATE.en!;
+  if (!isPrimary) {
+    if (checked) {
+      return (
+        <div className="bv-ai-consent bv-ai-consent-local mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
+          <span className="font-semibold">{g.active}</span>
+          <button
+            type="button"
+            onClick={() => setAiConsentSession(false)}
+            className="min-h-11 font-bold text-[var(--danger)] underline underline-offset-2"
+          >
+            {g.revoke}
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="bv-ai-consent bv-ai-consent-local mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--accent)] bg-[var(--surface)] px-3 py-2 text-sm">
+        <span className="font-semibold">{local.required}</span>
+        <button
+          type="button"
+          onClick={() => {
+            const gate = document.querySelector<HTMLElement>("[data-bv-ai-consent-primary]");
+            gate?.scrollIntoView({ behavior: "smooth", block: "center" });
+            window.setTimeout(() => gate?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus(), 350);
+          }}
+          className="min-h-11 font-bold text-[var(--accent)] underline underline-offset-2"
+        >
+          {local.go}
+        </button>
+      </div>
+    );
+  }
   if (checked) {
     return (
-      <div className="bv-ai-consent mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
+      <div data-bv-ai-consent-primary className="bv-ai-consent mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
         <span className="font-semibold">{g.active}</span>
         <button
           type="button"
@@ -129,7 +173,7 @@ export function AiConsentGate({ lang }: { lang: string }) {
     );
   }
   return (
-    <label className="bv-ai-consent mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-sm leading-relaxed">
+    <label data-bv-ai-consent-primary className="bv-ai-consent mt-3 flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-sm leading-relaxed">
       <input
         type="checkbox"
         checked={checked}
