@@ -52,9 +52,10 @@ test("identity audit empty track is never thick black", () => {
   assert.match(css, /\.bv-identity-area \.bv-risk-fill \{[^}]*min-width:0 !important;/);
 });
 
-test("mixed-language titles and risk words follow UI language", () => {
+test("headings localize exactly; free text keeps original language", () => {
   assert.match(app, /localizeResultLabel\(f\.title, lang\)/);
-  assert.match(app, /RISK_WORDS/);
+  assert.doesNotMatch(app, /RISK_WORDS/);
+  assert.match(app, /no single-word swaps/);
   assert.match(app, /"IBAN"/);
 });
 

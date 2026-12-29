@@ -41,6 +41,8 @@ const ar = {
   localNote: "لا يُرفع الملف ولا الرابط. نقرأ الملف النصي على جهازك فقط (حتى 1MB)، ولا نحفظ إلا ملخصًا تختاره أنت إن كنت المالك.",
   urlLabel: "رابط للفحص المحلي", urlPh: "الصق الرابط هنا…", scanUrl: "افحص الرابط محليًا",
   fileLabel: "ملف نصي للفحص المحلي", chooseFile: "اختر ملفًا نصيًا",
+  textLabel: "أو الصق نصًا للفحص المحلي", textPh: "الصق نص فاتورة أو رسالة هنا…", scanText: "افحص النص محليًا",
+  calcBase: "الأساس", calcSum: "مجموع النقاط", calcTotal: "المجموع قبل الحصر بين 0 و100", calcClamped: "محصور بين 0 و100",
   scanResult: "نتيجة الفحص المحلي", score: "درجة الأمان",
   verdicts: { safe: "يبدو آمنًا — تحقق دائمًا", caution: "حذر: توجد علامات تستحق التحقق", danger: "خطر: علامات قوية، لا تتابع" } as Record<string, string>,
   saveSummary: "حفظ الملخص فقط", saved: "حُفظ الملخص.",
@@ -104,6 +106,9 @@ const ar = {
     urls_found: "روابط داخل الملف", credential_words: "طلب كلمات مرور أو رموز تحقق",
     executable_ext: "امتداد ملف تنفيذي أو سكربت", double_ext: "امتداد مزدوج مضلل",
     clean_text: "لا علامات خطرة واضحة في النص", payment_pressure: "ضغط دفع داخل الملف",
+    iban_found: "وجدنا IBAN في النص — تحقق منه من مصدر رسمي مستقل قبل أي دفع",
+    amount_found: "وجدنا مبلغًا ماليًا في النص", date_found: "وجدنا تاريخًا في النص",
+    percent_found: "وجدنا نسبة مئوية في النص",
   } as Record<string, string>,
 };
 type Dict = typeof ar;
@@ -127,6 +132,8 @@ const en: Dict = {
   localNote: "Neither file nor link is uploaded. The text file is read on your device only (up to 1MB); only a summary you choose is saved, if you are the owner.",
   urlLabel: "Link for local scan", urlPh: "Paste the link here…", scanUrl: "Scan link locally",
   fileLabel: "Text file for local scan", chooseFile: "Choose a text file",
+  textLabel: "Or paste text for a local scan", textPh: "Paste invoice or message text here…", scanText: "Scan text locally",
+  calcBase: "Base", calcSum: "Points sum", calcTotal: "Total before clamping to 0–100", calcClamped: "clamped to 0–100",
   scanResult: "Local scan result", score: "Safety score",
   verdicts: { safe: "Looks safe — always verify", caution: "Caution: signs worth checking", danger: "Danger: strong signs, do not continue" },
   saveSummary: "Save summary only", saved: "Summary saved.",
@@ -184,6 +191,9 @@ const en: Dict = {
     urls_found: "Links inside the file", credential_words: "Requests for passwords or verification codes",
     executable_ext: "Executable or script file extension", double_ext: "Misleading double extension",
     clean_text: "No clear dangerous signs in the text", payment_pressure: "Payment pressure inside the file",
+    iban_found: "IBAN found in the text — verify it via an independent official source before paying",
+    amount_found: "Money amount found in the text", date_found: "Date found in the text",
+    percent_found: "Percentage found in the text",
   },
 };
 const de: Dict = { ...en,
@@ -302,6 +312,13 @@ function scanTextLocal(name: string, text: string): LocalResult {
   if (/(sofort zahlen|pay immediately|ادفع فورًا|urgent payment)/.test(lower)) { signals.push("payment_pressure"); score -= 20; }
   if (/\.(exe|scr|bat|cmd|ps1|vbs|js|jar|msi|apk)$/i.test(name)) { signals.push("executable_ext"); score -= 35; }
   if (/\.[a-z0-9]{2,4}\.(exe|scr|bat|js|vbs)$/i.test(name)) { signals.push("double_ext"); score -= 25; }
+  // Document facts are detected locally too, so an invoice text never
+  // reads as "clean" while hiding an IBAN, amount, date or percent.
+  const ibanMatch = text.match(/\b[A-Za-z]{2}\d{2}(?:[\s-]?[A-Za-z0-9]{4}){2,7}(?:[\s-]?[A-Za-z0-9]{1,3})?\b/);
+  if (ibanMatch) signals.push("iban_found");
+  if (/(?:€|\bEUR\b|يورو)\s*\d|\d[\d.,]*\s*(?:€|\bEUR\b|يورو)/i.test(text)) signals.push("amount_found");
+  if (/\b\d{1,2}[.\/-]\d{1,2}[.\/-](?:20)?\d{2}\b|\b20\d{2}-\d{2}-\d{2}\b/.test(text)) signals.push("date_found");
+  if (/\d+(?:[.,]\d+)?\s*(?:%|٪|percent|prozent|بالمئة)/i.test(text)) signals.push("percent_found");
   if (!signals.length) signals.push("clean_text");
   score = Math.max(0, Math.min(100, score));
   return { kind: "file", label: name.slice(0, 120), verdict: verdictOf(score), score, signals };
@@ -312,6 +329,7 @@ export function Sentinel({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvV
   const qc = useQueryClient();
   const [notice, setNotice] = useState("");
   const [url, setUrl] = useState("");
+  const [pasteText, setPasteText] = useState("");
   const [result, setResult] = useState<LocalResult | null>(null);
   const [localChecks, setLocalChecks] = useState<Record<string, boolean>>({});
   const [confirmId, setConfirmId] = useState<number | null>(null);
@@ -372,6 +390,13 @@ export function Sentinel({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvV
             <Link2 size={16} aria-hidden /> {t.scanUrl}
           </button>
         </div>
+        <label className="mt-4 block text-sm font-semibold" htmlFor="sen-text">{t.textLabel}</label>
+        <textarea id="sen-text" rows={4} className={`${inputCls} mt-1`} placeholder={t.textPh}
+          value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
+        <button type="button" className={`${btnCls} mt-2`} disabled={!pasteText.trim()}
+          onClick={() => setResult(scanTextLocal("pasted-text", pasteText))}>
+          <FileSearch size={16} aria-hidden /> {t.scanText}
+        </button>
         <label className="mt-4 block text-sm font-semibold" htmlFor="sen-file">{t.fileLabel}</label>
         <label className={`${ghostCls} mt-1 cursor-pointer`}>
           <Upload size={16} aria-hidden /> {t.chooseFile}
@@ -524,6 +549,16 @@ export function TrustNetwork({ lang, onNavigate }: { lang: Lang; onNavigate: (v:
                 </li>
               ))}
             </ul>
+            {(() => {
+              const sum = result.signals.reduce((a, x) => a + x.points, 0);
+              const raw = 55 + sum;
+              return (
+                <p data-testid="bv-trust-calc" className="mt-3 rounded-lg bg-[var(--surface2)] p-3 text-sm font-semibold leading-relaxed">
+                  <bdi dir="ltr">{`${t.calcBase} 55 ${sum >= 0 ? "+" : "−"} ${Math.abs(sum)} (${t.calcSum}) = ${raw}`}</bdi>
+                  {raw !== result.score ? <span>{` — ${t.calcTotal}; ${result.score}/100 (${t.calcClamped})`}</span> : <span>{` = ${result.score}/100`}</span>}
+                </p>
+              );
+            })()}
             <p className="mt-3 text-sm text-[var(--dim)]">{t.community(result.communityReports)}</p>
           </div>
         )}

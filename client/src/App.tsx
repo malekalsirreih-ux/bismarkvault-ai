@@ -2755,19 +2755,39 @@ function localizeKnownResultValue(value: string, lang: Lang): string {
 }
 
 function localizeResultLabel(value: string, lang: Lang): string {
-  const normalized = normalizeResultLabel(value);
-  if (!normalized) return value;
-  const exact = localizeKnownResultValue(value, lang);
-  if (exact !== value.trim()) return exact;
-  const contained = RESULT_LABELS.find((entry) =>
-    entry.aliases.some((alias) => {
-      const a = normalizeResultLabel(alias);
-      return a.length >= 4 && normalized.includes(a);
-    }),
-  );
-  return contained ? contained.labels[lang] : value.trim();
+  // Headings/labels only: translate an exact known label, never rewrite a
+  // longer original title because it merely contains a known word.
+  if (!normalizeResultLabel(value)) return value;
+  return localizeKnownResultValue(value, lang);
 }
 
+
+
+const SAVE_TEXT: Record<Lang, { ownerOnly: string; savedOk: string; saveFailed: string; letterGen: string; negGen: string }> = {
+  ar: { ownerOnly: "الحفظ في القبو خاص بمالك المشروع فقط، لذلك خيار الحفظ معطّل لك. التحليل والأدوات المجانية تعمل دون حفظ، ومولّدا الرسائل والتفاوض يحتاجان تحليلًا محفوظًا.", savedOk: "حُفظ التحليل في القبو. مولّد الرسائل ومساعد التفاوض مفتوحان الآن أسفل النتيجة.", saveFailed: "طلبت الحفظ لكنه لم يتم: القبو خاص بمالك المشروع. النتيجة أمامك ولم تُحفظ.", letterGen: "مولّد الرسائل", negGen: "مساعد التفاوض" },
+  en: { ownerOnly: "Saving to the Vault is owner-only, so the save option is disabled for you. Analysis and the free tools work without saving; the letter and negotiation generators need a saved analysis.", savedOk: "Analysis saved to the Vault. The letter generator and negotiation helper are now open below the result.", saveFailed: "You asked to save, but it did not happen: the Vault is owner-only. Your result is shown and was not saved.", letterGen: "Letter generator", negGen: "Negotiation helper" },
+  de: { ownerOnly: "Speichern im Tresor ist nur für den Eigentümer, daher ist die Option für Sie deaktiviert. Analyse und kostenlose Tools funktionieren ohne Speichern; Brief- und Verhandlungsgenerator brauchen eine gespeicherte Analyse.", savedOk: "Analyse im Tresor gespeichert. Briefgenerator und Verhandlungshelfer sind jetzt unter dem Ergebnis geöffnet.", saveFailed: "Speichern wurde angefordert, aber nicht ausgeführt: Der Tresor ist nur für den Eigentümer. Ihr Ergebnis wird gezeigt und wurde nicht gespeichert.", letterGen: "Briefgenerator", negGen: "Verhandlungshelfer" },
+  es: { ownerOnly: "Guardar en la bóveda es solo para el propietario, por eso la opción está desactivada para ti. El análisis y las herramientas gratuitas funcionan sin guardar; los generadores de cartas y negociación necesitan un análisis guardado.", savedOk: "Análisis guardado en la bóveda. El generador de cartas y el asistente de negociación están abiertos bajo el resultado.", saveFailed: "Pediste guardar, pero no se guardó: la bóveda es solo para el propietario. Tu resultado se muestra y no se guardó.", letterGen: "Generador de cartas", negGen: "Asistente de negociación" },
+  fr: { ownerOnly: "L’enregistrement dans le coffre-fort est réservé au propriétaire, l’option est donc désactivée pour vous. L’analyse et les outils gratuits fonctionnent sans enregistrement ; les générateurs de lettre et de négociation exigent une analyse enregistrée.", savedOk: "Analyse enregistrée dans le coffre-fort. Le générateur de lettre et l’assistant de négociation sont ouverts sous le résultat.", saveFailed: "Vous avez demandé l’enregistrement, mais il n’a pas eu lieu : le coffre-fort est réservé au propriétaire. Votre résultat est affiché et n’a pas été enregistré.", letterGen: "Générateur de lettre", negGen: "Assistant de négociation" },
+  tr: { ownerOnly: "Kasaya kaydetmek yalnızca proje sahibine özeldir, bu yüzden kaydetme seçeneği sizin için kapalıdır. Analiz ve ücretsiz araçlar kaydetmeden çalışır; mektup ve pazarlık üreticileri kaydedilmiş analiz ister.", savedOk: "Analiz kasaya kaydedildi. Mektup oluşturucu ve pazarlık yardımcısı sonucun altında açıldı.", saveFailed: "Kaydetmek istediniz ancak olmadı: kasa yalnızca sahibine özeldir. Sonucunuz gösteriliyor ve kaydedilmedi.", letterGen: "Mektup oluşturucu", negGen: "Pazarlık yardımcısı" },
+};
+
+/* Deep links: every view has a shareable hash (#shield, #tools, #vault…). */
+const VIEW_HASH: Record<BvView, string> = {
+  analyze: "analyze", history: "vault", tools: "tools", shield: "shield",
+  about: "about", developers: "developers", control: "control", money: "money",
+  legal: "legal", family: "family", business: "business",
+  operations: "operations", sentinel: "sentinel", trust: "trust",
+};
+function viewFromHash(): BvView | null {
+  try {
+    const h = window.location.hash.replace(/^#\/?/, "").toLowerCase();
+    if (!h) return null;
+    if (h === "history") return "history";
+    const hit = (Object.entries(VIEW_HASH) as [BvView, string][]).find(([, v]) => v === h);
+    return hit ? hit[0] : null;
+  } catch { return null; }
+}
 
 const PER_MONTH_TEXT: Record<Lang, string> = {
   ar: "كل شهر", en: "per month", de: "pro Monat", es: "al mes", fr: "par mois", tr: "ayda",
@@ -2794,13 +2814,6 @@ const MONTH_NAMES: Record<string, number> = {
   ağustos: 8, eylül: 9, ekim: 10, kasım: 11, aralık: 12,
   "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "مايو": 5, "يونيو": 6,
   "يوليو": 7, "أغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12,
-};
-const RISK_WORDS: Record<string, Record<Lang, string>> = {
-  high: { ar: "عالية", en: "High", de: "Hoch", es: "Alto", fr: "Élevé", tr: "Yüksek" },
-  medium: { ar: "متوسطة", en: "Medium", de: "Mittel", es: "Medio", fr: "Moyen", tr: "Orta" },
-  low: { ar: "منخفضة", en: "Low", de: "Niedrig", es: "Bajo", fr: "Faible", tr: "Düşük" },
-  critical: { ar: "حرجة", en: "Critical", de: "Kritisch", es: "Crítico", fr: "Critique", tr: "Kritik" },
-  unknown: { ar: "غير محددة", en: "Undetermined", de: "Unbestimmt", es: "Indeterminado", fr: "Indéterminé", tr: "Belirsiz" },
 };
 function groupThousands(intPart: string): string {
   return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -2843,6 +2856,9 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*(?:٪|percent|per\s*cent|prozent|por\s*ciento|pour\s*cent|yüzde|بالمئة|بالمائة)/gi, "$1%");
   out = out.replace(/(?:٪|%)\s*(\d+(?:[.,]\d+)?)/g, "$1%");
   out = out.replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%");
+  // Never glue a percent to neighbouring words: "of 5% per", not "of5%per".
+  out = out.replace(/([\p{L}])(\d+(?:\.\d+)?%)/gu, "$1 $2");
+  out = out.replace(/(\d+(?:\.\d+)?%)([\p{L}])/gu, "$1 $2");
   out = out.replace(/(\d+),(\d+)%/g, "$1.$2%");
   // Dates: one shape DD.MM.YYYY (ISO, slashes, month names in six languages).
   out = out.replace(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/g,
@@ -2862,18 +2878,9 @@ function normalizeDisplayText(value: string, lang: Lang): string {
     (_m, mon: string, d: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
   out = out.replace(/\b(\d)\.(\d{2})\.(20\d{2})\b/g, "0$1.$2.$3");
   out = out.replace(/\b(\d{2})\.(\d)\.(20\d{2})\b/g, "$1.0$2.$3");
-  // Known risk enum words follow the interface language, even inside
-  // free text generated in another language (High/Medium in Arabic UI).
-  for (const [word, labels] of Object.entries(RISK_WORDS)) {
-    if (labels[lang].toLocaleLowerCase() === word) continue;
-    out = out.replace(new RegExp(`\\b${word}\\b`, "gi"), labels[lang]);
-  }
-  if (lang !== "ar") {
-    const arRisk: Record<string, string> = { "عالية": "high", "متوسطة": "medium", "منخفضة": "low", "حرجة": "critical" };
-    for (const [arWord, key] of Object.entries(arRisk)) {
-      out = out.split(arWord).join(RISK_WORDS[key]?.[lang] ?? arWord);
-    }
-  }
+  // Free text stays in its original language: no single-word swaps
+  // (e.g. High -> عالية) inside a sentence. Headings and known values
+  // are localized separately, with the result-language note shown.
   return out;
 }
 
@@ -3169,7 +3176,24 @@ export function App() {
   const [fbComment, setFbComment] = useState("");
   const [fbSent, setFbSent] = useState(false);
   const [fbError, setFbError] = useState("");
-  const [view, setView] = useState<BvView>("analyze");
+  const [view, setView] = useState<BvView>(() => viewFromHash() ?? "analyze");
+  const [saveNotice, setSaveNotice] = useState<"" | "saved" | "failed">("");
+
+  // Deep links: keep the hash in sync with the view and honour
+  // back/forward or a pasted #shield / #tools / #vault link.
+  useEffect(() => {
+    try {
+      const target = `#${VIEW_HASH[view]}`;
+      if (window.location.hash !== target) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${target}`);
+      }
+    } catch { /* private mode */ }
+  }, [view]);
+  useEffect(() => {
+    const onHash = () => { const v = viewFromHash(); if (v) setView(v); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   // Scene transition: every section starts at its top, except the Analyze
   // nav entry, which must land on the analysis (intake) section itself.
@@ -3391,7 +3415,7 @@ export function App() {
   };
 
   const analyze = useMutation({
-    onMutate: () => { setCurrent(null); setFormError(""); },
+    onMutate: () => { setCurrent(null); setFormError(""); setSaveNotice(""); },
     mutationFn: (analysisLanguage: Lang) =>
       api.analyzeDocument({
         title: title.trim(),
@@ -3407,6 +3431,9 @@ export function App() {
         pageCount: sourceKind === "pdf" ? pdfInfo?.pages ?? null : null,
       }),
     onSuccess: (data, analysisLanguage) => {
+      // Never fail silently: if saving was requested but the Vault is
+      // owner-only, say so; if it saved, the generators below are open.
+      setSaveNotice(save ? (data.saved ? "saved" : "failed") : "");
       setCurrent({
         id: data.analysis?.id ?? null,
         title: data.analysis?.title ?? (title.trim() || data.result.detectedType),
@@ -3940,12 +3967,12 @@ export function App() {
                 ["about", { ar: "الثقة", en: "Trust", de: "Vertrauen", es: "Confianza", fr: "Confiance", tr: "Güven" }[lang], Landmark],
               ] as const
             ).map(([v, label, NavIcon]) => (
-              <button
+              <a
                 key={v}
-                type="button"
+                href={`#${VIEW_HASH[v]}`}
                 aria-label={label}
-                aria-pressed={view === v}
-                onClick={() => (v === "analyze" ? goAnalyze() : setView(v))}
+                aria-current={view === v ? "page" : undefined}
+                onClick={(e) => { e.preventDefault(); if (v === "analyze") goAnalyze(); else setView(v); }}
                 onMouseEnter={() => { if (v === "shield") void import("./Shield"); }}
                 onFocus={() => { if (v === "shield") void import("./Shield"); }}
                 onTouchStart={() => { if (v === "shield") void import("./Shield"); }}
@@ -3953,7 +3980,7 @@ export function App() {
               >
                 <NavIcon size={17} aria-hidden className="bv-nav-icon" />
                 <span className="bv-nav-label">{label}</span>
-              </button>
+              </a>
             ))}
           </nav>
           <div className="bv-lang" role="group" aria-label="Language">
@@ -3985,7 +4012,7 @@ export function App() {
         />
       )}
 
-      <main className="bv-main">
+      <main className={`bv-main${view === "history" ? " bv-main-wide" : ""}`}>
         {!vaultBlocked && deadlineAlerts.length > 0 && view !== "history" && (
           <div role="alert" className="bv-deadline-alert">
             <BellRing size={20} color="var(--warn)" aria-hidden />
@@ -4052,7 +4079,7 @@ export function App() {
                     {[
                       { label: PROOF[lang].items[0]?.[0], value: <strong dir="ltr">450,00 €</strong>, action: () => goToProofFinding(0) },
                       { label: PROOF[lang].items[1]?.[0], value: <strong dir="ltr">15.01.2027</strong>, action: () => goToProofFinding(1) },
-                      { label: PROOF[lang].items[2]?.[0], value: <strong><bdi><span dir="ltr">+5%</span> {ANIME_TEXT[lang].perMonth}</bdi></strong>, action: () => goToProofFinding(2) },
+                      { label: PROOF[lang].items[2]?.[0], value: <strong><bdi dir="ltr">{`+5% ${ANIME_TEXT[lang].perMonth}`}</bdi></strong>, action: () => goToProofFinding(2) },
                       { label: ANIME_TEXT[lang].control, value: <strong>{ANIME_TEXT[lang].yours}</strong>, action: () => setView("control") },
                     ].map((seal) => (
                       <button key={seal.label} type="button" className="bv-storm-seal" onClick={seal.action} aria-label={`${seal.label} — ${PROOF[lang].see}`}>
@@ -4101,7 +4128,7 @@ export function App() {
                   </div>
                   <div className="bv-hero-chip bv-hero-chip-c">
                     <small>{PROOF[lang].items[2]?.[0]}</small>
-                    <strong><bdi><span dir="ltr">+5%</span> {ANIME_TEXT[lang].perMonth}</bdi></strong>
+                    <strong><bdi dir="ltr">{`+5% ${ANIME_TEXT[lang].perMonth}`}</bdi></strong>
                   </div>
                 </div>
               </div>
@@ -4318,17 +4345,19 @@ export function App() {
                 </div>
               </div>
 
-              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] p-3">
+              <label className={`mt-4 flex items-start gap-3 rounded-lg border border-[var(--border)] p-3 ${vaultBlocked ? "cursor-not-allowed opacity-80" : "cursor-pointer"}`}>
                 <input
                   type="checkbox"
-                  checked={save}
+                  checked={save && !vaultBlocked}
+                  disabled={vaultBlocked}
                   onChange={(e) => setSave(e.target.checked)}
                   aria-label={t.saveLabel}
-                  className="mt-1 h-5 w-5 accent-[#c9a227]"
+                  data-testid="bv-save-toggle"
+                  className="mt-1 h-5 w-5 accent-[#c9a227] disabled:cursor-not-allowed"
                 />
                 <span>
                   <span className="block text-sm font-bold">{t.saveLabel}</span>
-                  <span className="block text-sm text-[var(--dim)]">{t.saveHint}</span>
+                  <span className="block text-sm text-[var(--dim)]">{vaultBlocked ? SAVE_TEXT[lang].ownerOnly : t.saveHint}</span>
                 </span>
               </label>
               </details>
@@ -4604,14 +4633,25 @@ export function App() {
                   </form>
                 </section>
 
-                <section aria-label={t.letterTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
+                {saveNotice && (
+                  <div role="status" data-testid="bv-save-notice" className={`mt-4 rounded-[var(--radius)] border p-4 text-sm font-semibold leading-relaxed ${saveNotice === "saved" ? "border-[var(--ok)] text-[var(--ok)]" : "border-[var(--warn)] text-[var(--warn)]"}`}>
+                    <p>{saveNotice === "saved" ? SAVE_TEXT[lang].savedOk : SAVE_TEXT[lang].saveFailed}</p>
+                    {saveNotice === "saved" && (
+                      <p className="mt-2 flex flex-wrap gap-2">
+                        <a href="#bv-letter-generator" className="rounded-full border border-current px-3.5 py-1.5 font-bold">{SAVE_TEXT[lang].letterGen}</a>
+                        <a href="#bv-negotiation-generator" className="rounded-full border border-current px-3.5 py-1.5 font-bold">{SAVE_TEXT[lang].negGen}</a>
+                      </p>
+                    )}
+                  </div>
+                )}
+                <section id="bv-letter-generator" data-testid="bv-letter-generator" aria-label={t.letterTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
                   <h3 className="flex items-center gap-2 text-base font-bold">
                     <Mail size={19} color="var(--accent)" aria-hidden /> {t.letterTitle}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{t.letterSub}</p>
               <ModuleNote id="letter" lang={lang} />
                   {current.id == null ? (
-                    <p className="mt-2 text-sm text-[var(--dim)]">{t.letterNeedSave}</p>
+                    <p className="mt-2 text-sm text-[var(--dim)]">{vaultBlocked ? SAVE_TEXT[lang].ownerOnly : t.letterNeedSave}</p>
                   ) : (
                     <>
                       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.letterTitle}>
@@ -4738,14 +4778,14 @@ export function App() {
                     </>
                   )}
                 </section>
-                <section aria-label={t.negTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
+                <section id="bv-negotiation-generator" data-testid="bv-negotiation-generator" aria-label={t.negTitle} className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
                   <h3 className="flex items-center gap-2 text-base font-bold">
                     <Handshake size={19} color="var(--accent)" aria-hidden /> {t.negTitle}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{t.negSub}</p>
               <ModuleNote id="negotiation" lang={lang} />
                   {current.id == null ? (
-                    <p className="mt-2 text-sm text-[var(--dim)]">{t.negNeedSave}</p>
+                    <p className="mt-2 text-sm text-[var(--dim)]">{vaultBlocked ? SAVE_TEXT[lang].ownerOnly : t.negNeedSave}</p>
                   ) : (
                     <>
                       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.negTitle}>

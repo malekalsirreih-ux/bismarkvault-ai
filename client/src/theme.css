@@ -4528,3 +4528,17 @@ main:has(.bv-vault-page) { max-width: 1440px; }
   .bv-topbar .bv-nav-link svg { display: none; }
   .bv-topbar .bv-nav-link { padding-inline: 7px; }
 }
+
+/* Preview repair 195fe3c: full-width Vault, unglued percents/dates,
+   deep-link nav anchors, generator anchors. */
+.bv-main.bv-main-wide {
+  max-width: 1440px !important; width: 100% !important;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+.bv-main-wide .bv-vault-page,
+.bv-main-wide .bv-vault-page > *,
+.bv-main-wide .bv-dashboard,
+.bv-main-wide .bv-dashboard > div { width: 100%; max-width: none; }
+.bv-percent, .bv-date { margin-inline: 0.16em; }
+.bv-topbar .bv-nav a.bv-nav-link { text-decoration: none; }
+#bv-letter-generator, #bv-negotiation-generator { scroll-margin-top: 132px; }

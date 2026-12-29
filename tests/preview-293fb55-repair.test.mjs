@@ -31,7 +31,7 @@ test("labels unclipped and disabled buttons neutral", () => {
 });
 test("bidi percent Arabic suffix in reading order", () => {
   assert.match(app, /perMonth: "كل شهر"/);
-  assert.match(app, /<bdi><span dir="ltr">\+5%<\/span> \{ANIME_TEXT\[lang\]\.perMonth\}<\/bdi>/);
+  assert.match(app, /<bdi dir="ltr">\{`\+5% \$\{ANIME_TEXT\[lang\]\.perMonth\}`\}<\/bdi>/);
 });
 test("camera message cleared on language mode section switch", () => {
   assert.match(app, /useEffect\(\(\) => \{ setCameraMsg\(""\); \}, \[lang, animeMode, view\]\);/);

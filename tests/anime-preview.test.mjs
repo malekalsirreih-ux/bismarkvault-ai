@@ -146,7 +146,7 @@ test("storm artwork cannot hide hero content behind it", () => {
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero > \.bv-hero-grid \{[\s\S]*position: relative; z-index: 2;/);
   assert.match(css, /\.bv-app\.bv-anime \.bv-hero-copy,\s*\.bv-app\.bv-anime \.bv-storm-seals \{[\s\S]*position: relative; z-index: 3;/);
   assert.match(css, /#000 128px, #000 calc\(100% - 128px\)/);
-  assert.equal(app.match(/<span dir="ltr">\+5%<\/span>/g)?.length, 2);
+  assert.equal(app.match(/\+5% \$\{ANIME_TEXT\[lang\]\.perMonth\}/g)?.length, 2);
 });
 
 test("helmet stays inside hero, seals are buttons, no internal Preview note", async () => {
