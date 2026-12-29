@@ -89,7 +89,7 @@ const ar = {
   history: "فحوص ثقة محفوظة", historyEmpty: "لا فحوص محفوظة بعد.",
   signals: {
     https: "الرابط يستخدم HTTPS", no_https: "الرابط بلا HTTPS", ip_host: "المضيف عنوان IP لا نطاق",
-    punycode: "نطاق Punycode قد يخفي حروفًا مشابهة", many_subdomains: "نطاقات فرعية كثيرة",
+    punycode: "نطاق Punycode قد يخفي حروفًا مشابهة", many_subdomains: "نطاقات فرعية كثيرة", unusual_port: "منفذ غير معتاد في الرابط",
     risky_tld: "امتداد نطاق كثير الاستخدام في الاحتيال", shortener: "رابط مختصر يخفي الوجهة",
     brand_lookalike: "اسم علامة معروف داخل نطاق غير رسمي", credentials_in_url: "بيانات دخول داخل الرابط نفسه",
     very_long_url: "رابط طويل جدًا", unparseable: "تعذر فهم بنية الرابط",
@@ -174,7 +174,7 @@ const en: Dict = {
   history: "Saved trust checks", historyEmpty: "No saved checks yet.",
   signals: {
     https: "Link uses HTTPS", no_https: "Link without HTTPS", ip_host: "Host is an IP address, not a domain",
-    punycode: "Punycode domain may hide lookalike letters", many_subdomains: "Many subdomains",
+    punycode: "Punycode domain may hide lookalike letters", many_subdomains: "Many subdomains", unusual_port: "Unusual port in the link",
     risky_tld: "Domain ending often used in fraud", shortener: "Shortened link hides destination",
     brand_lookalike: "Known brand name inside an unofficial domain", credentials_in_url: "Credentials inside the URL itself",
     very_long_url: "Very long URL", unparseable: "URL structure could not be parsed",
@@ -290,24 +290,28 @@ function scanUrlLocal(raw: string): LocalResult {
     // way — danger on its own, even over HTTPS.
     if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":")) { signals.push("ip_host"); score -= 55; }
     if (host.includes("xn--")) { signals.push("punycode"); score -= 30; }
-    if (host.split(".").length > 3) { signals.push("many_subdomains"); score -= 12; }
+    if (host.split(".").length > 3 && !/\d+\.\d+\.\d+\.\d+/.test(host)) { signals.push("many_subdomains"); score -= 12; }
     if (/\.(zip|mov|top|xyz|click|loan|work|gq|tk|ml|cf)$/.test(host)) { signals.push("risky_tld"); score -= 18; }
-    if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].includes(host)) { signals.push("shortener"); score -= 20; }
-    const brand = /(paypal|apple|microsoft|amazon|dhl|google|meta|instagram|whatsapp|sparkasse|volksbank|raiffeisen|postbank|commerzbank|deutsche-?bank|ing-?diba|comdirect|consorsbank|n26|revolut|telekom|vodafone|finanzamt|zoll|polizei|bundesbank|dkb|targobank|santander|hermes|dpd|gls|ups|fedex|netflix|spotify|ebay|kleinanzeigen|immobilienscout)/.test(host);
+    if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].some((d) => host === d || host.endsWith(`.${d}`))) { signals.push("shortener"); score -= 20; }
+    const brand = /(^|[.-])(paypal|apple|microsoft|amazon|dhl|google|meta|instagram|whatsapp|sparkasse|volksbank|raiffeisen|postbank|commerzbank|deutsche-?bank|ing|comdirect|consorsbank|n26|revolut|telekom|vodafone|finanzamt|zoll|polizei|bundesbank|dkb|targobank|santander|hermes|dpd|gls|ups|fedex|netflix|spotify|ebay|kleinanzeigen|immobilienscout)([.-]|$)/.test(host);
     // Official = the registrable domain itself or a true subdomain of it.
     // fake-dhl.de must never match dhl.de; dhl.example.com is not DHL either.
-    const OFFICIAL = ["paypal.com","paypal.de","apple.com","microsoft.com","amazon.com","amazon.de","dhl.com","dhl.de","deutschepost.de","google.com","google.de","meta.com","instagram.com","whatsapp.com","sparkasse.de","postbank.de","commerzbank.de","deutsche-bank.de","ing.de","comdirect.de","consorsbank.de","n26.com","revolut.com","telekom.de","vodafone.de","finanzamt.de","zoll.de","polizei.de","bundesbank.de","dkb.de","targobank.de","santander.de","hermesworld.com","myhermes.de","dpd.com","dpd.de","gls-pakete.de","ups.com","fedex.com","netflix.com","spotify.com","ebay.com","ebay.de","kleinanzeigen.de","immobilienscout24.de"];
-    const registrable = host.split(".").slice(-2).join(".");
+    const OFFICIAL = ["paypal.com","paypal.de","apple.com","microsoft.com","amazon.com","amazon.de","amazon.co.uk","dhl.com","dhl.de","deutschepost.de","google.com","google.de","meta.com","instagram.com","whatsapp.com","sparkasse.de","postbank.de","commerzbank.de","deutsche-bank.de","ing.de","comdirect.de","consorsbank.de","n26.com","revolut.com","telekom.de","vodafone.de","finanzamt.de","bund.de","zoll.de","polizei.de","bundesbank.de","dkb.de","targobank.de","santander.de","hermesworld.com","myhermes.de","dpd.com","dpd.de","gls-pakete.de","ups.com","fedex.com","netflix.com","spotify.com","ebay.com","ebay.de","kleinanzeigen.de","immobilienscout24.de"];
+    const labels = host.split(".");
+    const registrable = /\.(co|com|org|net|ac|gov)\.[a-z]{2}$/.test(host) ? labels.slice(-3).join(".") : labels.slice(-2).join(".");
     const official = OFFICIAL.some((d) => registrable === d || host === d || host.endsWith(`.${d}`))
-      || /^volksbank[a-z-]*\.de$/.test(registrable);
+      || /^(?:volksbank|sparkasse)[a-z-]*\.de$/.test(registrable)
+      || /^dhl\.[a-z]{2}$/.test(registrable);
     if (brand && !official) { signals.push("brand_lookalike"); score -= 55; }
+    const pathBrand = /(^|[/._-])(paypal|apple|microsoft|amazon|dhl|google|sparkasse|postbank|commerzbank|telekom|finanzamt|revolut|netflix|hermes|dpd|ups|fedex)([/._-]|$)/.test(url.pathname.toLowerCase());
+    if (pathBrand && !official && !signals.includes("brand_lookalike")) { signals.push("brand_lookalike"); score -= 55; }
     // Trust-word bait in host or path (login/verify/secure…) on a domain
     // that is not the official one is a classic phishing shape.
     if (!official && /(login|verify|secure|account|update|confirm|support|banking|signin|auth)/.test(host + url.pathname.toLowerCase()) && (brand || host.includes("-"))) {
       if (!signals.includes("brand_lookalike")) signals.push("brand_lookalike");
       score -= 20;
     }
-    if (url.port && url.port !== "443" && url.port !== "80") { signals.push("many_subdomains"); score -= 15; }
+    if (url.port && url.port !== "443" && url.port !== "80") { signals.push("unusual_port"); score -= 15; }
     if (url.username || url.password) { signals.push("credentials_in_url"); score -= 30; }
     if (raw.length > 120) { signals.push("very_long_url"); score -= 8; }
     if (signals.length === 1 && signals[0] === "https") signals.push("no_structural_flags");
@@ -322,7 +326,7 @@ function scanTextLocal(name: string, text: string): LocalResult {
   const lower = text.toLowerCase();
   if (/<script|javascript:|onerror=|onclick=/.test(lower)) { signals.push("script_tag"); score -= 35; }
   if (/(macro|powershell|cmd\.exe|shell\(|eval\(|base64|autoopen|document_open)/.test(lower)) { signals.push("macro_words"); score -= 30; }
-  const urls = text.match(/https?:\/\/[^\s"'<>]+/gi) ?? [];
+  const urls = [...new Set([...(text.match(/https?:\/\/[^\s"'<>]+/gi) ?? []), ...(text.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s"'<>]*)?/gi) ?? [])])];
   if (urls.length) {
     signals.push("urls_found"); score -= Math.min(20, urls.length * 5);
     // Analyse every link inside the text with the same structural scan:

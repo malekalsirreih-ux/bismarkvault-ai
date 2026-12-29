@@ -131,13 +131,6 @@ export function AiConsentGate({ lang }: { lang: string }) {
       return (
         <div className="bv-ai-consent bv-ai-consent-local mt-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
           <span className="font-semibold">{g.active}</span>
-          <button
-            type="button"
-            onClick={() => setAiConsentSession(false)}
-            className="min-h-11 font-bold text-[var(--danger)] underline underline-offset-2"
-          >
-            {g.revoke}
-          </button>
         </div>
       );
     }

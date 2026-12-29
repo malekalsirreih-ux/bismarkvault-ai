@@ -60,15 +60,15 @@ test("4 scanner input is reduced to a real host only", () => {
   assert.match(adv, /function normalizeScanHost\(raw: string\)/);
 });
 
-test("5 subdomain uses organizational SPF DMARC DKIM MX DS and inherited CAA", () => {
+test("5 subdomain: DMARC/DS/CAA inherit, SPF/DKIM/MX exact-host only", () => {
   assert.match(server, /function registrableDomain\(domain: string\)/);
   assert.match(server, /"co\.uk"/);
   assert.match(server, /organizationalDomain = registrableDomain\(domain\)/);
-  assert.match(server, /spfExact \?\? spfOrg/);
+  assert.match(server, /const dkimOwners = \[domain\]/); assert.doesNotMatch(server, /spfExact \?\? spfOrg/);
   assert.match(server, /dmarcExact \?\? dmarcOrg/);
   assert.match(server, /parentDomains\(domain, organizationalDomain\)/);
   assert.match(server, /inherited from \$\{owner\}/);
-  assert.match(server, /scan:v2:/);
+  assert.match(server, /scan:v3:/);
   assert.match(adv, /function localizeEvidence\(evidence: string, lang: AdvLang\)/);
   assert.match(adv, /لا يوجد سجل SPF عند/);
   assert.match(adv, /موروث من/);

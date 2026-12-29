@@ -1745,7 +1745,7 @@ async function runAttackSurfaceScan(domain) {
   const add = (id, status, evidence) => findings.push({ id, status, evidence: evidence.slice(0, 300) });
   const organizationalDomain = registrableDomain(domain);
   const inherited = (owner, evidence) => owner === domain ? evidence : `inherited from ${owner} \xB7 ${evidence}`;
-  const [aRec, , txtRec, orgTxtRec, dmarcRec, orgDmarcRec, mxRec, orgMxRec, dsRec] = await Promise.all([
+  const [aRec, , txtRec, , dmarcRec, orgDmarcRec, mxRec, , dsRec] = await Promise.all([
     doh(domain, "A"),
     doh(domain, "AAAA"),
     doh(domain, "TXT"),
@@ -1782,7 +1782,7 @@ async function runAttackSurfaceScan(domain) {
         } catch {
         }
       }
-      httpsOk = res.status < 500;
+      httpsOk = res.status < 400;
       break;
     }
   }
@@ -1824,7 +1824,7 @@ async function runAttackSurfaceScan(domain) {
   }
   add(
     "cert",
-    ips.length === 0 ? "fail" : certDaysLeft === null ? httpsOk ? "info" : "fail" : certDaysLeft > 30 ? "pass" : certDaysLeft > 7 ? "warn" : "fail",
+    ips.length === 0 || !httpsOk ? "fail" : certDaysLeft === null ? "info" : certDaysLeft > 30 ? "pass" : certDaysLeft > 7 ? "warn" : "fail",
     ips.length === 0 ? "host does not resolve in public DNS, so no certificate can be presented" : certExpiresAt ? `expires ${certExpiresAt.slice(0, 10)} (${certDaysLeft}d)` : httpsOk ? "valid TLS, expiry not in CT log" : "no valid certificate found"
   );
   let redirectStatus = "info";
@@ -1847,7 +1847,7 @@ async function runAttackSurfaceScan(domain) {
   add("httpRedirect", redirectStatus, redirectEvidence);
   const headerCheck = (id, name, ok, warnOk) => {
     if (!headers || !httpsOk) {
-      add(id, "info", "not checked (no HTTPS response)");
+      add(id, ips.length === 0 ? "info" : "fail", "not checked (no HTTPS response)");
       return;
     }
     const v = headers.get(name);
@@ -1882,11 +1882,11 @@ async function runAttackSurfaceScan(domain) {
     (v) => v.length > 0
   );
   headerCheck("permissions", "permissions-policy", (v) => v.length > 0);
-  const spfExact = txtRecords(txtRec.answers).find((t) => t.toLowerCase().startsWith("v=spf1"));
-  const spfOrg = txtRecords(orgTxtRec.answers).find((t) => t.toLowerCase().startsWith("v=spf1"));
-  const spf = spfExact ?? spfOrg;
-  const spfOwner = spfExact ? domain : organizationalDomain;
-  if (!spf) add("spf", "fail", `no SPF record at ${organizationalDomain}`);
+  const spfRecords = txtRecords(txtRec.answers).filter((t) => t.toLowerCase().startsWith("v=spf1"));
+  const spf = spfRecords[0];
+  const spfOwner = domain;
+  if (spfRecords.length > 1) add("spf", "fail", `multiple SPF records at ${domain} (permerror)`);
+  else if (!spf) add("spf", organizationalDomain === domain ? "fail" : "warn", `no SPF record at ${domain}`);
   else if (/(^|\s)-all(\s|$)/.test(spf)) add("spf", "pass", inherited(spfOwner, spf));
   else if (/(^|\s)~all(\s|$)/.test(spf)) add("spf", "warn", inherited(spfOwner, spf));
   else if (/(^|\s)\+all(\s|$)/.test(spf)) add("spf", "fail", inherited(spfOwner, spf));
@@ -1905,10 +1905,10 @@ async function runAttackSurfaceScan(domain) {
     else add("dmarc", "warn", evidence);
   }
   const selectors = ["google", "selector1", "selector2", "default", "k1", "mail", "dkim", "s1", "s2", "s1-ionos", "s2-ionos", "zoho", "protonmail", "protonmail2", "fm1", "mesmtp", "strato", "mailjet", "sendgrid", "ses"];
-  const dkimOwners = organizationalDomain === domain ? [domain] : [domain, organizationalDomain];
+  const dkimOwners = [domain];
   const dkimResults = await Promise.all(dkimOwners.flatMap((owner) => selectors.map(async (sel) => {
     const rec = await doh(`${sel}._domainkey.${owner}`, "TXT");
-    const found = txtRecords(rec.answers).some((t) => /v=dkim1|p=[a-z0-9+/=]{20,}/i.test(t));
+    const found = txtRecords(rec.answers).some((t) => /p=[a-z0-9+/=]{20,}/i.test(t));
     return found ? { sel, owner } : null;
   })));
   const dkimFound = dkimResults.filter((x) => x !== null);
@@ -1917,12 +1917,11 @@ async function runAttackSurfaceScan(domain) {
   add(
     "dkim",
     dkimSelectors.length > 0 ? "pass" : "warn",
-    dkimSelectors.length > 0 ? inherited(dkimInheritedOnly ? organizationalDomain : domain, `selectors: ${dkimSelectors.join(", ")}`) : `no common selector found at ${organizationalDomain} (custom selector possible)`
+    dkimSelectors.length > 0 ? inherited(dkimInheritedOnly ? organizationalDomain : domain, `selectors: ${dkimSelectors.join(", ")}`) : `no common selector found at ${domain} (custom selector possible)`
   );
   const mxExact = mxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
-  const mxOrg = orgMxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
-  const mx = mxExact.length > 0 ? mxExact : mxOrg;
-  add("mx", "info", mx.length > 0 ? inherited(mxExact.length > 0 ? domain : organizationalDomain, mx.slice(0, 3).join(" \xB7 ")) : `no MX record at ${organizationalDomain} (domain may not receive mail)`);
+  const mx = mxExact;
+  add("mx", "info", mx.length > 0 ? mx.slice(0, 3).join(" \xB7 ") : `no MX record at ${domain} (domain may not receive mail)`);
   let caa = [];
   let caaOwner = organizationalDomain;
   for (const owner of parentDomains(domain, organizationalDomain)) {
@@ -1949,7 +1948,7 @@ async function runAttackSurfaceScan(domain) {
   let possible = 0;
   for (const f of findings) {
     const w = SCAN_WEIGHTS[f.id];
-    if (w === 0 || f.status === "info") continue;
+    if (w === 0) continue;
     possible += w;
     earned += f.status === "pass" ? w : f.status === "warn" ? w / 2 : 0;
   }
@@ -2297,17 +2296,21 @@ var OFFICIAL_BRAND_DOMAINS = {
 function brandImpersonationHost(host) {
   const h = host.toLowerCase();
   const registrable = registrableDomain(h);
-  for (const [brand, domains] of Object.entries(OFFICIAL_BRAND_DOMAINS)) {
-    if (!h.includes(brand)) continue;
-    const official = domains.some((d) => registrable === d || h === d || h.endsWith(`.${d}`));
-    if (!official) return brand;
+  const officialAny = Object.values(OFFICIAL_BRAND_DOMAINS).flat().some((d) => registrable === d || h === d || h.endsWith(`.${d}`));
+  if (officialAny) return null;
+  if (/^(?:volksbank|sparkasse)[a-z-]*\.de$/.test(registrable)) return null;
+  if (/^dhl\.[a-z]{2}$/.test(registrable)) return null;
+  for (const brand of Object.keys(OFFICIAL_BRAND_DOMAINS)) {
+    if (new RegExp(`(^|[.-])${brand}([.-]|$)`).test(h)) return brand;
   }
-  if (h.includes("volksbank") && !/^volksbank[a-z-]*\.de$/.test(registrable) && !registrable.endsWith(".volksbank.de")) return "volksbank";
+  if (/(^|[.-])volksbank([.-]|$)/.test(h)) return "volksbank";
   return null;
 }
 function isOfficialBrandHost(brand, host) {
   const h = host.toLowerCase();
   const registrable = registrableDomain(h);
+  if (brand === "dhl" && /^dhl\.[a-z]{2}$/.test(registrable)) return true;
+  if ((brand === "sparkasse" || brand === "volksbank") && new RegExp(`^${brand}[a-z-]*\\.de$`).test(registrable)) return true;
   return (OFFICIAL_BRAND_DOMAINS[brand] ?? []).some((d) => registrable === d || h === d || h.endsWith(`.${d}`));
 }
 function claimedBrandMismatch(text2, host) {
@@ -2331,11 +2334,11 @@ function trustSignals(kind, input) {
     if (url) {
       add(url.protocol === "https:" ? "https" : "no_https", url.protocol === "https:" ? 10 : -25, url.protocol === "https:" ? "good" : "bad");
       const host = url.hostname;
-      if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) add("ip_host", -30, "bad");
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":")) add("ip_host", -30, "bad");
       if (host.includes("xn--")) add("punycode", -25, "bad");
       if (host.split(".").length > 3) add("many_subdomains", -12, "warn");
       if (/\.(zip|mov|top|xyz|click|loan|work|gq|tk|ml|cf)$/.test(host)) add("risky_tld", -18, "warn");
-      if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].includes(host)) add("shortener", -20, "warn");
+      if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].some((d) => host === d || host.endsWith(`.${d}`))) add("shortener", -20, "warn");
       if (brandImpersonationHost(host)) add("brand_lookalike", -55, "bad");
       if (url.username || url.password) add("credentials_in_url", -30, "bad");
       if (input.length > 120) add("very_long_url", -8, "warn");
@@ -2980,7 +2983,10 @@ ${args.text}
       }).filter(Boolean);
       let floor = 0;
       let impersonated = "";
+      if (/https?:\/\/[^\s/@]+@/.test(args.text)) floor = Math.max(floor, 70);
       for (const host of hosts) {
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) floor = Math.max(floor, 75);
+        if (["bit.ly", "tinyurl.com", "t.co", "rb.gy", "cutt.ly"].some((d) => host === d || host.endsWith(`.${d}`))) floor = Math.max(floor, 40);
         const brand = brandImpersonationHost(host) ?? claimedBrandMismatch(args.text, host);
         if (brand) {
           impersonated = brand;
@@ -3941,7 +3947,7 @@ ${args.evidence}
         throw new Error("\u0623\u062F\u062E\u0644 \u0646\u0637\u0627\u0642\u064B\u0627 \u0635\u062D\u064A\u062D\u064B\u0627 \u062A\u0645\u0644\u0643\u0647\u060C \u0645\u062B\u0644 example.com. / Enter a valid domain you own, e.g. example.com.");
       }
       const db2 = ctx.db();
-      const key = `scan:v2:${domain}`;
+      const key = `scan:v3:${domain}`;
       if (!args.refresh) {
         const rows = await db2.select().from(weatherCache).where(eq(weatherCache.cacheKey, key));
         const row = rows[0];

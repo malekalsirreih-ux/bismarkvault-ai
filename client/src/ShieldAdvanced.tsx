@@ -1053,13 +1053,13 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
           <input
             {...FIELDS.scanAttackSurface.domain}
             type="text" inputMode="url" value={domain}
-            onChange={(e) => setDomain(e.target.value)}
+            onChange={(e) => { setDomain(e.target.value); setScanResult(null); setScanError(""); }} onKeyDown={(e) => { if (e.key === "Enter") submitScan(false); }}
             placeholder={t.scanPlaceholder} aria-label={t.scanTitle}
             autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} dir="ltr"
             className="w-full rounded-full border border-[var(--border)] bg-[var(--surface2)] px-4 py-2.5 text-base text-[var(--text)]"
           />
           <label className="flex cursor-pointer items-start gap-2.5 text-sm font-semibold">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+            <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (!e.target.checked) setScanResult(null); }}
               aria-label={t.consent} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]" />
             {t.consent}
           </label>
@@ -1070,10 +1070,10 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
             </button>
           </div>
           <p className="text-xs leading-relaxed text-[var(--dim)]">{t.scanNote}</p>
-          {scanError && <p className="text-sm font-semibold text-[var(--danger)]">{scanError}</p>}
+          {scanError && <p role="alert" className="text-sm font-semibold text-[var(--danger)]">{scanError}</p>}
         </div>
         {scanResult && (
-          <div className="mt-5">
+          <div className="mt-5" aria-live="polite">
             <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-[var(--surface2)] p-4">
               <div className="relative h-20 w-20 shrink-0" role="img" aria-label={`${t.scoreLabel}: ${scanResult.score}`}>
                 <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">

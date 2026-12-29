@@ -4642,3 +4642,16 @@ html, body, .bv-main { overflow-anchor: none; }
   .bv-topbar .bv-lang button > span:last-child { display: none !important; }
   .bv-topbar .bv-syria-flag { width: 1.65em; height: 1.1em; }
 }
+.bv-topbar .bv-nav-icon { display: inline-flex !important; }
+.bv-drawer-icon { display: inline-flex !important; }
+.bv-footer-brand { display: flex; align-items: center; gap: 7px; }
+.bv-footer-brand img { object-fit: contain; }
+.bv-hero-doc img, .bv-app.bv-anime .bv-hero-doc img { border-radius: 8px !important; }
+@media (max-width: 640px) {
+  .bv-hero-chip-c { bottom: 0 !important; }
+  .bv-brand .bv-wordmark { display: inline !important; }
+}
+@media (max-width: 380px) {
+  .bv-brand .bv-wordmark { display: inline !important; font-size: .82rem; }
+  .bv-topbar .bv-lang button { min-width: 29px !important; width: 29px; }
+}

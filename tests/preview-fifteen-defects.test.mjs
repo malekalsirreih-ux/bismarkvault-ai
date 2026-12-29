@@ -133,3 +133,13 @@ test("weather loading uses saved city, skeleton and previous data", () => {
   assert.doesNotMatch(dashboard, /weatherQuery\.isPending && \(\s*<p[^>]*>\{DASH\.en\.locating\}/);
   assert.match(dashboard, /Weather · \$\{loc\.city/);
 });
+
+test("brand matching is segment-based and scanner scoring cannot inflate", async () => {
+  const phase4 = await read("client/src/Phase4.tsx");
+  assert.match(server, /tracking\.dhl\.de is not "ing"/);
+  assert.match(server, /officialAny/);
+  assert.match(phase4, /\(\^\|\[.-\]\)\(paypal\|apple/);
+  assert.match(server, /fixed denominator: info earns 0/);
+  assert.match(server, /httpsOk = res\.status < 400/);
+  assert.match(css, /\.bv-topbar \.bv-nav-icon \{ display: inline-flex !important/);
+});

@@ -6327,7 +6327,7 @@ export function App() {
               </address>
             </div>
             <div className="bv-footer-col">
-              <p className="bv-footer-head" dir="ltr">{"BismarkVault "}<span className="bv-wordmark-ai text-[var(--accent)]">AI</span></p>
+              <p className="bv-footer-head bv-footer-brand" dir="ltr"><img src={bismarkVaultLogo} alt="" width={20} height={30} />{"BismarkVault "}<span className="bv-wordmark-ai text-[var(--accent)]">AI</span></p>
               <p>{t.tagline}</p>
               <p>{t.freeBadge}</p>
               <p>Malek Alsirreih, Mettmann</p>
