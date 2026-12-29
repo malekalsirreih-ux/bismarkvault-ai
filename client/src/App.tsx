@@ -2819,9 +2819,20 @@ function normalizeAmountToken(raw: string): string {
   if (!/^\d+$/.test(intPart)) return raw;
   return `${groupThousands(intPart)},${frac}`;
 }
+function groupIbanToken(raw: string): string {
+  const compact = raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  if (compact.length < 15 || compact.length > 34) return raw;
+  return compact.replace(/(.{4})/g, "$1 ").trim();
+}
 function normalizeDisplayText(value: string, lang: Lang): string {
   if (!value) return value;
   let out = value.replace(/\u00a0/g, " ");
+  // IBANs always grouped in fours, whether the model returned them
+  // compact, hyphenated, lower-case or irregularly spaced.
+  out = out.replace(/\b[A-Za-z]{2}\d{2}(?:[\s-]?[A-Za-z0-9]{4}){2,7}(?:[\s-]?[A-Za-z0-9]{1,3})?\b/g,
+    (m) => groupIbanToken(m));
+  // Arabic-Indic digits in narrative percents/dates read as Western digits.
+  out = out.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660));
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Monat|per\s+month|al\s+mes|par\s+mois|ayda|كل\s+شهر|شهريًا)/gi, `$1% ${PER_MONTH_TEXT[lang]}`);
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Jahr|per\s+year|al\s+año|par\s+an|yılda|سنويًا)/gi, `$1% ${PER_YEAR_TEXT[lang]}`);
   out = out.replace(/€\s*(\d[\d.,]*)/g, "$1 €");
@@ -2829,16 +2840,25 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/\b(?:EUR|يورو)\s*(\d[\d.,]*)/g, "$1 €");
   // One amount shape everywhere: 1.234,56 € (also 450,00 €).
   out = out.replace(/(\d[\d.,]*\d|\d)\s*€/g, (_m, n: string) => `${normalizeAmountToken(n)} €`);
-  out = out.replace(/(\d+(?:[.,]\d+)?)\s*٪/g, "$1%");
-  out = out.replace(/%\s*(\d+(?:[.,]\d+)?)/g, "$1%");
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*(?:٪|percent|per\s*cent|prozent|por\s*ciento|pour\s*cent|yüzde|بالمئة|بالمائة)/gi, "$1%");
+  out = out.replace(/(?:٪|%)\s*(\d+(?:[.,]\d+)?)/g, "$1%");
   out = out.replace(/(\d+(?:[.,]\d+)?)\s+%/g, "$1%");
+  out = out.replace(/(\d+),(\d+)%/g, "$1.$2%");
   // Dates: one shape DD.MM.YYYY (ISO, slashes, month names in six languages).
-  out = out.replace(/\b(20\d{2})-(\d{2})-(\d{2})\b/g, "$3.$2.$1");
-  out = out.replace(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/g, (_m, d: string, mo: string, y: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.${y}`);
+  out = out.replace(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/g,
+    (_m, y: string, mo: string, d: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.${y}`);
+  out = out.replace(/\b(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2}|\d{2})\b/g,
+    (_m, d: string, mo: string, y: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.${y.length === 2 ? `20${y}` : y}`);
+  out = out.replace(/\b(\d{1,2})\.(\d{1,2})\.(\d{2})\b/g,
+    (_m, d: string, mo: string, y: string) => `${d.padStart(2, "0")}.${mo.padStart(2, "0")}.20${y}`);
   const monthAlt = Object.keys(MONTH_NAMES).sort((a, b) => b.length - a.length).join("|");
   out = out.replace(new RegExp(`\\b(\\d{1,2})\\.?\\s+(?:de\\s+)?(${monthAlt})\\s+(?:de\\s+)?(20\\d{2})\\b`, "gi"),
     (_m, d: string, mon: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
   out = out.replace(new RegExp(`\\b(${monthAlt})\\s+(\\d{1,2}),?\\s+(20\\d{2})\\b`, "gi"),
+    (_m, mon: string, d: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
+  out = out.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${monthAlt})\\.?\\s+(20\\d{2})\\b`, "gi"),
+    (_m, d: string, mon: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
+  out = out.replace(new RegExp(`\\b(${monthAlt})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d{2})\\b`, "gi"),
     (_m, mon: string, d: string, y: string) => `${d.padStart(2, "0")}.${String(MONTH_NAMES[mon.toLocaleLowerCase()] ?? 0).padStart(2, "0")}.${y}`);
   out = out.replace(/\b(\d)\.(\d{2})\.(20\d{2})\b/g, "0$1.$2.$3");
   out = out.replace(/\b(\d{2})\.(\d)\.(20\d{2})\b/g, "$1.0$2.$3");
@@ -2867,12 +2887,16 @@ function normalizeMoneyAmount(value: string, lang: Lang): string {
    LTR-isolated, and an IBAN never breaks across lines. */
 function renderIsolatedText(value: string, lang: Lang) {
   const normalized = normalizeDisplayText(value, lang);
-  const parts = normalized.split(/(„[^“]*“|"[^"\n]*"|\b[A-Z]{2}\d{2}(?:[ \u00a0]\d{4}){2,7}(?:[ \u00a0]\d{1,3})?\b)/g);
+  const parts = normalized.split(/(„[^“]*“|"[^"\n]*"|\b[A-Z]{2}\d{2}(?:[ \u00a0]\d{4}){2,7}(?:[ \u00a0]\d{1,3})?\b|\d+(?:\.\d+)?%|\b\d{2}\.\d{2}\.20\d{2}\b)/g);
   return parts.map((part, i) => {
     if (!part) return null;
     const isIban = /^[A-Z]{2}\d{2}/.test(part);
     const isQuote = part.startsWith("„") || part.startsWith('"');
+    const isPercent = /^\d+(?:\.\d+)?%$/.test(part);
+    const isDate = /^\d{2}\.\d{2}\.20\d{2}$/.test(part);
     if (isIban) return <span key={i} dir="ltr" className="bv-iban">{part.replace(/ /g, "\u00a0")}</span>;
+    if (isPercent) return <span key={i} dir="ltr" className="bv-percent">{part}</span>;
+    if (isDate) return <span key={i} dir="ltr" className="bv-date">{part}</span>;
     if (isQuote) return <bdi key={i} dir="ltr" className="bv-german-quote">{part}</bdi>;
     return <span key={i}>{part}</span>;
   });
@@ -3062,6 +3086,21 @@ function ratedKey(current: { id: number | null; title: string; sourceText: strin
   return `bv-rated:h${h.toString(36)}`;
 }
 
+function ModeToggle({ lang, animeMode, setAnimeMode }: { lang: Lang; animeMode: boolean; setAnimeMode: (v: boolean) => void }) {
+  return (
+    <div className="bv-mode-toggle" role="group" aria-label={ANIME_TEXT[lang].label}>
+      <span className="bv-mode-label">{ANIME_TEXT[lang].label}</span>
+      <button type="button" aria-pressed={!animeMode} className={!animeMode ? "is-active" : ""} onClick={() => setAnimeMode(false)}>{ANIME_TEXT[lang].formal}</button>
+      <button type="button" aria-pressed={animeMode} className={animeMode ? "is-active" : ""} onClick={() => setAnimeMode(true)}>{ANIME_TEXT[lang].anime}</button>
+    </div>
+  );
+}
+
+const SHIELD_LOADING: Record<Lang, string> = {
+  ar: "جارٍ تحميل الدرع…", en: "Loading the Shield…", de: "Schild wird geladen…",
+  es: "Cargando el escudo…", fr: "Chargement du bouclier…", tr: "Kalkan yükleniyor…",
+};
+
 export function App() {
   const queryClient = useQueryClient();
   // Vault access is enforced server-side; the flag arrives with the list.
@@ -3159,6 +3198,10 @@ export function App() {
     }
   }
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => { void import("./Shield"); }, 600);
+    return () => window.clearTimeout(id);
+  }, []);
   // Glass top bar condenses into an icon rail once the reader scrolls.
   const [barCompact, setBarCompact] = useState(false);
   useEffect(() => {
@@ -3730,7 +3773,15 @@ export function App() {
       return;
     }
     const previousConversation = [
-      ...(currentDetail.data?.analysis?.followups ?? []).map((f) => ({ question: f.question, answer: f.answer, sourceQuote: null })),
+      ...(currentDetail.data?.analysis?.followups ?? []).map((f) => {
+        // Saved follow-ups append the verified quote to the answer text;
+        // split it back out so the archive shows the full answer and the
+        // full source quote, never a truncated or quote-less copy.
+        const match = f.answer.match(/\n\nSource: “([\s\S]+)”\s*$/);
+        return match
+          ? { question: f.question, answer: f.answer.slice(0, match.index).trimEnd(), sourceQuote: match[1] ?? null }
+          : { question: f.question, answer: f.answer, sourceQuote: null };
+      }),
       ...assistantMessages,
     ];
     if (current && previousConversation.length > 0) {
@@ -3895,6 +3946,9 @@ export function App() {
                 aria-label={label}
                 aria-pressed={view === v}
                 onClick={() => (v === "analyze" ? goAnalyze() : setView(v))}
+                onMouseEnter={() => { if (v === "shield") void import("./Shield"); }}
+                onFocus={() => { if (v === "shield") void import("./Shield"); }}
+                onTouchStart={() => { if (v === "shield") void import("./Shield"); }}
                 className={`bv-nav-link${view === v ? " is-active" : ""}`}
               >
                 <NavIcon size={17} aria-hidden className="bv-nav-icon" />
@@ -3957,11 +4011,7 @@ export function App() {
         {view === "analyze" && (
           <>
             <NewsTicker />
-            <div className="bv-mode-toggle" role="group" aria-label={ANIME_TEXT[lang].label}>
-              <span className="bv-mode-label">{ANIME_TEXT[lang].label}</span>
-              <button type="button" aria-pressed={!animeMode} className={!animeMode ? "is-active" : ""} onClick={() => setAnimeMode(false)}>{ANIME_TEXT[lang].formal}</button>
-              <button type="button" aria-pressed={animeMode} className={animeMode ? "is-active" : ""} onClick={() => setAnimeMode(true)}>{ANIME_TEXT[lang].anime}</button>
-            </div>
+            <ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} />
             <section data-guide="hero" aria-label={t.heroTitle} className="bv-hero bv-scene">
               {animeMode ? (
                 <picture className="bv-storm-dragon" aria-hidden>
@@ -4484,9 +4534,17 @@ export function App() {
                       <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{ASSISTANT_ARCHIVE_TEXT[lang].note}</p>
                       <div className="mt-3 space-y-3">
                         {archivedAssistantMessages.map((m, i) => (
-                          <div key={`${m.question}-${i}`}>
+                          <div key={`${m.question}-${i}`} className="bv-archive-message">
                             <p className="bv-assistant-q rounded-lg bg-[var(--accent-soft)] p-3 text-sm font-semibold"><bdi>{m.question}</bdi></p>
                             <p className="bv-assistant-a mt-1.5 whitespace-pre-wrap p-1 text-sm leading-relaxed"><bdi>{renderIsolatedText(m.answer, lang)}</bdi></p>
+                            {m.sourceQuote ? (
+                              <blockquote className="bv-archive-source mt-2 rounded-lg border-s-4 border-[var(--accent)] bg-[var(--bg)] p-3 text-sm leading-relaxed">
+                                <span className="mb-1 block text-xs font-bold text-[var(--dim)]">{ASSISTANT_TEXT[lang].source}</span>
+                                <bdi dir="ltr" className="bv-german-quote">{`“${m.sourceQuote}”`}</bdi>
+                              </blockquote>
+                            ) : (
+                              <p className="mt-2 text-xs font-semibold text-[var(--warn)]">{ASSISTANT_TEXT[lang].noSource}</p>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -4834,7 +4892,8 @@ export function App() {
         )}
 
         {view === "tools" && (
-          <section className="py-6" aria-label={t.toolsTitle}>
+          <section className="bv-tools-page py-6" aria-label={t.toolsTitle}>
+            <ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} />
             <h2 className="flex items-center gap-2 text-2xl font-bold">
               <Wrench size={24} color="var(--accent)" aria-hidden /> {t.toolsTitle}
             </h2>
@@ -5027,15 +5086,15 @@ export function App() {
                   >
                     <BellRing size={17} aria-hidden /> {t.triage[expResult.triage]}
                   </p>
-                  <p className="mt-3 whitespace-pre-wrap text-lg leading-relaxed">{expResult.simpleSummary}</p>
+                  <p className="mt-3 whitespace-pre-wrap text-lg leading-relaxed"><bdi>{renderIsolatedText(expResult.simpleSummary, lang)}</bdi></p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="rounded-lg border border-[var(--border)] p-3">
                       <p className="text-sm font-bold text-[var(--accent)]">{t.whoFrom}</p>
-                      <p className="mt-1 leading-relaxed">{expResult.whoFrom}</p>
+                      <p className="mt-1 leading-relaxed"><bdi>{renderIsolatedText(expResult.whoFrom, lang)}</bdi></p>
                     </div>
                     <div className="rounded-lg border border-[var(--border)] p-3">
                       <p className="text-sm font-bold text-[var(--accent)]">{t.whatTheyWant}</p>
-                      <p className="mt-1 leading-relaxed">{expResult.whatTheyWant}</p>
+                      <p className="mt-1 leading-relaxed"><bdi>{renderIsolatedText(expResult.whatTheyWant, lang)}</bdi></p>
                     </div>
                     {expResult.amountDue && (
                       <div className="rounded-lg border border-[var(--border)] p-3">
@@ -5050,11 +5109,11 @@ export function App() {
                           <bdi>{deadlineChipText(t, lang, expResult.deadline)}</bdi>
                         </p>
                       )}
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{expResult.deadlineDetail}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(expResult.deadlineDetail, lang)}</bdi></p>
                     </div>
                   </div>
                   <h4 className="mt-4 font-bold text-[var(--warn)]">{t.consequences}</h4>
-                  <p className="mt-1 whitespace-pre-wrap leading-relaxed text-[var(--dim)]">{expResult.consequences}</p>
+                  <p className="mt-1 whitespace-pre-wrap leading-relaxed text-[var(--dim)]"><bdi>{renderIsolatedText(expResult.consequences, lang)}</bdi></p>
                   <h4 className="mt-4 font-bold text-[var(--accent)]">{t.stepsLabel}</h4>
                   <ol className="mt-2 space-y-2">
                     {expResult.steps.map((s, i) => (
@@ -5150,7 +5209,7 @@ export function App() {
                   >
                     {t.compareVerdicts[cmpResult.verdict]}
                   </p>
-                  <p className="mt-3 whitespace-pre-wrap leading-relaxed">{cmpResult.summary}</p>
+                  <p className="mt-3 whitespace-pre-wrap leading-relaxed"><bdi>{renderIsolatedText(cmpResult.summary, lang)}</bdi></p>
                   {cmpResult.changes.length > 0 && (
                     <>
                       <h4 className="mt-4 font-bold text-[var(--accent)]">{t.changes}</h4>
@@ -5210,7 +5269,7 @@ export function App() {
                     </>
                   )}
                   <h4 className="mt-4 font-bold text-[var(--accent)]">{t.recommendation}</h4>
-                  <p className="mt-1 whitespace-pre-wrap leading-relaxed">{cmpResult.recommendation}</p>
+                  <p className="mt-1 whitespace-pre-wrap leading-relaxed"><bdi>{renderIsolatedText(cmpResult.recommendation, lang)}</bdi></p>
                 </div>
               )}
             </section>
@@ -5334,7 +5393,7 @@ export function App() {
                   ) : (
                     <>
                       {subsResult.summary && (
-                        <p className="whitespace-pre-wrap leading-relaxed">{subsResult.summary}</p>
+                        <p className="whitespace-pre-wrap leading-relaxed"><bdi>{renderIsolatedText(subsResult.summary, lang)}</bdi></p>
                       )}
                       {subsResult.totalMonthly && (
                         <p className="mt-3 rounded-lg border border-[var(--accent)] p-3 text-center">
@@ -5390,7 +5449,20 @@ export function App() {
 
         {view === "control" && <Suspense fallback={null}><ControlCenter lang={lang} onNavigate={setView} /></Suspense>}
 
-        {view === "shield" && <Suspense fallback={null}><Shield lang={lang} /></Suspense>}
+        {view === "shield" && (
+          <>
+            <ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} />
+            <Suspense fallback={(
+              <section className="bv-shield-loading" aria-busy="true" aria-live="polite">
+                <ShieldCheck size={34} color="var(--accent)" aria-hidden />
+                <p>{SHIELD_LOADING[lang]}</p>
+                <span className="bv-shield-loading-bar" aria-hidden />
+              </section>
+            )}>
+              <Shield lang={lang} />
+            </Suspense>
+          </>
+        )}
 
         {view === "money" && <Suspense fallback={null}><Money lang={lang} onNavigate={setView} /></Suspense>}
 
@@ -5405,7 +5477,8 @@ export function App() {
         {view === "trust" && <Suspense fallback={null}><TrustNetwork lang={lang} onNavigate={setView} /></Suspense>}
 
         {view === "history" && (
-          <section data-guide="vault" className="py-6" aria-label={t.historyTitle}>
+          <section data-guide="vault" className="bv-vault-page py-6" aria-label={t.historyTitle}>
+            <ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} />
             <Dashboard lang={lang} deadlines={deadlines} />
             <h2 className="flex items-center gap-2 text-2xl font-bold">
               <History size={24} color="var(--accent)" aria-hidden /> {t.historyTitle}
@@ -6304,9 +6377,9 @@ function ResultView({
                     </div>
                   </div>
                   <p className="mt-3 text-sm font-bold text-[var(--accent)]">{t.plainMeaning}</p>
-                  <p className="mt-0.5 text-sm leading-relaxed">{xray.data.plainMeaning}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed"><bdi>{renderIsolatedText(xray.data.plainMeaning, lang)}</bdi></p>
                   <p className="mt-3 text-sm font-bold text-[var(--danger)]">{t.worstCase}</p>
-                  <p className="mt-0.5 text-sm leading-relaxed">{xray.data.worstCase}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed"><bdi>{renderIsolatedText(xray.data.worstCase, lang)}</bdi></p>
                   {xray.data.redFlags.length > 0 && (
                     <ul className="mt-2.5 space-y-1">
                       {xray.data.redFlags.map((f, fi) => (
@@ -6338,7 +6411,7 @@ function ResultView({
                     {clauseCopied ? t.copied : t.copyClause}
                   </button>
                   <p className="mt-3 text-sm font-bold text-[var(--accent)]">{t.proposalNote}</p>
-                  <p className="mt-0.5 text-sm leading-relaxed">{xray.data.proposalNote}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed"><bdi>{renderIsolatedText(xray.data.proposalNote, lang)}</bdi></p>
                 </div>
               )}
             </li>
@@ -6682,7 +6755,7 @@ function CouncilPanel({
                           </div>
                           <span dir="ltr" className="bv-percent text-xs font-bold tabular-nums">{Math.round(m.concern)}%</span>
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed">{m.verdict}</p>
+                        <p className="mt-2 text-sm leading-relaxed"><bdi>{renderIsolatedText(m.verdict, lang)}</bdi></p>
                         {m.evidence.length > 0 && (
                           <div className="mt-2 space-y-1.5">
                             <p className="text-xs font-bold text-[var(--dim)]">{t.evidence}</p>
@@ -6730,7 +6803,7 @@ function CouncilPanel({
                     </div>
                     <span dir="ltr" className="bv-percent text-sm font-bold tabular-nums">{Math.round(council.chief.confidence)}%</span>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed">{council.chief.reasoning}</p>
+                  <p className="mt-3 text-sm leading-relaxed"><bdi>{renderIsolatedText(council.chief.reasoning, lang)}</bdi></p>
                   <p className="mt-4 font-bold text-[var(--accent)]">{t.topMoves}</p>
                   <ol className="mt-2 space-y-2">
                     {council.chief.topMoves.map((move, i) => (
@@ -6745,7 +6818,7 @@ function CouncilPanel({
                   <p className="mt-4 flex items-center gap-2 font-bold text-[var(--danger)]">
                     <Swords size={16} aria-hidden /> {t.redTeamAnswer}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed">{council.chief.redTeamAnswer}</p>
+                  <p className="mt-1 text-sm leading-relaxed"><bdi>{renderIsolatedText(council.chief.redTeamAnswer, lang)}</bdi></p>
                 </article>
               </>
             )}

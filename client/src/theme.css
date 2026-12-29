@@ -4490,3 +4490,41 @@ html { scroll-padding-top:84px !important; }
   background:transparent !important; color:var(--text) !important;
   border:1px solid var(--border) !important;
 }
+
+/* Preview repair batch 2026-12-29: mode toggle everywhere, wider Vault,
+   non-empty Shield loading, full assistant archive, unclipped Shield label. */
+.bv-mode-toggle { margin-inline: auto; }
+.bv-tools-page > .bv-mode-toggle,
+.bv-vault-page > .bv-mode-toggle { margin-bottom: 18px; }
+main:has(.bv-vault-page) { max-width: 1440px; }
+.bv-vault-page { width: 100%; max-width: 1440px; margin-inline: auto; }
+.bv-vault-page .bv-dashboard { width: 100%; max-width: none; }
+.bv-shield-loading {
+  min-height: 420px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; text-align: center;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); padding: 32px;
+}
+.bv-shield-loading-bar {
+  width: min(320px, 80%); height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--accent), var(--accent-soft));
+}
+.bv-app.bv-anime .bv-shield-loading { background: #10131c; color: #f5ead0; border-color: rgba(212,160,23,.45); }
+.bv-assistant-archive, .bv-archive-message, .bv-archive-source {
+  max-height: none !important; overflow: visible !important;
+}
+.bv-assistant-archive .bv-assistant-a, .bv-archive-source {
+  white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75;
+}
+.bv-percent, .bv-date { unicode-bidi: isolate; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bv-topbar .bv-nav { overflow: visible; }
+.bv-topbar .bv-nav-link { flex: 0 0 auto; min-width: max-content; }
+.bv-topbar .bv-nav-link svg { flex: 0 0 auto; }
+.bv-topbar .bv-nav-label {
+  max-width: none !important; overflow: visible !important;
+  text-overflow: clip !important; white-space: nowrap;
+}
+@media (min-width: 1440px) and (max-width: 1679px) {
+  .bv-topbar .bv-nav-link svg { display: none; }
+  .bv-topbar .bv-nav-link { padding-inline: 7px; }
+}

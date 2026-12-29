@@ -298,7 +298,7 @@ const IBAN_TEXT: Record<string, string> = {
 };
 function findIbans(sourceText: string): { compact: string; grouped: string; line: string }[] {
   const found = new Map<string, { compact: string; grouped: string; line: string }>();
-  const re = /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b/g;
+  const re = /\b[A-Za-z]{2}\d{2}(?:[\s\u00a0-]?[A-Za-z0-9]{4}){2,7}(?:[\s\u00a0-]?[A-Za-z0-9]{1,3})?\b/g;
   for (const rawLine of sourceText.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
@@ -325,10 +325,33 @@ function guardIbanExtraction(result: AnalysisResult, sourceText: string, languag
   const financialFindings = [...result.financialFindings];
   const detail = IBAN_TEXT[language] ?? IBAN_TEXT["en"]!;
   for (const iban of ibans) {
-    if (!keyFacts.some((f) => compactOf(f.value).includes(iban.compact))) {
+    // Normalize any model-returned copy to grouped form and restore the
+    // verbatim source line, so re-analysis cannot drop or unspace it.
+    let factFound = false;
+    for (let i = 0; i < keyFacts.length; i++) {
+      const f = keyFacts[i]!;
+      if (compactOf(f.value).includes(iban.compact)) {
+        factFound = true;
+        keyFacts[i] = { ...f, label: "IBAN", value: iban.grouped, sourceQuote: f.sourceQuote ?? iban.line };
+      }
+    }
+    if (!factFound) {
       keyFacts.push({ label: "IBAN", value: iban.grouped, kind: "reference", sourceQuote: iban.line });
     }
-    if (!financialFindings.some((f) => compactOf(`${f.title} ${f.detail} ${f.amount ?? ""}`).includes(iban.compact))) {
+    let financeFound = false;
+    for (let i = 0; i < financialFindings.length; i++) {
+      const f = financialFindings[i]!;
+      if (compactOf(`${f.title} ${f.detail} ${f.amount ?? ""}`).includes(iban.compact)) {
+        financeFound = true;
+        financialFindings[i] = {
+          ...f,
+          title: "IBAN",
+          detail: f.detail.includes(iban.grouped) ? f.detail : `${detail} ${iban.grouped}`,
+          sourceQuote: f.sourceQuote ?? iban.line,
+        };
+      }
+    }
+    if (!financeFound) {
       financialFindings.push({ title: "IBAN", detail: `${detail} ${iban.grouped}`, amount: null, sourceQuote: iban.line });
     }
   }
