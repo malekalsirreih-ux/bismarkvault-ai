@@ -36,8 +36,8 @@ test("assistant archive shows full answer and full source quote", () => {
 test("percent and narrative dates unified and isolated", () => {
   assert.match(app, /percent\|per\\s\*cent\|prozent/);
   assert.match(app, /\\u0660-\\u0669/);
-  assert.match(app, /className="bv-percent"/);
-  assert.match(app, /className="bv-date"/);
+  assert.doesNotMatch(app, /className="bv-percent">\{part\}/);
+  assert.doesNotMatch(app, /className="bv-date"/);
   assert.match(app, /renderIsolatedText\(xray\.data\.plainMeaning, lang\)/);
   assert.match(app, /renderIsolatedText\(council\.chief\.reasoning, lang\)/);
   assert.match(css, /\.bv-percent, \.bv-date \{ unicode-bidi: isolate;/);

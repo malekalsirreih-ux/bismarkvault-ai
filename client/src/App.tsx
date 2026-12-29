@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ChangeEvent 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "./runtime-client";
 import {
-ShieldCheck, FileText, Scale, Wallet, ListChecks, History, Info, Sparkles,
+ShieldCheck, FileText, Scale, Wallet, ListChecks, History, Vault, Info, Sparkles,
 Upload, Camera, Trash2, Search, Download, Copy, Send, X, AlertTriangle,
 CalendarClock, Landmark, Gauge, MessageCircleQuestion, FlaskConical, Check,
 FileUp, BellRing, Mail, CalendarPlus, Clock, RotateCcw, ShieldAlert,
@@ -286,7 +286,7 @@ function ProofExample({ lang, onUse }: { lang: Lang; onUse: () => void }) {
             ) : (
               <>
                 <strong>{active[0]}</strong>
-                <p>{active[1]}</p>
+                <p><bdi>{normalizeDisplayText(active[1], lang)}</bdi></p>
                 <blockquote dir="ltr">“{PROOF_LINES[(selected ?? 0) + 1]}”</blockquote>
                 <p className="bv-proof-confidence"><Check size={16} aria-hidden /> {active[2]}</p>
               </>
@@ -485,7 +485,7 @@ const T = {
     charOne: "حرف", charOther: "أحرف", uploadTxt: "رفع ملف نصي", uploadImg: "رفع صورة مستند", cameraDoc: "صوّر ورقة أو ملفًا بالكاميرا", retakePhoto: "إعادة التصوير",
     removeImg: "إزالة الصورة", sample: "جرّب نموذجًا جاهزًا",
     samples: { invoice: "فاتورة برسوم تأخير", contract: "عقد ببنود خطرة", letter: "خطاب رسمي بمهلة" },
-    saveLabel: "حفظ في القبو", saveHint: "غير مفعّل افتراضيًا للخصوصية. فعّله فقط إن أردت حفظ التحليل في القبو.",
+    saveLabel: "حفظ في القبو", saveHint: "للمالك فقط وغير مفعّل افتراضيًا. الزائر يحلّل دون حفظ.",
     analyze: "حلّل المستند", analyzing: "الوكلاء يعملون…",
     pipeline: ["قراءة المستند واستخراج النص", "الوكيل المالي: المبالغ والرسوم والتواريخ", "رادار المخاطر القانونية والبنود الحساسة", "محرك الإجراءات: المهل والخطوات التالية", "صياغة الملخص بلغة بسيطة"],
     tooShort: "النص قصير جدًا. الصق نص المستند كاملًا أو ارفع صورة واضحة له.",
@@ -501,9 +501,9 @@ const T = {
     disclaimer: "تنبيه مهم: هذا التحليل مساعدة لفهم المستند وليس استشارة قانونية أو مالية. قبل التوقيع أو الدفع أو الاعتراض، راجع مختصًا مؤهلًا خاصة عند المخاطر العالية.",
     copyReport: "نسخ التقرير", downloadReport: "تنزيل التقرير", copied: "تم النسخ",
     followTitle: "اسأل الوكيل عن هذا المستند", followPh: "مثال: ما آخر موعد للاعتراض؟ كم سأدفع إجمالًا؟",
-    ask: "اسأل", asking: "يفكر…", followNeedSave: "أسئلة المتابعة متاحة عند حفظ التحليل في القبو.",
+    ask: "اسأل", asking: "يفكر…", followNeedSave: "أسئلة المتابعة المحفوظة للمالك فقط؛ مساعد المستند الحالي يعمل للزائر دون حفظ.",
     historyTitle: "قبو المستندات", searchPh: "ابحث في تحليلاتك…",
-    emptyHistory: "القبو فارغ بعد. حلّل أول مستند وسيُحفظ هنا للرجوع إليه.",
+    emptyHistory: "قبو المالك فارغ بعد. الحفظ خاص بالمالك فقط؛ الزائر يحلّل دون حفظ.",
     risks: "مخاطر", steps: "خطوات", del: "حذف", clearAll: "حذف كل السجل",
     confirmDel: "متأكد؟", yes: "نعم، احذف", cancel: "إلغاء",
     openAnalysis: "فتح التحليل", imageDoc: "مستند مصوّر", textDoc: "نص",
@@ -520,13 +520,13 @@ const T = {
       ["استمع وشارك", "قراءة صوتية للملخص وبطاقة ملخص جاهزة للنسخ إلى العائلة أو واتساب."],
     ] as [string, string][],
     privacyTitle: "الخصوصية وبياناتك",
-    privacyBody: "القبو خاص بالمالك فقط؛ الزائر لا يحفظ ولا يعود إلى تحليل محفوظ. التحليلات والرسائل والمواعيد المحفوظة تُخزَّن داخل هذا التطبيق فقط لترجع إليها، ويمكن للمالك حذف أي تحليل أو السجل كاملًا في أي وقت من «القبو». عند إيقاف خيار الحفظ لا يُخزَّن المستند ولا نتيجته. لا تُدخل كلمات مرور أو أرقامًا سرية في أي مستند تحلّله.",
+    privacyBody: "القبو خاص بالمالك فقط؛ الزائر لا يحفظ ولا يعود إلى تحليل محفوظ. التحليلات والرسائل والمواعيد المحفوظة تُخزَّن داخل هذا التطبيق فقط ليرجع إليها المالك، ويمكن للمالك حذف أي تحليل أو السجل كاملًا في أي وقت من «القبو». عند إيقاف خيار الحفظ لا يُخزَّن المستند ولا نتيجته. لا تُدخل كلمات مرور أو أرقامًا سرية في أي مستند تحلّله.",
     legalTitle: "بيانات المشروع والمسؤولية",
     legalBody: "BismarkVault AI — فكرة وتصميم وملكية: Malek Alsirreih. مشروع غير ربحي في مرحلة أولى. النتائج مولّدة بالذكاء الاصطناعي وقد تخطئ؛ تحقق دائمًا من المستند الأصلي. ليست استشارة قانونية (keine Rechtsberatung) ولا بديلًا عن محامٍ أو مستشار ضرائب.",
     errorGeneric: "حدث خطأ أثناء التحليل. تحقق من النص وحاول مجددًا.",
     uploadPdf: "رفع ملف PDF", pdfReading: "جارٍ قراءة PDF…",
     pdfLoaded: "تمت قراءة PDF ({pages} صفحة). راجع النص المستخرج أدناه ثم اضغط تحليل.",
-    pdfNoText: "هذا الـPDF لا يحتوي نصًا قابلًا للقراءة، ربما لأنه ممسوح ضوئيًا. صوّر صفحاته كصورة بدلًا من ذلك.",
+    pdfNoText: "هذا الـ PDF لا يحتوي نصًا قابلًا للقراءة، ربما لأنه ممسوح ضوئيًا. صوّر صفحاته كصورة بدلًا من ذلك.",
     pdfDoc: "ملف PDF",
     deadlinesTitle: "تنبيهات المواعيد النهائية",
     deadlinesSub: "مهلك مرتبة بالأقرب. نزّل ملف تقويم (.ics) لأي موعد ليذكّرك هاتفك قبل انتهائه.",
@@ -537,7 +537,7 @@ const T = {
     deadlineTitlePh: "عنوان الموعد، مثال: آخر موعد للاعتراض", addBtn: "أضف الموعد",
     resultDeadlines: "المهل المكتشفة في المستند",
     savedToReminders: "حُفظت هذه المهل في «تنبيهات المواعيد» داخل القبو.",
-    notSavedReminders: "فعّل الحفظ في القبو لتتحول هذه المهل إلى تنبيهات.",
+    notSavedReminders: "تنبيهات القبو للمالك فقط. كزائر نزّل ملف التقويم (.ics) ليذكّرك هاتفك.",
     letterTitle: "مولّد الرسائل الرسمية",
     letterSub: "رسالة رسمية بصيغة حزمة الدولة المختارة: إلغاء، اعتراض، تمديد مهلة، أو استفسار. ما تتركه فارغًا يظهر بين [قوسين] لتكمله قبل الإرسال.",
     letterKinds: { kuendigung: "إلغاء عقد", widerspruch: "اعتراض رسمي", fristverlaengerung: "تمديد مهلة", anfrage: "استفسار", verhandlung: "تفاوض" },
@@ -549,7 +549,7 @@ const T = {
     copyLetter: "نسخ الرسالة", downloadLetter: "تنزيل الرسالة",
     letterExplanation: "ماذا تقول الرسالة؟", letterChecklist: "قائمة التحقق قبل الإرسال",
     savedLetters: "رسائل محفوظة لهذا المستند",
-    letterNeedSave: "مولّد الرسائل متاح عند حفظ التحليل في القبو.",
+    letterNeedSave: "مولّد الرسائل يحتاج تحليلًا محفوظًا في قبو المالك فقط؛ الزائر لا يستطيع الحفظ.",
     vaultPrivate: "القبو خاص بمالك المشروع فقط. يمكنك استخدام التحليل والأدوات المجانية دون حفظ.",
     navTools: "الأدوات",
     toolsTitle: "أدوات إضافية",
@@ -612,7 +612,7 @@ const T = {
     talkingPoints: "نقاط قوتك في التفاوض", phoneScript: "نص المكالمة",
     negEmail: "رسالة التفاوض", fallbackPlan: "إن رفضوا: الخطة البديلة",
     copyScript: "نسخ نص المكالمة", copyEmail: "نسخ الرسالة",
-    negNeedSave: "مساعد التفاوض متاح عند حفظ التحليل في القبو.",
+    negNeedSave: "مساعد التفاوض يحتاج تحليلًا محفوظًا في قبو المالك فقط؛ الزائر لا يستطيع الحفظ.",
     readAloud: "استمع إلى الملخص", stopReading: "إيقاف القراءة",
     shareCard: "نسخ بطاقة ملخص للعائلة/واتساب", shareBtn: "مشاركة الملخص",
     councilTitle: "مجلس الوكلاء + فريق الخصم",
@@ -653,7 +653,7 @@ const T = {
     tourSteps: [
       ["1 · حلّل أي مستند", "الصق نصًا أو ارفع PDF أو صوّر عقدًا أو فاتورة أو خطابًا رسميًا. اختر لغتك وحزمة الدولة أولًا — فالتحليل يتبعهما. الحفظ غير مفعّل افتراضيًا للخصوصية."],
       ["2 · مجلس الوكلاء وفريق الخصم", "بعد التحليل يحاكم خمسة وكلاء متخصصين المستند — ومنهم فريق خصم عدائي يدافع عن الطرف الآخر. ومحاكاة المستقبل تُريك ما قد يكلفك بعد سنة و3 و5 سنوات."],
-      ["3 · مهل تحميك", "المهل المكتشفة تصل إلى القبو مع الأيام المتبقية والتأجيل وتنزيل تقويم (.ics) لينبّهك هاتفك قبل انتهاء الوقت."],
+      ["3 · مهل تحميك", "للمالك تصل المهل إلى القبو مع الأيام المتبقية والتأجيل؛ وللزائر تنزيل تقويم (.ics) لينبّهه هاتفه قبل انتهاء الوقت دون حفظ."],
       ["4 · رسائل جاهزة للإرسال", "ولّد رسالة إلغاء أو اعتراض أو تمديد أو استفسار بصيغة حزمة دولتك، راجع ما بين [القوسين]، وقّع، وأرسل مع إثبات إرسال."],
     ] as [string, string][],
     feedbackTitle: "هل كان هذا التحليل مفيدًا؟",
@@ -696,7 +696,7 @@ const T = {
     charOne: "character", charOther: "characters", uploadTxt: "Upload text file", uploadImg: "Upload document image", cameraDoc: "Photograph a paper or file", retakePhoto: "Retake photo",
     removeImg: "Remove image", sample: "Try a ready-made sample",
     samples: { invoice: "Invoice with late fees", contract: "Contract with risky clauses", letter: "Official letter with deadline" },
-    saveLabel: "Save to vault", saveHint: "Off by default for privacy. Turn it on only if you want this analysis saved in the Vault.",
+    saveLabel: "Save to vault", saveHint: "Owner-only and off by default. Visitors analyze without saving.",
     analyze: "Analyze document", analyzing: "Agents working…",
     pipeline: ["Reading the document and extracting text", "Finance agent: amounts, fees, dates", "Legal risk radar and sensitive clauses", "Action engine: deadlines and next steps", "Writing the plain-language summary"],
     tooShort: "Text too short. Paste the full document or upload a clear image of it.",
@@ -712,9 +712,9 @@ const T = {
     disclaimer: "Important: this analysis helps you understand the document; it is not legal or financial advice. Before signing, paying, or objecting, consult a qualified professional, especially at high risk.",
     copyReport: "Copy report", downloadReport: "Download report", copied: "Copied",
     followTitle: "Ask the agent about this document", followPh: "e.g. What is the objection deadline? What do I pay in total?",
-    ask: "Ask", asking: "Thinking…", followNeedSave: "Follow-up questions are available when the analysis is saved to the vault.",
+    ask: "Ask", asking: "Thinking…", followNeedSave: "Saved follow-ups are owner-only; the current-document assistant works for visitors without saving.",
     historyTitle: "Document vault", searchPh: "Search your analyses…",
-    emptyHistory: "The vault is empty. Analyze your first document and it will be saved here.",
+    emptyHistory: "The owner Vault is empty. Saving is owner-only; visitors analyze without saving.",
     risks: "risks", steps: "steps", del: "Delete", clearAll: "Delete entire history",
     confirmDel: "Are you sure?", yes: "Yes, delete", cancel: "Cancel",
     openAnalysis: "Open analysis", imageDoc: "Photographed document", textDoc: "Text",
@@ -731,7 +731,7 @@ const T = {
       ["Listen & share", "Read-aloud of the summary and a ready-to-copy summary card for family or WhatsApp."],
     ] as [string, string][],
     privacyTitle: "Privacy and your data",
-    privacyBody: "The Vault is owner-only; visitors cannot save or return to a saved analysis. Saved analyses, letters, and deadlines are stored inside this app only so you can return to them; the owner can delete any analysis or the whole history anytime from the Vault. With saving off, neither document nor result is stored. Never paste passwords or secret numbers into a document you analyze.",
+    privacyBody: "The Vault is owner-only; visitors cannot save or return to a saved analysis. Saved analyses, letters, and deadlines are stored inside this app only so the owner can return to them; the owner can delete any analysis or the whole history anytime from the Vault. With saving off, neither document nor result is stored. Never paste passwords or secret numbers into a document you analyze.",
     legalTitle: "Project details & liability",
     legalBody: "BismarkVault AI — idea, design, and ownership: Malek Alsirreih. Non-profit project in an early phase. Results are AI-generated and can be wrong; always verify against the original document. Not legal advice (keine Rechtsberatung) and no substitute for a lawyer or tax advisor.",
     errorGeneric: "Something went wrong during analysis. Check the text and try again.",
@@ -748,7 +748,7 @@ const T = {
     deadlineTitlePh: "Deadline title, e.g. last day to object", addBtn: "Add deadline",
     resultDeadlines: "Deadlines detected in the document",
     savedToReminders: "These deadlines were saved to the deadline reminders in the vault.",
-    notSavedReminders: "Save the analysis to the vault to turn these into reminders.",
+    notSavedReminders: "Vault reminders are owner-only. As a visitor, download the calendar file (.ics) so your phone reminds you.",
     letterTitle: "Formal letter generator",
     letterSub: "A formal letter from this analysis in the language and format of your selected country pack: contract cancellation, objection, deadline extension, or inquiry. Fill in your details, or leave them blank and complete the [bracketed placeholders] yourself before sending.",
     letterKinds: { kuendigung: "Cancellation", widerspruch: "Formal objection", fristverlaengerung: "Deadline extension", anfrage: "Inquiry", verhandlung: "Negotiation" },
@@ -760,7 +760,7 @@ const T = {
     copyLetter: "Copy letter", downloadLetter: "Download letter",
     letterExplanation: "What does the letter say?", letterChecklist: "Checklist before sending",
     savedLetters: "Saved letters for this document",
-    letterNeedSave: "The letter generator is available when the analysis is saved to the vault.",
+    letterNeedSave: "The letter generator needs an analysis saved in the owner-only Vault; visitors cannot save.",
     vaultPrivate: "The vault is private to the project owner. You can use the analysis and the free tools without saving.",
     navTools: "Tools",
     toolsTitle: "Outside-the-box tools",
@@ -823,7 +823,7 @@ const T = {
     talkingPoints: "Your talking points", phoneScript: "Phone script",
     negEmail: "Negotiation email", fallbackPlan: "If they refuse: fallback plan",
     copyScript: "Copy phone script", copyEmail: "Copy email",
-    negNeedSave: "The negotiation helper is available when the analysis is saved to the vault.",
+    negNeedSave: "The negotiation helper needs an analysis saved in the owner-only Vault; visitors cannot save.",
     readAloud: "Listen to the summary", stopReading: "Stop reading",
     shareCard: "Copy summary card for family/WhatsApp", shareBtn: "Share summary",
     councilTitle: "Agent Council + Red Team",
@@ -864,7 +864,7 @@ const T = {
     tourSteps: [
       ["1 · Analyze any document", "Paste text, upload a PDF, or photograph a contract, invoice, or official letter. Choose your language and country pack first — the analysis follows both. Saving is off by default for privacy."],
       ["2 · Agent Council & Red Team", "After an analysis, five specialist agents put the document on trial — including a hostile Red Team arguing the other side. The Future Simulator shows what it may cost you over 1, 3, and 5 years."],
-      ["3 · Deadlines that protect you", "Detected deadlines land in the Vault with days remaining, snooze, and a calendar (.ics) download so your phone warns you before time runs out."],
+      ["3 · Deadlines that protect you", "For the owner, deadlines land in the Vault with days remaining and snooze; visitors download a calendar (.ics) file so their phone warns them, without saving."],
       ["4 · Letters ready to send", "Generate a formal cancellation, objection, extension, or inquiry letter in your country pack format, review the [placeholders], sign, and send with proof of posting."],
     ] as [string, string][],
     feedbackTitle: "Was this analysis helpful?",
@@ -907,7 +907,7 @@ const T = {
     charOne: "Zeichen", charOther: "Zeichen", uploadTxt: "Textdatei hochladen", uploadImg: "Dokumentbild hochladen", cameraDoc: "Blatt oder Akte fotografieren", retakePhoto: "Foto erneut aufnehmen",
     removeImg: "Bild entfernen", sample: "Fertiges Beispiel testen",
     samples: { invoice: "Rechnung mit Verzugsgebühren", contract: "Vertrag mit riskanten Klauseln", letter: "Behördenbrief mit Frist" },
-    saveLabel: "Im Tresor speichern", saveHint: "Aus Datenschutzgründen standardmäßig aus. Nur einschalten, wenn diese Analyse im Tresor gespeichert werden soll.",
+    saveLabel: "Im Tresor speichern", saveHint: "Nur für den Eigentümer und standardmäßig aus. Besucher analysieren ohne Speicherung.",
     analyze: "Dokument analysieren", analyzing: "Agenten arbeiten…",
     pipeline: ["Dokument lesen und Text extrahieren", "Finanz-Agent: Beträge, Gebühren, Daten", "Rechtliches Risiko-Radar und sensible Klauseln", "Aktions-Engine: Fristen und nächste Schritte", "Zusammenfassung in einfacher Sprache"],
     tooShort: "Text zu kurz. Fügen Sie das vollständige Dokument ein oder laden Sie ein klares Bild hoch.",
@@ -923,9 +923,9 @@ const T = {
     disclaimer: "Wichtig: Diese Analyse hilft beim Verstehen des Dokuments; sie ist keine Rechts- oder Finanzberatung. Vor Unterschrift, Zahlung oder Widerspruch qualifizierten Rat einholen, besonders bei hohem Risiko.",
     copyReport: "Bericht kopieren", downloadReport: "Bericht herunterladen", copied: "Kopiert",
     followTitle: "Agenten zu diesem Dokument fragen", followPh: "z. B. Bis wann kann ich widersprechen? Was zahle ich insgesamt?",
-    ask: "Fragen", asking: "Denkt nach…", followNeedSave: "Rückfragen sind möglich, wenn die Analyse im Tresor gespeichert ist.",
+    ask: "Fragen", asking: "Denkt nach…", followNeedSave: "Gespeicherte Rückfragen sind nur für den Eigentümer; der Dokumentenassistent funktioniert für Besucher ohne Speicherung.",
     historyTitle: "Dokumententresor", searchPh: "Analysen durchsuchen…",
-    emptyHistory: "Der Tresor ist leer. Analysieren Sie Ihr erstes Dokument; es wird hier gespeichert.",
+    emptyHistory: "Der Eigentümer-Tresor ist leer. Speichern ist nur für den Eigentümer; Besucher analysieren ohne Speicherung.",
     risks: "Risiken", steps: "Schritte", del: "Löschen", clearAll: "Gesamten Verlauf löschen",
     confirmDel: "Sicher?", yes: "Ja, löschen", cancel: "Abbrechen",
     openAnalysis: "Analyse öffnen", imageDoc: "Fotografiertes Dokument", textDoc: "Text",
@@ -942,7 +942,7 @@ const T = {
       ["Anhören & teilen", "Vorlesen der Zusammenfassung und eine kopierfertige Zusammenfassung für Familie oder WhatsApp."],
     ] as [string, string][],
     privacyTitle: "Datenschutz und Ihre Daten",
-    privacyBody: "Der Tresor ist nur für den Eigentümer; Besucher können nichts speichern oder zu einer gespeicherten Analyse zurückkehren. Gespeicherte Analysen, Briefe und Fristen liegen nur in dieser App, damit Sie darauf zurückgreifen können; der Eigentümer kann einzelne Analysen löschen oder den ganzen Verlauf jederzeit im Tresor. Bei ausgeschalteter Speicherung wird weder Dokument noch Ergebnis gespeichert. Niemals Passwörter oder Geheimnummern einfügen.",
+    privacyBody: "Der Tresor ist nur für den Eigentümer; Besucher können nichts speichern oder zu einer gespeicherten Analyse zurückkehren. Gespeicherte Analysen, Briefe und Fristen liegen nur in dieser App, damit der Eigentümer darauf zurückgreifen kann; der Eigentümer kann einzelne Analysen löschen oder den ganzen Verlauf jederzeit im Tresor. Bei ausgeschalteter Speicherung wird weder Dokument noch Ergebnis gespeichert. Niemals Passwörter oder Geheimnummern einfügen.",
     legalTitle: "Projektangaben & Haftung",
     legalBody: "BismarkVault AI — Idee, Design und Eigentum: Malek Alsirreih. Non-Profit-Projekt in früher Phase. Ergebnisse sind KI-generiert und können fehlerhaft sein; immer mit dem Original abgleichen. Keine Rechtsberatung und kein Ersatz für Anwalt oder Steuerberater.",
     errorGeneric: "Bei der Analyse ist ein Fehler aufgetreten. Text prüfen und erneut versuchen.",
@@ -959,7 +959,7 @@ const T = {
     deadlineTitlePh: "Fristtitel, z. B. letzter Tag für Widerspruch", addBtn: "Frist hinzufügen",
     resultDeadlines: "Im Dokument erkannte Fristen",
     savedToReminders: "Diese Fristen wurden in den Fristen-Erinnerungen im Tresor gespeichert.",
-    notSavedReminders: "Speichern Sie die Analyse im Tresor, damit daraus Erinnerungen werden.",
+    notSavedReminders: "Tresor-Erinnerungen sind nur für den Eigentümer. Laden Sie als Besucher die Kalenderdatei (.ics) herunter, damit Ihr Handy Sie erinnert.",
     letterTitle: "Generator für deutsche Briefe",
     letterSub: "Ein formeller deutscher Brief aus dieser Analyse: Kündigung, Widerspruch, Fristverlängerung oder Anfrage. Tragen Sie Ihre Daten ein oder lassen Sie sie leer und ergänzen Sie die [Platzhalter in Klammern] vor dem Versand selbst.",
     letterKinds: { kuendigung: "Kündigung", widerspruch: "Widerspruch", fristverlaengerung: "Fristverlängerung", anfrage: "Anfrage", verhandlung: "Verhandlung" },
@@ -971,7 +971,7 @@ const T = {
     copyLetter: "Brief kopieren", downloadLetter: "Brief herunterladen",
     letterExplanation: "Was sagt der Brief?", letterChecklist: "Checkliste vor dem Versand",
     savedLetters: "Gespeicherte Briefe zu diesem Dokument",
-    letterNeedSave: "Der Briefgenerator ist verfügbar, wenn die Analyse im Tresor gespeichert ist.",
+    letterNeedSave: "Der Briefgenerator braucht eine im Eigentümer-Tresor gespeicherte Analyse; Besucher können nicht speichern.",
     vaultPrivate: "Der Tresor ist nur für den Projekteigentümer. Analyse und kostenlose Werkzeuge können Sie ohne Speicherung nutzen.",
     navTools: "Werkzeuge",
     toolsTitle: "Werkzeuge abseits der Routine",
@@ -1034,7 +1034,7 @@ const T = {
     talkingPoints: "Ihre Argumente", phoneScript: "Deutsches Telefonskript",
     negEmail: "Deutsche Verhandlungs-E-Mail", fallbackPlan: "Bei Ablehnung: Plan B",
     copyScript: "Telefonskript kopieren", copyEmail: "E-Mail kopieren",
-    negNeedSave: "Der Verhandlungshelfer ist verfügbar, wenn die Analyse im Tresor gespeichert ist.",
+    negNeedSave: "Der Verhandlungshelfer braucht eine im Eigentümer-Tresor gespeicherte Analyse; Besucher können nicht speichern.",
     readAloud: "Zusammenfassung anhören", stopReading: "Vorlesen stoppen",
     shareCard: "Zusammenfassung für Familie/WhatsApp kopieren", shareBtn: "Zusammenfassung teilen",
     councilTitle: "Agentenrat + Red Team",
@@ -1075,7 +1075,7 @@ const T = {
     tourSteps: [
       ["1 · Jedes Dokument analysieren", "Text einfügen, PDF hochladen oder Vertrag, Rechnung oder Behördenbrief fotografieren. Zuerst Sprache und Länderpaket wählen — die Analyse folgt beiden. Speicherung ist aus Datenschutzgründen standardmäßig aus."],
       ["2 · Agentenrat & Red Team", "Nach der Analyse stellen fünf spezialisierte Agenten das Dokument vor Gericht — darunter ein feindliches Red Team für die Gegenseite. Die Zukunftssimulation zeigt die Kosten nach 1, 3 und 5 Jahren."],
-      ["3 · Fristen, die Sie schützen", "Erkannte Fristen landen im Tresor mit Resttagen, Verschieben und Kalender-Download (.ics), damit Ihr Handy Sie rechtzeitig warnt."],
+      ["3 · Fristen, die Sie schützen", "Für den Eigentümer landen Fristen im Tresor mit Resttagen und Verschieben; Besucher laden eine Kalenderdatei (.ics) herunter, damit ihr Handy sie ohne Speicherung warnt."],
       ["4 · Briefe, bereit zum Versand", "Formelle Kündigung, Widerspruch, Fristverlängerung oder Anfrage im Format Ihres Länderpakets erstellen, [Platzhalter] prüfen, unterschreiben und mit Versandnachweis senden."],
     ] as [string, string][],
     feedbackTitle: "War diese Analyse hilfreich?",
@@ -1143,7 +1143,7 @@ const T = {
       letter: "Carta oficial con plazo",
     },
     saveLabel: "Guardar en la bóveda",
-    saveHint: "Desactivado por defecto por privacidad. Actívalo solo si quieres guardar este análisis en la bóveda.",
+    saveHint: "Solo para el propietario y desactivado por defecto. Los visitantes analizan sin guardar.",
     analyze: "Analizar documento",
     analyzing: "Agentes trabajando…",
     pipeline: [
@@ -1197,10 +1197,10 @@ const T = {
     followPh: "p. ej. ¿Cuál es el plazo para objetar? ¿Cuánto pago en total?",
     ask: "Preguntar",
     asking: "Pensando…",
-    followNeedSave: "Las preguntas de seguimiento están disponibles cuando el análisis se guarda en la bóveda.",
+    followNeedSave: "Los seguimientos guardados son solo para el propietario; el asistente del documento actual funciona para visitantes sin guardar.",
     historyTitle: "Bóveda de documentos",
     searchPh: "Busca tus análisis…",
-    emptyHistory: "La bóveda está vacía. Analiza tu primer documento y se guardará aquí.",
+    emptyHistory: "La bóveda del propietario está vacía. Guardar es solo para el propietario; los visitantes analizan sin guardar.",
     risks: "riesgos",
     steps: "pasos",
     del: "Eliminar",
@@ -1244,7 +1244,7 @@ const T = {
       ],
     ] as [string, string][],
     privacyTitle: "Privacidad y tus datos",
-    privacyBody: "La bóveda es solo para el propietario; los visitantes no pueden guardar ni volver a un análisis guardado. Los análisis, las cartas y las fechas límite guardados se almacenan solo dentro de esta app para que puedas volver a consultarlos; el propietario puede eliminar cualquier análisis o todo el historial en cualquier momento desde la bóveda. Con el guardado desactivado, no se almacena ni el documento ni el resultado. Nunca pegues contraseñas ni números secretos en un documento que analices.",
+    privacyBody: "La bóveda es solo para el propietario; los visitantes no pueden guardar ni volver a un análisis guardado. Los análisis, las cartas y las fechas límite guardados se almacenan solo dentro de esta app para que el propietario pueda volver a consultarlos; el propietario puede eliminar cualquier análisis o todo el historial en cualquier momento desde la bóveda. Con el guardado desactivado, no se almacena ni el documento ni el resultado. Nunca pegues contraseñas ni números secretos en un documento que analices.",
     legalTitle: "Detalles del proyecto y responsabilidad",
     legalBody: "BismarkVault AI — idea, diseño y propiedad: Malek Alsirreih. Proyecto sin fines de lucro en una fase inicial. Los resultados los genera la IA y pueden ser incorrectos; compruébalos siempre con el documento original. No es asesoramiento legal (keine Rechtsberatung) ni sustituye a un abogado o asesor fiscal.",
     errorGeneric: "Algo salió mal durante el análisis. Revisa el texto e inténtalo de nuevo.",
@@ -1270,7 +1270,7 @@ const T = {
     addBtn: "Agregar fecha límite",
     resultDeadlines: "Fechas límite detectadas en el documento",
     savedToReminders: "Estas fechas límite se guardaron en los recordatorios de fechas límite de la bóveda.",
-    notSavedReminders: "Guarda el análisis en la bóveda para convertirlas en recordatorios.",
+    notSavedReminders: "Los recordatorios de la bóveda son solo para el propietario. Como visitante, descarga el archivo de calendario (.ics) para que tu teléfono te recuerde.",
     letterTitle: "Generador de cartas formales",
     letterSub: "Una carta formal basada en este análisis, en el idioma y el formato del paquete de país que elegiste: cancelación de contrato, objeción, ampliación de plazo o consulta. Completa tus datos o déjalos en blanco y completa por tu cuenta los [marcadores entre corchetes] antes de enviarla.",
     letterKinds: {
@@ -1294,7 +1294,7 @@ const T = {
     letterExplanation: "¿Qué dice la carta?",
     letterChecklist: "Lista de comprobación antes de enviar",
     savedLetters: "Cartas guardadas para este documento",
-    letterNeedSave: "El generador de cartas está disponible cuando el análisis está guardado en la bóveda.",
+    letterNeedSave: "El generador de cartas necesita un análisis guardado en la bóveda del propietario; los visitantes no pueden guardar.",
     vaultPrivate: "La bóveda es privada y está reservada al propietario del proyecto. Puedes usar el análisis y las herramientas gratuitas sin guardar.",
     navTools: "Herramientas",
     toolsTitle: "Herramientas fuera de lo común",
@@ -1431,7 +1431,7 @@ const T = {
     fallbackPlan: "Si se niegan: plan alternativo",
     copyScript: "Copiar guion para la llamada",
     copyEmail: "Copiar correo",
-    negNeedSave: "El asistente de negociación está disponible cuando el análisis se guarda en la bóveda.",
+    negNeedSave: "El asistente de negociación necesita un análisis guardado en la bóveda del propietario; los visitantes no pueden guardar.",
     readAloud: "Escuchar el resumen",
     stopReading: "Detener la lectura",
     shareCard: "Copiar tarjeta de resumen para la familia/WhatsApp",
@@ -1535,7 +1535,7 @@ const T = {
       ],
       [
         "3 · Plazos que te protegen",
-        "Los plazos detectados llegan a la Bóveda con los días restantes, opción de posponerlos y descarga de calendario (.ics) para que tu teléfono te avise antes de que se acabe el tiempo.",
+        "Para el propietario, los plazos llegan a la Bóveda con días restantes y opción de posponer; los visitantes descargan un calendario (.ics) para que su teléfono les avise sin guardar.",
       ],
       [
         "4 · Cartas listas para enviar",
@@ -1611,7 +1611,7 @@ const T = {
       letter: "Courrier officiel avec échéance",
     },
     saveLabel: "Enregistrer dans le coffre-fort",
-    saveHint: "Désactivé par défaut pour la vie privée. Activez-le seulement si vous voulez enregistrer cette analyse dans le coffre-fort.",
+    saveHint: "Réservé au propriétaire et désactivé par défaut. Les visiteurs analysent sans enregistrer.",
     analyze: "Analyser le document",
     analyzing: "Les agents travaillent…",
     pipeline: [
@@ -1665,10 +1665,10 @@ const T = {
     followPh: "ex. : Quelle est la date limite d'opposition ? Combien dois-je payer au total ?",
     ask: "Demander",
     asking: "Réflexion en cours…",
-    followNeedSave: "Les questions de suivi sont disponibles lorsque l'analyse est enregistrée dans le coffre-fort.",
+    followNeedSave: "Les suivis enregistrés sont réservés au propriétaire ; l’assistant du document actuel fonctionne pour les visiteurs sans enregistrement.",
     historyTitle: "Coffre-fort de documents",
     searchPh: "Recherchez dans vos analyses…",
-    emptyHistory: "Le coffre-fort est vide. Analysez votre premier document et il sera enregistré ici.",
+    emptyHistory: "Le Coffre du propriétaire est vide. L’enregistrement est réservé au propriétaire ; les visiteurs analysent sans enregistrer.",
     risks: "risques",
     steps: "étapes",
     del: "Supprimer",
@@ -1712,7 +1712,7 @@ const T = {
       ],
     ] as [string, string][],
     privacyTitle: "Confidentialité et vos données",
-    privacyBody: "Le Coffre est réservé au propriétaire ; les visiteurs ne peuvent rien enregistrer ni revenir à une analyse enregistrée. Les analyses, lettres et échéances enregistrées sont conservées uniquement dans cette application afin que vous puissiez y revenir ; le propriétaire peut supprimer à tout moment une analyse ou tout l'historique depuis le Coffre. Si l'enregistrement est désactivé, ni le document ni le résultat ne sont conservés. Ne collez jamais de mots de passe ou de numéros secrets dans un document que vous analysez.",
+    privacyBody: "Le Coffre est réservé au propriétaire ; les visiteurs ne peuvent rien enregistrer ni revenir à une analyse enregistrée. Les analyses, lettres et échéances enregistrées sont conservées uniquement dans cette application afin que le propriétaire puisse y revenir ; le propriétaire peut supprimer à tout moment une analyse ou tout l'historique depuis le Coffre. Si l'enregistrement est désactivé, ni le document ni le résultat ne sont conservés. Ne collez jamais de mots de passe ou de numéros secrets dans un document que vous analysez.",
     legalTitle: "Détails du projet et responsabilité",
     legalBody: "BismarkVault AI — idée, conception et propriété : Malek Alsirreih. Projet à but non lucratif en phase de démarrage. Les résultats sont générés par IA et peuvent être erronés ; vérifiez-les toujours par rapport au document original. Ce n'est pas un conseil juridique (keine Rechtsberatung) ni un substitut à un avocat ou à un conseiller fiscal.",
     errorGeneric: "Une erreur s'est produite pendant l'analyse. Vérifiez le texte et réessayez.",
@@ -1738,7 +1738,7 @@ const T = {
     addBtn: "Ajouter l'échéance",
     resultDeadlines: "Échéances détectées dans le document",
     savedToReminders: "Ces échéances ont été enregistrées dans les rappels d'échéances du Coffre.",
-    notSavedReminders: "Enregistrez l'analyse dans le Coffre pour en faire des rappels.",
+    notSavedReminders: "Les rappels du Coffre sont réservés au propriétaire. En visiteur, téléchargez le fichier calendrier (.ics) pour que votre téléphone vous rappelle.",
     letterTitle: "Générateur de lettre formelle",
     letterSub: "Une lettre formelle à partir de cette analyse, dans la langue et le format du pack pays que vous avez sélectionné : résiliation de contrat, opposition, prolongation de délai ou demande de renseignements. Renseignez vos coordonnées, ou laissez-les vides et complétez vous-même les [éléments entre crochets] avant l'envoi.",
     letterKinds: {
@@ -1762,7 +1762,7 @@ const T = {
     letterExplanation: "Que dit la lettre ?",
     letterChecklist: "Liste de contrôle avant l'envoi",
     savedLetters: "Lettres enregistrées pour ce document",
-    letterNeedSave: "Le générateur de lettre est disponible lorsque l'analyse est enregistrée dans le Coffre.",
+    letterNeedSave: "Le générateur de lettre exige une analyse enregistrée dans le Coffre du propriétaire ; les visiteurs ne peuvent pas enregistrer.",
     vaultPrivate: "Le Coffre est privé et réservé au propriétaire du projet. Vous pouvez utiliser l'analyse et les outils gratuits sans rien enregistrer.",
     navTools: "Outils",
     toolsTitle: "Des outils qui sortent de l'ordinaire",
@@ -1899,7 +1899,7 @@ const T = {
     fallbackPlan: "S'ils refusent : plan de repli",
     copyScript: "Copier le script d'appel",
     copyEmail: "Copier l'e-mail",
-    negNeedSave: "L'assistant de négociation est disponible une fois l'analyse enregistrée dans le coffre-fort.",
+    negNeedSave: "L’assistant de négociation exige une analyse enregistrée dans le Coffre du propriétaire ; les visiteurs ne peuvent pas enregistrer.",
     readAloud: "Écouter le résumé",
     stopReading: "Arrêter la lecture",
     shareCard: "Copier la fiche résumé pour la famille/WhatsApp",
@@ -2003,7 +2003,7 @@ const T = {
       ],
       [
         "3 · Des délais qui vous protègent",
-        "Les délais détectés arrivent dans le Coffre-fort avec les jours restants, une fonction de report et un téléchargement de calendrier (.ics), pour que votre téléphone vous avertisse avant l'échéance.",
+        "Pour le propriétaire, les délais arrivent dans le Coffre avec jours restants et report ; les visiteurs téléchargent un calendrier (.ics) pour être avertis sans enregistrer.",
       ],
       [
         "4 · Des lettres prêtes à envoyer",
@@ -2079,7 +2079,7 @@ const T = {
       letter: "Son tarihli resmî yazı",
     },
     saveLabel: "Kasaya kaydedin",
-    saveHint: "Gizlilik için varsayılan olarak kapalı. Bu analizi kasada saklamak isterseniz açın.",
+    saveHint: "Yalnızca sahibine özel ve varsayılan olarak kapalı. Ziyaretçiler kaydetmeden analiz eder.",
     analyze: "Belgeyi analiz edin",
     analyzing: "Aracılar çalışıyor…",
     pipeline: [
@@ -2133,10 +2133,10 @@ const T = {
     followPh: "örn. İtiraz süresi ne zaman doluyor? Toplam ne kadar ödeyeceğim?",
     ask: "Sorun",
     asking: "Düşünüyor…",
-    followNeedSave: "Takip soruları, analiz kasaya kaydedildiğinde kullanılabilir.",
+    followNeedSave: "Kayıtlı takip soruları yalnızca sahibine özeldir; geçerli belge asistanı ziyaretçiler için kaydetmeden çalışır.",
     historyTitle: "Belge kasası",
     searchPh: "Analizlerinizde arayın…",
-    emptyHistory: "Kasa boş. İlk belgenizi analiz edin; burada kaydedilecektir.",
+    emptyHistory: "Sahibin Kasası boş. Kaydetmek yalnızca sahibine özeldir; ziyaretçiler kaydetmeden analiz eder.",
     risks: "riskler",
     steps: "adımlar",
     del: "Silin",
@@ -2177,7 +2177,7 @@ const T = {
       ["Dinleyin ve paylaşın", "Özetin sesli okunması ve aileniz veya WhatsApp için kopyalamaya hazır özet kartı."],
     ] as [string, string][],
     privacyTitle: "Gizlilik ve verileriniz",
-    privacyBody: "Kasa yalnızca sahibine özeldir; ziyaretçiler kaydedemez veya kayıtlı bir analize geri dönemez. Kaydedilen analizler, mektuplar ve son tarihler, onlara geri dönebilmeniz için yalnızca bu uygulamanın içinde saklanır; sahip istediği zaman herhangi bir analizi veya tüm geçmişi Kasa'dan silebilir. Kaydetme kapalıyken ne belge ne de sonuç saklanır. Analiz ettiğiniz bir belgeye asla parolalarınızı veya gizli numaralarınızı yapıştırmayın.",
+    privacyBody: "Kasa yalnızca sahibine özeldir; ziyaretçiler kaydedemez veya kayıtlı bir analize geri dönemez. Kaydedilen analizler, mektuplar ve son tarihler, sahibin onlara geri dönebilmesi için yalnızca bu uygulamanın içinde saklanır; sahip istediği zaman herhangi bir analizi veya tüm geçmişi Kasa'dan silebilir. Kaydetme kapalıyken ne belge ne de sonuç saklanır. Analiz ettiğiniz bir belgeye asla parolalarınızı veya gizli numaralarınızı yapıştırmayın.",
     legalTitle: "Proje ayrıntıları & sorumluluk",
     legalBody: "BismarkVault AI — fikir, tasarım ve sahiplik: Malek Alsirreih. Erken aşamada, kâr amacı gütmeyen bir proje. Sonuçlar yapay zekâ tarafından oluşturulur ve hatalı olabilir; her zaman özgün belgeyle karşılaştırarak doğrulayın. Hukuki danışmanlık değildir (keine Rechtsberatung) ve avukatın veya vergi danışmanının yerini tutmaz.",
     errorGeneric: "Analiz sırasında bir şeyler ters gitti. Metni kontrol edip tekrar deneyin.",
@@ -2203,7 +2203,7 @@ const T = {
     addBtn: "Son tarih ekleyin",
     resultDeadlines: "Belgede tespit edilen son tarihler",
     savedToReminders: "Bu son tarihler, Kasa'daki son tarih hatırlatıcılarına kaydedildi.",
-    notSavedReminders: "Bunları hatırlatıcıya dönüştürmek için analizi Kasa'ya kaydedin.",
+    notSavedReminders: "Kasa hatırlatıcıları yalnızca sahibine özeldir. Ziyaretçi olarak takvim dosyasını (.ics) indirin; telefonunuz hatırlatsın.",
     letterTitle: "Resmi mektup oluşturucu",
     letterSub: "Seçtiğiniz ülke paketinin dilinde ve biçiminde, bu analizden resmi bir mektup: sözleşme feshi, itiraz, süre uzatma veya bilgi talebi. Bilgilerinizi doldurun ya da boş bırakıp göndermeden önce [köşeli parantez içindeki yer tutucuları] kendiniz tamamlayın.",
     letterKinds: {
@@ -2227,7 +2227,7 @@ const T = {
     letterExplanation: "Mektupta ne yazıyor?",
     letterChecklist: "Göndermeden önce kontrol listesi",
     savedLetters: "Bu belge için kaydedilen mektuplar",
-    letterNeedSave: "Mektup oluşturucu, analiz Kasa'ya kaydedildiğinde kullanılabilir.",
+    letterNeedSave: "Mektup oluşturucu, sahibin Kasasında kayıtlı analiz ister; ziyaretçiler kaydedemez.",
     vaultPrivate: "Kasa, proje sahibine özeldir. Analizi ve ücretsiz araçları kaydetmeden kullanabilirsiniz.",
     navTools: "Araçlar",
     toolsTitle: "Alışılmışın dışında araçlar",
@@ -2364,7 +2364,7 @@ const T = {
     fallbackPlan: "Reddederlerse: yedek plan",
     copyScript: "Telefon görüşmesi metnini kopyalayın",
     copyEmail: "E-postayı kopyalayın",
-    negNeedSave: "Pazarlık yardımcısı, analiz kasaya kaydedildiğinde kullanılabilir.",
+    negNeedSave: "Pazarlık yardımcısı, sahibin Kasasında kayıtlı analiz ister; ziyaretçiler kaydedemez.",
     readAloud: "Özeti dinleyin",
     stopReading: "Okumayı durdurun",
     shareCard: "Aile/WhatsApp için özet kartını kopyalayın",
@@ -2468,7 +2468,7 @@ const T = {
       ],
       [
         "3 · Sizi koruyan son tarihler",
-        "Tespit edilen son tarihler, kalan gün sayısı, erteleme seçeneği ve telefonunuz süre dolmadan sizi uyarsın diye bir takvim (.ics) indirmesiyle Kasaya eklenir.",
+        "Sahip için son tarihler kalan gün ve ertelemeyle Kasaya eklenir; ziyaretçiler kaydetmeden telefon uyarısı için takvim (.ics) indirir.",
       ],
       [
         "4 · Göndermeye hazır mektuplar",
@@ -2507,7 +2507,7 @@ const T = {
 
 const SAMPLES: Record<"invoice" | "contract" | "letter", { title: string; text: string }> = {
   invoice: {
-    title: "Beispielrechnung (نموذج تجريبي)",
+    title: "Beispielrechnung",
     text: `Rechnung Nr. 2026-1847
 Muster Energie GmbH, Beispielstraße 12, 40210 Düsseldorf
 Kunde: Max Mustermann, Kundennummer 8841-22
@@ -2520,7 +2520,7 @@ Zahlbar bis: 16.12.2026
 Bei verspäteter Zahlung berechnen wir Verzugszinsen von 5 % pro Monat sowie eine weitere Mahngebühr von 15,00 € je Mahnung. Erfolgt innerhalb von 14 Tagen nach Fälligkeit keine Zahlung, wird der Anschluss ohne weitere Ankündigung gesperrt; die Entsperrung kostet 89,00 €.`,
   },
   contract: {
-    title: "Beispielvertrag (نموذج تجريبي)",
+    title: "Beispielvertrag",
     text: `Dienstleistungsvertrag zwischen FitLife Studios GmbH (Anbieter) und dem Kunden.
 §1 Laufzeit: Der Vertrag beginnt am 01.01.2027 und läuft 24 Monate. Er verlängert sich automatisch um weitere 12 Monate, wenn er nicht spätestens 3 Monate vor Ablauf schriftlich per Einschreiben gekündigt wird.
 §2 Beitrag: 49,90 € monatlich, Abbuchung am 1. des Monats. Der Anbieter darf den Beitrag jährlich um bis zu 8 % erhöhen, ohne dass ein Sonderkündigungsrecht besteht.
@@ -2529,7 +2529,7 @@ Bei verspäteter Zahlung berechnen wir Verzugszinsen von 5 % pro Monat sowie ein
 §5 Gerichtsstand ist München. Änderungen der AGB gelten als akzeptiert, wenn der Kunde nicht innerhalb von 14 Tagen widerspricht.`,
   },
   letter: {
-    title: "Beispiel Behördenbrief (نموذج تجريبي)",
+    title: "Beispiel Behördenbrief",
     text: `Stadt Musterhausen, Amt für Sozialleistungen
 Aktenzeichen: 51.2-2026-00931
 Datum: 05.12.2026
@@ -2540,6 +2540,24 @@ Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe schrif
   },
 };
 
+const SAMPLE_TITLES: Record<Lang, Record<keyof typeof SAMPLES, string>> = {
+  ar: { invoice: "فاتورة تجريبية", contract: "عقد تجريبي", letter: "خطاب رسمي تجريبي" },
+  en: { invoice: "Sample invoice", contract: "Sample contract", letter: "Sample official letter" },
+  de: { invoice: "Beispielrechnung", contract: "Beispielvertrag", letter: "Beispiel Behördenbrief" },
+  es: { invoice: "Factura de ejemplo", contract: "Contrato de ejemplo", letter: "Carta oficial de ejemplo" },
+  fr: { invoice: "Facture d’exemple", contract: "Contrat d’exemple", letter: "Lettre officielle d’exemple" },
+  tr: { invoice: "Örnek fatura", contract: "Örnek sözleşme", letter: "Örnek resmi yazı" },
+};
+function sampleKeyForTitle(value: string): keyof typeof SAMPLES | null {
+  const clean = value.trim();
+  for (const titles of Object.values(SAMPLE_TITLES)) {
+    for (const [key, title] of Object.entries(titles)) if (title === clean) return key as keyof typeof SAMPLES;
+  }
+  if (/Beispielrechnung|Sample Invoice/i.test(clean)) return "invoice";
+  if (/Beispielvertrag|Sample Contract/i.test(clean)) return "contract";
+  if (/Behördenbrief|Sample Official Letter/i.test(clean)) return "letter";
+  return null;
+}
 // Fictional sample only: the sender number and IBAN are deliberately
 // invalid placeholders (0000 / DE00 0000 …) so no real-looking phone
 // number or checksum-valid account can ever be copied out of the demo.
@@ -2666,6 +2684,14 @@ const RESULT_LABELS: { aliases: string[]; labels: Record<Lang, string> }[] = [
   { aliases: ["عرض", "offer", "angebot", "oferta", "offre", "teklif"], labels: { ar: "عرض", en: "Offer", de: "Angebot", es: "Oferta", fr: "Offre", tr: "Teklif" } },
   { aliases: ["إيصال", "receipt", "quittung", "recibo", "reçu", "makbuz"], labels: { ar: "إيصال", en: "Receipt", de: "Quittung", es: "Recibo", fr: "Reçu", tr: "Makbuz" } },
   { aliases: ["المبلغ الإجمالي", "total amount", "gesamtbetrag", "importe total", "montant total", "toplam tutar"], labels: { ar: "المبلغ الإجمالي", en: "Total amount", de: "Gesamtbetrag", es: "Importe total", fr: "Montant total", tr: "Toplam tutar" } },
+  { aliases: ["المبلغ الإجمالي المستحق", "total amount due", "gesamtbetrag fällig", "importe total a pagar", "montant total dû", "ödenecek toplam tutar"], labels: { ar: "المبلغ الإجمالي المستحق", en: "Total amount due", de: "Gesamtbetrag fällig", es: "Importe total a pagar", fr: "Montant total dû", tr: "Ödenecek toplam tutar" } },
+  { aliases: ["مستحق", "due", "fällig", "a pagar", "dû", "vadesi gelen"], labels: { ar: "مستحق", en: "Due", de: "Fällig", es: "A pagar", fr: "Dû", tr: "Vadesi gelen" } },
+  { aliases: ["رسوم قطع الخدمة", "disconnection fee", "sperrgebühr", "cargo por desconexión", "frais de coupure", "kesinti ücreti"], labels: { ar: "رسوم قطع الخدمة", en: "Disconnection fee", de: "Sperrgebühr", es: "Cargo por desconexión", fr: "Frais de coupure", tr: "Kesinti ücreti" } },
+  { aliases: ["قطع الخدمة", "service disconnection", "anschlusssperrung", "desconexión del servicio", "coupure du service", "hizmet kesintisi"], labels: { ar: "قطع الخدمة", en: "Service disconnection", de: "Anschlusssperrung", es: "Desconexión del servicio", fr: "Coupure du service", tr: "Hizmet kesintisi" } },
+  { aliases: ["فوائد التأخير", "default interest", "verzugszinsen", "intereses de demora", "intérêts de retard", "temerrüt faizi"], labels: { ar: "فوائد التأخير", en: "Default interest", de: "Verzugszinsen", es: "Intereses de demora", fr: "Intérêts de retard", tr: "Temerrüt faizi" } },
+  { aliases: ["تحقق من الفاتورة", "verify invoice", "rechnung prüfen", "verificar factura", "vérifier la facture", "faturayı doğrulayın"], labels: { ar: "تحقق من الفاتورة", en: "Verify invoice", de: "Rechnung prüfen", es: "Verificar factura", fr: "Vérifier la facture", tr: "Faturayı doğrulayın" } },
+  { aliases: ["تحقق من", "verify", "prüfen", "verificar", "vérifier", "doğrulayın"], labels: { ar: "تحقق من", en: "Verify", de: "Prüfen", es: "Verificar", fr: "Vérifier", tr: "Doğrulayın" } },
+  { aliases: ["رسوم إعادة التوصيل", "reconnection fee", "entsperrgebühr", "cargo de reconexión", "frais de rétablissement", "yeniden bağlama ücreti"], labels: { ar: "رسوم إعادة التوصيل", en: "Reconnection fee", de: "Entsperrgebühr", es: "Cargo de reconexión", fr: "Frais de rétablissement", tr: "Yeniden bağlama ücreti" } },
   { aliases: ["المبلغ المطلوب", "amount due", "fälliger betrag", "importe a pagar", "montant dû", "ödenecek tutar"], labels: { ar: "المبلغ المطلوب", en: "Amount due", de: "Fälliger Betrag", es: "Importe a pagar", fr: "Montant dû", tr: "Ödenecek tutar" } },
   { aliases: ["آخر موعد للدفع", "payment deadline", "zahlungsfrist", "fecha límite de pago", "date limite de paiement", "ödeme son tarihi"], labels: { ar: "آخر موعد للدفع", en: "Payment deadline", de: "Zahlungsfrist", es: "Fecha límite de pago", fr: "Date limite de paiement", tr: "Ödeme son tarihi" } },
   { aliases: ["رقم الفاتورة", "invoice number", "rechnungsnummer", "número de factura", "numéro de facture", "fatura numarası"], labels: { ar: "رقم الفاتورة", en: "Invoice number", de: "Rechnungsnummer", es: "Número de factura", fr: "Numéro de facture", tr: "Fatura numarası" } },
@@ -2799,7 +2825,7 @@ function localizeResultLabel(value: string, lang: Lang): string {
   if (value.trim().length > 90) return value.trim();
   let out = value.trim();
   const aliases = RESULT_LABELS.flatMap((entry) =>
-    entry.aliases.filter((a) => a.length >= 4).map((a) => ({ a, label: entry.labels[lang] })),
+    entry.aliases.filter((a) => a.length >= 3).map((a) => ({ a, label: entry.labels[lang] })),
   ).sort((x, y) => y.a.length - x.a.length);
   for (const { a, label } of aliases) {
     const esc = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2914,7 +2940,7 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   if (!value) return value;
   const protectedParts: string[] = [];
   let out = value.replace(/\u00a0/g, " ").replace(
-    /https?:\/\/[^\s]+|www\.[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+    /https?:\/\/[^\s]+|www\.[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b(?:[a-z0-9-]+\.)+(?:com|de|org|net|top|io|eu|info|xyz|online|site|app|dev|co|me|gov|edu)\b|\b(?:Node\.js|e\.g\.|i\.e\.|z\.B\.|u\.a\.|etc\.)/gi,
     (m) => { protectedParts.push(m); return `\uE000${protectedParts.length - 1}\uE001`; },
   );
   // IBANs always grouped in fours, whether the model returned them
@@ -2922,7 +2948,16 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/\b[A-Za-z]{2}\d{2}(?:[\s-]?[A-Za-z0-9]{4}){2,7}(?:[\s-]?[A-Za-z0-9]{1,3})?\b/g,
     (m) => groupIbanToken(m));
   // Arabic-Indic digits in narrative percents/dates read as Western digits.
-  out = out.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660));
+  out = out.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/(\d)\u066b(\d)/g, "$1.$2").replace(/(\d)\u066c(?=\d)/g, "$1,");
+  out = out
+    .replace(/BismarkVaultAI/g, "BismarkVault AI")
+    .replace(/([\p{L}\p{N}]):(?=\d)/gu, "$1: ")
+    .replace(/\s*·\s*/g, " · ")
+    .replace(/(€)(?=[\p{L}])/gu, "$1 ")
+    .replace(/(%)\/(?=[\p{L}])/gu, "$1 / ")
+    .replace(/([\p{L}])(\d{1,2}\.\d{1,2}\.)/gu, "$1 $2")
+    .replace(/([\p{Ll}])(\d+\.(?=[A-ZÄÖÜ]))/gu, "$1 $2");
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Monat|per\s+month|al\s+mes|par\s+mois|ayda|كل\s+شهر|شهريًا)/gi, `$1% ${PER_MONTH_TEXT[lang]}`);
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*%\s*(?:pro\s+Jahr|per\s+year|al\s+año|par\s+an|yılda|سنويًا)/gi, `$1% ${PER_YEAR_TEXT[lang]}`);
   out = out.replace(/€\s*(\d[\d.,]*)/g, "$1 €");
@@ -2932,7 +2967,7 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/(\d[\d.,]*\d|\d)\s*€/g, (_m, n: string) => `${normalizeAmountToken(n)} €`);
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*(?:٪|percent|per\s*cent|prozent|por\s*ciento|pour\s*cent|yüzde|بالمئة|بالمائة)/gi, "$1%");
   out = out.replace(/(?:٪|%)\s*(\d+(?:[.,]\d+)?)/g, "$1%");
-  out = out.replace(/(\d+),(\d+)%/g, "$1.$2%");
+  out = out.replace(/(\d[\d.]*),(\d+)\s*%/g, (_m, intPart: string, frac: string) => `${intPart.replace(/\./g, "")}.${frac}%`).replace(/(%)(?=['’][\p{L}])/gu, "$1 ");
   out = out.replace(/(\d+(?:\.\d+)?)\s+%/g, "$1%");
   // Never glue a percent to neighbouring words: "of 60.8% per", not
   // "of60,8%per". Punctuation stays attached: "60.8%." not "60.8% .".
@@ -2994,19 +3029,30 @@ function normalizeMoneyAmount(value: string, lang: Lang): string {
    LTR-isolated, and an IBAN never breaks across lines. */
 function renderIsolatedText(value: string, lang: Lang) {
   const normalized = normalizeDisplayText(value, lang);
-  const parts = normalized.split(/(„[^“]*“|"[^"\n]*"|\b[A-Z]{2}\d{2}(?:[ \u00a0]\d{4}){2,7}(?:[ \u00a0]\d{1,3})?\b|\d+(?:\.\d+)?%|\b\d{2}\.\d{2}\.20\d{2}\b)/g);
+  const parts = normalized.split(/(„[^“]*“|"[^"\n]*"|\b[A-Z]{2}\d{2}(?:[ \u00a0]\d{4}){2,7}(?:[ \u00a0]\d{1,3})?\b)/g);
   return parts.map((part, i) => {
     if (!part) return null;
     const isIban = /^[A-Z]{2}\d{2}/.test(part);
     const isQuote = part.startsWith("„") || part.startsWith('"');
-    const isPercent = /^\d+(?:\.\d+)?%$/.test(part);
-    const isDate = /^\d{2}\.\d{2}\.20\d{2}$/.test(part);
     if (isIban) return <span key={i} dir="ltr" className="bv-iban">{part.replace(/ /g, "\u00a0")}</span>;
-    if (isPercent) return <span key={i} dir="ltr" className="bv-percent">{part}</span>;
-    if (isDate) return <span key={i} dir="ltr" className="bv-date">{part}</span>;
     if (isQuote) return <bdi key={i} dir="ltr" className="bv-german-quote">{part}</bdi>;
     return <span key={i}>{part}</span>;
   });
+}
+
+function LegalText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\n\n+/).map((para, i) => (
+        <p key={i} className="bv-legal-p mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">
+          {para.split(/(contact@bismarkvault\.org|Malek Alsirreih|BismarkVault AI|OpenRouter|Turso \(EU West\)|AGPL-3\.0|\(Impressum\)|\(AGB\))/g).map((part, j) =>
+            /^(contact@|Malek |BismarkVault|OpenRouter|Turso|AGPL|\()/.test(part)
+              ? <bdi key={j} dir="ltr">{part}</bdi>
+              : <span key={j}>{part}</span>)}
+        </p>
+      ))}
+    </>
+  );
 }
 
 function characterCountText(t: (typeof T)[Lang], count: number, lang: Lang): string {
@@ -3432,6 +3478,24 @@ export function App() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [question, setQuestion] = useState("");
+  useEffect(() => {
+    setQuestion((prev) => {
+      for (const copy of Object.values(ASSISTANT_TEXT)) {
+        const idx = copy.suggestions.indexOf(prev as never);
+        if (idx >= 0) return ASSISTANT_TEXT[lang].suggestions[idx] ?? prev;
+      }
+      return prev;
+    });
+    setTitle((prev) => {
+      const key = sampleKeyForTitle(prev);
+      return key ? SAMPLE_TITLES[lang][key] : prev;
+    });
+    setCurrent((prev) => {
+      if (!prev) return prev;
+      const key = sampleKeyForTitle(prev.title);
+      return key ? { ...prev, title: SAMPLE_TITLES[lang][key] } : prev;
+    });
+  }, [lang]);
   const assistantConsent = aiConsent;
   const [assistantError, setAssistantError] = useState("");
   // Granting the unified session consent at any surface clears stale
@@ -3969,7 +4033,7 @@ export function App() {
 
   function loadSample(key: keyof typeof SAMPLES) {
     const s = SAMPLES[key];
-    setTitle(s.title);
+    setTitle(SAMPLE_TITLES[lang][key]);
     setText(s.text);
         setImage(null);
     setSourceKind("text");
@@ -5669,7 +5733,7 @@ export function App() {
             <ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} />
             <Dashboard lang={lang} deadlines={deadlines} />
             <h2 className="flex items-center gap-2 text-2xl font-bold">
-              <History size={24} color="var(--accent)" aria-hidden /> {t.historyTitle}
+              <Vault size={24} className="bv-page-heading-icon" color="var(--accent)" aria-hidden /> {t.historyTitle}
             </h2>
             <ModuleNote id="vault" lang={lang} />
             {vaultAccess === null ? (
@@ -5945,7 +6009,7 @@ export function App() {
                       <ul className="mt-2 space-y-2">
                         {items.map((item) => (
                           <li key={item.id} className="flex items-center gap-2">
-                            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{item.title}</span>
+                            <span className="bv-doc-title min-w-0 flex-1 text-sm font-semibold" title={item.title}><bdi>{localizeResultLabel(item.title, lang)}</bdi></span>
                             <select
                               aria-label={`${t.assignCase}: ${item.title}`}
                               value={item.caseId ?? ""}
@@ -6002,7 +6066,7 @@ export function App() {
                         onClick={() => openSaved.mutate(item.id)}
                         className="min-w-0 flex-1 text-start"
                       >
-                        <span className="block truncate font-bold">{item.title}</span>
+                        <span className="bv-doc-title block font-bold" title={item.title}><bdi>{localizeResultLabel(item.title, lang)}</bdi></span>
                         <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-[var(--dim)]">{renderIsolatedText(item.summary, lang)}</span>
                         <span className="mt-2 flex flex-wrap gap-2 text-xs">
                           <span className="rounded-full px-2 py-0.5 font-bold" style={{ color: riskColor(item.overallRisk), border: `1px solid ${riskColor(item.overallRisk)}` }}>
@@ -6202,13 +6266,13 @@ export function App() {
 
             <h3 id="privacy" className="mt-8 text-lg font-bold">{t.privacyTitle}</h3>
             <ModuleNote id="privacy" lang={lang} />
-            <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{LEGAL_TEXTS[lang].privacy}</p>
+            <LegalText text={LEGAL_TEXTS[lang].privacy} />
 
             <h3 id="impressum" className="mt-8 text-lg font-bold">{t.legalTitle}</h3>
             <ModuleNote id="legal" lang={lang} />
             <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{t.legalBody}</p>
             <h3 id="terms" className="mt-8 text-lg font-bold">{LEGAL_TEXTS[lang].termsTitle}</h3>
-            <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{LEGAL_TEXTS[lang].terms}</p>
+            <LegalText text={LEGAL_TEXTS[lang].terms} />
             <p className="mt-2 font-semibold">{t.ownerLine}</p>
             <p className="mt-2 font-semibold">{t.addressLabel}</p>
             <address dir="ltr" className="mt-0.5 inline-block text-left not-italic leading-relaxed text-[var(--dim)]">
@@ -6427,7 +6491,7 @@ function ResultView({
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">{t.resultTitle}</h2>
-          <p className="bv-result-doc-title mt-0.5 truncate font-semibold text-[var(--dim)]"><bdi>{localizeResultLabel(title, lang)}</bdi></p>
+          <p className="bv-result-doc-title bv-doc-title mt-0.5 font-semibold text-[var(--dim)]" title={title}><bdi>{localizeResultLabel(title, lang)}</bdi></p>
           <ModuleNote id="result" lang={lang} />
           {r.detectedType && (
             <p className="mt-1 text-sm text-[var(--dim)]">

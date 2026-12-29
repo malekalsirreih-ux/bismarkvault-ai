@@ -1543,13 +1543,13 @@ const threatItemSchema = z.object({
   summary: z.string(),
   action: z.string(),
   sourceName: z.string(),
-  sourceUrl: z.string(),
-  sourceDate: z.string(),
+  sourceUrl: z.string().url().or(z.literal("")),
+  sourceDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
 });
 const threatPanelSchema = z.object({
-  updatedAt: z.string(),
+  updatedAt: z.string().datetime(),
   language: languageSchema,
-  items: z.array(threatItemSchema),
+  items: z.array(threatItemSchema).length(3).refine((items) => new Set(items.map((i) => i.category)).size === 3, "one item per category"),
 });
 type ThreatPanel = z.infer<typeof threatPanelSchema>;
 
@@ -1850,6 +1850,17 @@ function brandImpersonationHost(host: string): string | null {
   return null;
 }
 
+function isOfficialBrandHost(brand: string, host: string): boolean {
+  const h = host.toLowerCase(); const registrable = registrableDomain(h);
+  return (OFFICIAL_BRAND_DOMAINS[brand] ?? []).some((d) => registrable === d || h === d || h.endsWith(`.${d}`));
+}
+function claimedBrandMismatch(text: string, host: string): string | null {
+  const lower = ` ${text.toLowerCase()} `;
+  for (const brand of Object.keys(OFFICIAL_BRAND_DOMAINS)) {
+    if (new RegExp(`(^|[^a-z0-9])${brand}([^a-z0-9]|$)`).test(lower) && !isOfficialBrandHost(brand, host)) return brand;
+  }
+  return null;
+}
 function trustSignals(kind: "company" | "link" | "invoice", input: string): TrustSignal[] {
   const out: TrustSignal[] = [];
   const text = input.toLowerCase();
@@ -2572,7 +2583,7 @@ export const Actions = {
       let floor = 0;
       let impersonated = "";
       for (const host of hosts) {
-        const brand = brandImpersonationHost(host);
+        const brand = brandImpersonationHost(host) ?? claimedBrandMismatch(args.text, host);
         if (brand) { impersonated = brand; floor = Math.max(floor, lowerText.includes(brand) ? 85 : 75); }
       }
       if (floor === 0) return result;
@@ -3497,7 +3508,7 @@ export const Actions = {
         if (h.includes("xn--")) floor = Math.max(floor, 60);
         if (/(paypal|apple|microsoft|amazon|dhl|sparkasse|volksbank|postbank|commerzbank|telekom|finanzamt|revolut|netflix)/.test(h)
           && /(secure|login|verify|account|update|confirm|support|banking)/.test(h + parsed.pathname.toLowerCase())) floor = Math.max(floor, 75);
-        const impersonatedBrand = brandImpersonationHost(h);
+        const impersonatedBrand = brandImpersonationHost(h) ?? claimedBrandMismatch(args.claimedSender, h);
         if (impersonatedBrand) floor = Math.max(floor, args.claimedSender.toLowerCase().includes(impersonatedBrand) ? 85 : 75);
         if (parsed.protocol !== "https:" && floor > 0) floor = Math.max(floor, 80);
       } else {
@@ -3507,7 +3518,20 @@ export const Actions = {
       const verdict = score >= 70 ? "likely_scam" as const
         : score >= 40 ? (result.verdict === "likely_legit" ? "suspicious" as const : result.verdict)
         : result.verdict;
-      return { host: host || raw.slice(0, 80), ...result, score, verdict };
+      const impersonatedBrand = parsed ? (brandImpersonationHost(parsed.hostname.toLowerCase()) ?? claimedBrandMismatch(args.claimedSender, parsed.hostname)) : null;
+      if (impersonatedBrand) {
+        const detail: Record<string, { title: string; detail: string }> = {
+          ar: { title: "انتحال علامة معروفة", detail: `الرابط لا يقود إلى النطاق الرسمي لـ ${impersonatedBrand.toUpperCase()}. لا تدخل بياناتك؛ تحقق من التطبيق أو الموقع الرسمي بنفسك.` },
+          en: { title: "Known-brand impersonation", detail: `The link does not lead to ${impersonatedBrand.toUpperCase()}'s official domain. Do not enter data; verify in the official app or site yourself.` },
+          de: { title: "Imitation einer bekannten Marke", detail: `Der Link führt nicht auf die offizielle Domain von ${impersonatedBrand.toUpperCase()}. Keine Daten eingeben; selbst über App oder offizielle Seite prüfen.` },
+          es: { title: "Suplantación de una marca conocida", detail: `El enlace no lleva al dominio oficial de ${impersonatedBrand.toUpperCase()}. No introduzcas datos; verifica en la app o el sitio oficial.` },
+          fr: { title: "Usurpation d'une marque connue", detail: `Le lien ne mène pas au domaine officiel de ${impersonatedBrand.toUpperCase()}. N'entrez aucune donnée ; vérifiez dans l'application ou le site officiel.` },
+          tr: { title: "Bilinen marka taklidi", detail: `Bağlantı ${impersonatedBrand.toUpperCase()} resmi alan adına gitmiyor. Veri girmeyin; resmi uygulama veya siteden kendiniz doğrulayın.` },
+        };
+        const sig = detail[args.language] ?? detail.en!;
+        return { host: host || raw.slice(0, 80), ...result, score, verdict, legitSignals: [], signals: [{ title: sig.title, detail: sig.detail, severity: "high" as const }, ...result.signals] };
+      }
+      return { host: host || raw.slice(0, 80), ...result, score, verdict, legitSignals: floor >= 70 ? [] : result.legitSignals };
     },
   }),
 
@@ -3703,7 +3727,7 @@ export const Actions = {
           `Write entirely in ${LANG_NAME[args.language]}.`,
           "You are preparing a 'Threat Weather' panel for ordinary people and small offices, based ONLY on the search evidence below. Produce exactly one item per category (phishing, ransomware, supply_chain).",
           "For each item: severity = how serious the current climate is for a household/small office (low/medium/high); title = short plain headline; summary = 2-3 sentences with the concrete dated facts and numbers from the evidence, no exaggeration beyond the sources; action = one concrete thing to do this week; sourceName = the publication/organization; sourceUrl = copy the exact URL of the evidence item you used, character for character; sourceDate = its publication date as YYYY-MM-DD if known, else an empty string.",
-          "Never invent incidents, numbers, or URLs. If evidence for a category is thin, say so in the summary and lower the severity.",
+          "Never invent incidents, numbers, or URLs. If evidence for a category is thin, say so in the summary and lower the severity. Never repeat the same assessment note, title, or summary across items; each category gets its own distinct facts.",
           evidence,
         ].join("\n\n"),
         { schema: z.object({ items: z.array(threatItemSchema).length(3) }), timeout_secs: 240 },
@@ -3713,7 +3737,12 @@ export const Actions = {
       for (const { category, results } of searches) {
         allowed.set(category, results.map((r) => r.url).filter((u): u is string => typeof u === "string" && u.length > 0));
       }
-      const items = structured.items.map((item) => {
+      const seenCategories = new Set<string>();
+      const uniqueItems = structured.items.filter((item) => {
+        if (seenCategories.has(item.category)) return false;
+        seenCategories.add(item.category); return true;
+      });
+      const items = uniqueItems.map((item) => {
         const urls = allowed.get(item.category) ?? [];
         return urls.includes(item.sourceUrl) ? item : { ...item, sourceUrl: urls[0] ?? "" };
       });

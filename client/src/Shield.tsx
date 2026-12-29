@@ -961,7 +961,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
   return (
     <div dir={dir} className="bv-shield-page py-6">
       {/* Header */}
-      <section className="bv-hero text-center">
+      <section className="bv-hero bv-shield-hero text-center">
         <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
           <ShieldIcon size={14} aria-hidden /> {t.honestBadge}
         </p>

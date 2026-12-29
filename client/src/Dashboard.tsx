@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import {
 Sun, Moon, Cloud, CloudSun, CloudMoon, CloudRain, CloudDrizzle, CloudSnow,
 CloudLightning, CloudFog, MapPin, Search, LocateFixed, Wind, Droplets,
@@ -216,6 +216,7 @@ export function NewsTicker() {
     }),
     enabled: loc !== null,
     staleTime: 30 * 60 * 1000,
+    placeholderData: keepPreviousData,
   });
   const weather = weatherQuery.data?.weather ?? null;
   const time = new Intl.DateTimeFormat("en-GB", {
@@ -229,7 +230,7 @@ export function NewsTicker() {
     : weather
       ? `Weather · ${weather.city ?? loc.city ?? "Your location"} · ${weather.current.temp}° · ${DASH.en.conditions[weather.current.condition]}`
       : weatherQuery.isPending
-        ? "Weather · Loading…"
+        ? `Weather · ${loc.city ?? "Your location"} · Loading…`
         : "Weather · Unavailable right now";
   const items = [
     { icon: <ClockIcon />, label: "Local time", value: time },
@@ -296,6 +297,7 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
     }),
     enabled: loc !== null,
     staleTime: 30 * 60 * 1000,
+    placeholderData: keepPreviousData,
   });
   const weather = weatherQuery.data?.weather ?? null;
 
@@ -398,7 +400,7 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
       aria-label={`${d.clockLabel} · ${d.weatherLabel} · ${d.calendarLabel}`}
       className="bv-dashboard mt-5"
     >
-      <div className="grid lg:grid-cols-[1.05fr_1.15fr_1fr]">
+      <div className="bv-dashboard-grid grid lg:grid-cols-[1.05fr_1.15fr_1fr]">
         {/* ---- Clock ---- */}
         <div className="bv-dash-cell" dir="ltr" lang="en">
           <p className={sectionTitle}>{DASH.en.clockLabel}</p>
@@ -430,11 +432,15 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
           </div>
           <ModuleNote id="weather" lang="en" />
 
-          {loc && weatherQuery.isPending && (
-            <p className="mt-4 text-sm text-[var(--dim)]">{DASH.en.locating}</p>
+          {loc && weatherQuery.isPending && !weather && (
+            <div role="status" aria-busy="true" className="bv-weather-skeleton mt-4" aria-label={`Loading weather${loc.city ? ` for ${loc.city}` : ""}`}>
+              <p className="text-sm font-semibold text-[var(--dim)]">Loading weather{loc.city ? ` · ${loc.city}` : ""}…</p>
+              <div className="mt-3 h-12 w-32 rounded-xl bg-[var(--accent-soft)]" aria-hidden />
+              <div className="mt-2 h-4 w-48 rounded bg-[var(--accent-soft)]" aria-hidden />
+            </div>
           )}
 
-          {loc && !weatherQuery.isPending && weather && (
+          {loc && weather && (
             <div className="mt-2">
               <div className="flex items-center gap-3">
                 <ConditionIcon condition={weather.current.condition} isDay={weather.current.isDay} size={46} />

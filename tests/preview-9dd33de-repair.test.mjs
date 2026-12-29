@@ -30,7 +30,7 @@ test("percents never glue to neighbouring words", () => {
     assert.match(read(`client/src/${f}`), /spacePercents\(/, f);
   }
   const app = read("client/src/App.tsx");
-  assert.match(app, /className="bv-percent">\{part\}<\/span>/);
+  assert.doesNotMatch(app, /className="bv-percent">\{part\}<\/span>/); // percent stays in the text node so spaces survive extraction
 });
 
 test("today label keeps space after separator; ticker stays English", () => {

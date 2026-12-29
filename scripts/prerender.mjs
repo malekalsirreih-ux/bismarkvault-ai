@@ -54,11 +54,23 @@ const bundled = buildSync({
 const { LEGAL_TEXTS } = await import(
   "data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64")
 );
+const logoBundled = buildSync({
+  entryPoints: ["client/src/assets/bismarkvault-logo.ts"],
+  bundle: true, write: false, format: "esm", platform: "node",
+});
+const { bismarkVaultLogo } = await import(
+  "data:text/javascript;base64," + Buffer.from(logoBundled.outputFiles[0].text).toString("base64")
+);
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const paras = (s) => s.split(/\n\n+/).map((p) => `<p>${esc(p).replace(/\n/g, "<br />")}</p>`).join("\n");
-const addressHtml = `<address dir="ltr">${address.map(esc).join("<br />")}</address>`;
-const legalNav = `<nav aria-label="Legal"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a> · <a href="mailto:contact@bismarkvault.org" dir="ltr">contact@bismarkvault.org</a></nav>`;
+const bidiWrap = (html) => html
+  .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, (m) => `<bdi dir="ltr">${m}</bdi>`)
+  .replace(/\b(?:Malek Alsirreih|BismarkVault AI|OpenRouter|Turso|Vercel|AGPL-3\.0|Impressum|Datenschutz|AGB|EU West|EEA|EWR)\b/g, (m) => `<bdi dir="ltr">${m}</bdi>`);
+const paras = (s) => s.split(/\n\n+/).map((p) => `<p class="legal-p">${bidiWrap(esc(p).replace(/\n/g, "<br />"))}</p>`).join("\n");
+const addressHtml = `<address dir="ltr" class="legal-address">${address.map(esc).join("<br />")}</address>`;
+const legalNav = `<nav aria-label="Legal"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a> · <a href="mailto:contact@bismarkvault.org" dir="ltr" style="unicode-bidi:isolate">contact@bismarkvault.org</a></nav>`;
+const siteNav = `<nav aria-label="BismarkVault AI" class="site-nav"><a href="/analyze">Analyze</a><a href="/shield">Shield</a><a href="/tools">Tools</a><a href="/vault">Vault</a><a href="/developers">Developers</a><a href="/about">Trust</a></nav>`;
+const langNav = `<nav aria-label="Languages" class="lang-nav">${["de", ...LANGS.filter((l) => l !== "de")].map((l) => `<a href="#lang-${l}" lang="${l}">${LANG_NAMES[l]}</a>`).join("")}</nav>`;
 const dirOf = (l) => (l === "ar" ? "rtl" : "ltr");
 
 // --- homepage: static text inside the React root (replaced on mount) ---
@@ -93,12 +105,19 @@ index = index.replace('<div data-generated-space-root=""></div>', homepageStatic
 writeFileSync("dist/index.html", index);
 
 // --- legal pages: German first (authoritative), then the other five ---
-const legalCss = `body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;line-height:1.75}
-main{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+const legalCss = `*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;line-height:1.75}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
 h1{font-size:2rem;line-height:1.25}h2{margin-top:2.2em;color:#8a6d1f}
 a{color:#8a6d1f;font-weight:600}address{font-style:normal}
-header{border-bottom:1px solid #e7ddc4}header div{max-width:760px;margin:0 auto;padding:16px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-.brand{font-weight:800;color:#111;text-decoration:none;font-size:1.1rem}`;
+.legal-p{unicode-bidi:plaintext}.legal-address{display:inline-block;text-align:left;unicode-bidi:isolate}
+[dir="rtl"] .legal-address{text-align:left}bdi{unicode-bidi:isolate}
+header{border-bottom:1px solid #e7ddc4;background:#fff;position:sticky;top:0}
+header .bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:#111;text-decoration:none;font-size:1.05rem}
+.brand img{width:26px;height:39px;object-fit:contain}.brand .ai{color:#8a6d1f}
+.site-nav,.lang-nav{display:flex;gap:12px;flex-wrap:wrap}.site-nav a,.lang-nav a{text-decoration:none}
+.lang-nav{margin-inline-start:auto;font-size:.9rem}footer{margin-top:40px;border-top:1px solid #e7ddc4;padding-top:16px}
+@media(max-width:640px){main{padding-top:22px}h1{font-size:1.65rem}.lang-nav{margin-inline-start:0}}`;
 
 function legalPage({ file, path, title, description, bodyDe, bodyOther }) {
   const html = `<!doctype html>
@@ -120,10 +139,10 @@ function legalPage({ file, path, title, description, bodyDe, bodyOther }) {
     <style>${legalCss}</style>
   </head>
   <body>
-    <header><div><a class="brand" href="/">BismarkVault AI</a>${legalNav}</div></header>
+    <header><div class="bar"><a class="brand" href="/"><img src="${bismarkVaultLogo}" alt="" width="26" height="39" />BismarkVault <span class="ai">AI</span></a>${siteNav}${langNav}</div></header>
     <main>
       <h1>${esc(title)}</h1>
-      ${bodyDe}
+      <section lang="de" dir="ltr" id="lang-de">${bodyDe}</section>
       ${bodyOther}
       <footer>${legalNav}</footer>
     </main>
@@ -135,14 +154,14 @@ function legalPage({ file, path, title, description, bodyDe, bodyOther }) {
 
 const otherLangs = (render) =>
   LANGS.filter((l) => l !== "de")
-    .map((l) => `<section lang="${l}" dir="${dirOf(l)}"><h2>${esc(LANG_NAMES[l])}</h2>${render(l)}</section>`)
+    .map((l) => `<section lang="${l}" dir="${dirOf(l)}" id="lang-${l}"><h2>${esc(LANG_NAMES[l])}</h2>${render(l)}</section>`)
     .join("\n");
 
 const impressumBody = (l) => `
-        <p>${esc(ownerLine[l])}</p>
-        <p><strong>${esc(addressLabel[l])}</strong></p>
+        <p class="legal-p">${bidiWrap(esc(ownerLine[l]))}</p>
+        <p class="legal-p"><strong><bdi>${esc(addressLabel[l])}</bdi></strong></p>
         ${addressHtml}
-        <p>${esc(contactBody[l])} <a href="mailto:contact@bismarkvault.org" dir="ltr">contact@bismarkvault.org</a></p>
+        <p class="legal-p">${bidiWrap(esc(contactBody[l]))} <a href="mailto:contact@bismarkvault.org" dir="ltr" style="unicode-bidi:isolate">contact@bismarkvault.org</a></p>
         <h3>${esc(legalTitle[l])}</h3>
         ${paras(legalBody[l])}`;
 
@@ -156,13 +175,13 @@ legalPage({
   file: "datenschutz.html", path: "/datenschutz", title: "Datenschutz",
   description: "Datenschutzerklärung von BismarkVault AI — keine Werbung, kein Verkauf personenbezogener Daten.",
   bodyDe: `<h2 lang="de">${esc(privacyTitle.de)}</h2>${paras(LEGAL_TEXTS.de.privacy)}<p><strong>${esc(addressLabel.de)}</strong></p>${addressHtml}`,
-  bodyOther: otherLangs((l) => `<h3>${esc(privacyTitle[l])}</h3>${paras(LEGAL_TEXTS[l].privacy)}<p><strong>${esc(addressLabel[l])}</strong></p>${addressHtml}`),
+  bodyOther: otherLangs((l) => `<h3>${esc(privacyTitle[l])}</h3>${paras(LEGAL_TEXTS[l].privacy)}<p class="legal-p"><strong><bdi>${esc(addressLabel[l])}</bdi></strong></p>${addressHtml}`),
 });
 legalPage({
   file: "agb.html", path: "/agb", title: "AGB — Nutzungsbedingungen",
   description: "Nutzungsbedingungen von BismarkVault AI — kostenloser, nicht gewinnorientierter Dienst, keine Rechtsberatung.",
   bodyDe: `<h2 lang="de">${esc(LEGAL_TEXTS.de.termsTitle)}</h2>${paras(LEGAL_TEXTS.de.terms)}<p><strong>${esc(addressLabel.de)}</strong></p>${addressHtml}`,
-  bodyOther: otherLangs((l) => `<h3>${esc(LEGAL_TEXTS[l].termsTitle)}</h3>${paras(LEGAL_TEXTS[l].terms)}<p><strong>${esc(addressLabel[l])}</strong></p>${addressHtml}`),
+  bodyOther: otherLangs((l) => `<h3>${esc(LEGAL_TEXTS[l].termsTitle)}</h3>${paras(LEGAL_TEXTS[l].terms)}<p class="legal-p"><strong><bdi>${esc(addressLabel[l])}</bdi></strong></p>${addressHtml}`),
 });
 
 // --- sitemap: final direct URLs only, nothing that redirects ---

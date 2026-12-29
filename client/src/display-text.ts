@@ -8,14 +8,23 @@ export function spacePercents(value: string): string {
   if (!value) return value;
   const protectedParts: string[] = [];
   let out = value.replace(/\u00a0/g, " ").replace(
-    /https?:\/\/[^\s]+|www\.[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+    /https?:\/\/[^\s]+|www\.[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b(?:[a-z0-9-]+\.)+(?:com|de|org|net|top|io|eu|info|xyz|online|site|app|dev|co|me|gov|edu)\b|\b(?:Node\.js|e\.g\.|i\.e\.|z\.B\.|u\.a\.|etc\.)/gi,
     (m) => { protectedParts.push(m); return `\uE000${protectedParts.length - 1}\uE001`; },
   );
   // Arabic-Indic digits and the Arabic percent sign read as Western digits/%.
-  out = out.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660));
+  out = out.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/(\d)\u066b(\d)/g, "$1.$2").replace(/(\d)\u066c(?=\d)/g, "$1,");
+  out = out
+    .replace(/BismarkVaultAI/g, "BismarkVault AI")
+    .replace(/([\p{L}\p{N}]):(?=\d)/gu, "$1: ")
+    .replace(/\s*·\s*/g, " · ")
+    .replace(/(€)(?=[\p{L}])/gu, "$1 ")
+    .replace(/(%)\/(?=[\p{L}])/gu, "$1 / ")
+    .replace(/([\p{L}])(\d{1,2}\.\d{1,2}\.)/gu, "$1 $2")
+    .replace(/([\p{Ll}])(\d+\.(?=[A-ZÄÖÜ]))/gu, "$1 $2");
   out = out.replace(/(\d+(?:[.,]\d+)?)\s*(?:٪|percent|per\s*cent|prozent|por\s*ciento|pour\s*cent|yüzde|بالمئة|بالمائة)/gi, "$1%");
   out = out.replace(/(?:٪|%)\s*(\d+(?:[.,]\d+)?)/g, "$1%");
-  out = out.replace(/(\d+),(\d+)%/g, "$1.$2%");
+  out = out.replace(/(\d[\d.]*),(\d+)\s*%/g, (_m, intPart, frac) => `${intPart.replace(/\./g, "")}.${frac}%`).replace(/(%)(?=['’][\p{L}])/gu, "$1 ");
   out = out.replace(/(\d+(?:\.\d+)?)\s+%/g, "$1%");
   // Percent boundaries: letters/digits before, letters after; punctuation
   // stays attached to the percent instead of receiving a stray space.

@@ -62,7 +62,7 @@ const S: Record<DevLang, DevStrings> = {
     ],
     tiersTitle: "الأسعار: مجاني الآن، احترافي لاحقًا بشفافية",
     tiers: [
-      { name: "المجتمع", price: "مجاني", body: "وكيل الويب كاملًا، والبداية غير الربحية للـAPI بحدود معدل عادلة. هذا هو الوعد الحالي." },
+      { name: "المجتمع", price: "مجاني", body: "وكيل الويب كاملًا، والبداية غير الربحية لـ API بحدود معدل عادلة. هذا هو الوعد الحالي." },
       { name: "المطور", price: "يُعلن لاحقًا", body: "حدود أعلى ومفاتيح متعددة وبيئة تجربة موسعة، بسعر يغطي الكلفة لا يطارد الربح، إن أطلقناها." },
       { name: "الاحترافي", price: "يُعلن لاحقًا", body: "للمكاتب الصغيرة: دعم وأولوية واتفاقية مستوى خدمة. لا أسعار مخترعة اليوم؛ تُنشر قبل أي إطلاق مدفوع." },
     ],
@@ -395,12 +395,13 @@ export function Developers({ lang, onNavigate }: { lang: DevLang; onNavigate: (v
       <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--warn)] px-3 py-1 text-xs font-bold text-[var(--warn)]">
         <Rocket size={14} aria-hidden /> {t.honestBadge}
       </p>
-      <h2 className="font-display mt-3 flex items-center gap-2 text-3xl font-bold">
+      <h2 className="bv-page-heading font-display mt-3 flex items-center gap-2 text-3xl font-bold">
         <Code2 size={28} className="text-[var(--accent)]" aria-hidden /> {t.title}
       </h2>
-      <p className="mt-2 max-w-3xl leading-relaxed text-[var(--dim)]">{t.subtitle}</p>
-      <ModuleNote id="developers" lang={lang} />
-      <p className="mt-3 max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm leading-relaxed text-[var(--dim)]">{t.honestText}</p>
+      <div className="bv-dev-intro mt-2 grid items-start gap-3 lg:grid-cols-2">
+        <div><p className="leading-relaxed text-[var(--dim)]">{t.subtitle}</p><ModuleNote id="developers" lang={lang} /></div>
+        <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm leading-relaxed text-[var(--dim)]">{t.honestText}</p>
+      </div>
 
       <div className="mt-6 grid gap-3 lg:grid-cols-3">
         {t.phases.map((phase, i) => {

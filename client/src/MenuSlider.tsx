@@ -21,7 +21,7 @@ const S = {
       ["حلّل أي مستند قبل أن توقّع", "عقود وفواتير وخطابات رسمية بالنص أو PDF أو الصورة: مبالغ ومهل ومخاطر قانونية بلغة بسيطة وبست لغات.", "ابدأ التحليل"],
       ["مركز كشف الاختراق", "للجوالات والبنوك والدوائر الحكومية: أعراض موزونة، مسح أدلة على جهازك، وخطة احتواء أول 60 دقيقة.", "افتح الدرع"],
       ["كاشف الاحتيال والتصيد", "الصق أي رسالة مشبوهة واعرف علامات الاحتيال وما تفعله وما لا تفعله أبدًا — قبل أن تضغط أي رابط.", "افحص رسالة"],
-      ["رسائل رسمية وتنبيهات مهل", "إلغاء واعتراض وتمديد مهلة بصيغة دولتك، ومواعيد نهائية مرتبة مع ملف تقويم يذكّرك قبل انتهائها.", "افتح القبو"],
+      ["رسائل رسمية وتنبيهات مهل", "إلغاء واعتراض وتمديد مهلة بصيغة دولتك، ومواعيد نهائية مرتبة مع ملف تقويم يذكّرك قبل انتهائها.", "قبو المالك"],
       ["مجلس الوكلاء ومحاكاة المستقبل", "خمسة وكلاء متخصصين وفريق أحمر يعارضك، وتكلفة قرارك بعد سنة وثلاث وخمس سنوات بالأرقام.", "جرّب الأدوات"],
       ["مجاني وغير ربحي، بلا بيع لبياناتك", "لا أسعار ولا إعلانات. قبو خاص بالمالك، وحذف كامل بيدك، وخارطة طريق مفتوحة المصدر للمطورين.", "اعرف المشروع"],
     ],
@@ -37,7 +37,7 @@ const S = {
       ["Understand any document before you sign", "Contracts, invoices and official letters as text, PDF or photo: amounts, deadlines and legal risks in plain language, in six languages.", "Start analyzing"],
       ["Breach Detection Center", "For phones, banks and government agencies: weighted symptoms, on-device evidence scan, and a first-60-minutes containment plan.", "Open the Shield"],
       ["Scam & phishing detector", "Paste any suspicious message and learn the red flags, what to do and what never to do — before you tap any link.", "Check a message"],
-      ["Official letters & deadline alerts", "Cancellation, objection and extension letters in your country's format, plus sorted deadlines with calendar reminders.", "Open the Vault"],
+      ["Official letters & deadline alerts", "Cancellation, objection and extension letters in your country's format, plus sorted deadlines with calendar reminders.", "Owner Vault"],
       ["Agent Council & Future Simulator", "Five specialist agents and a Red Team arguing against you, plus what your decision costs after 1, 3 and 5 years.", "Try the tools"],
       ["Free and non-profit, your data is not for sale", "No pricing, no ads. An owner-only vault, full deletion in your hands, and an open-source roadmap for developers.", "About the project"],
     ],
@@ -53,7 +53,7 @@ const S = {
       ["Jedes Dokument verstehen, bevor Sie unterschreiben", "Verträge, Rechnungen und Behördenbriefe als Text, PDF oder Foto: Beträge, Fristen und rechtliche Risiken in einfacher Sprache, in sechs Sprachen.", "Analyse starten"],
       ["Zentrum zur Einbruchserkennung", "Für Handys, Banken und Behörden: gewichtete Symptome, Beweis-Scan auf Ihrem Gerät und ein Eindämmungsplan für die ersten 60 Minuten.", "Schild öffnen"],
       ["Betrugs- und Phishing-Erkennung", "Fügen Sie eine verdächtige Nachricht ein und erfahren Sie Warnzeichen, was zu tun ist und was nie — bevor Sie einen Link antippen.", "Nachricht prüfen"],
-      ["Offizielle Briefe & Fristenwarnungen", "Kündigung, Widerspruch und Fristverlängerung im Format Ihres Landes, plus sortierte Fristen mit Kalender-Erinnerungen.", "Tresor öffnen"],
+      ["Offizielle Briefe & Fristenwarnungen", "Kündigung, Widerspruch und Fristverlängerung im Format Ihres Landes, plus sortierte Fristen mit Kalender-Erinnerungen.", "Eigentümer-Tresor"],
       ["Agentenrat & Zukunftssimulator", "Fünf Spezialagenten und ein Red Team gegen Sie, plus die Kosten Ihrer Entscheidung nach 1, 3 und 5 Jahren.", "Werkzeuge testen"],
       ["Kostenlos und gemeinnützig, Ihre Daten stehen nicht zum Verkauf", "Keine Preise, keine Werbung. Ein Tresor nur für den Inhaber, vollständiges Löschen in Ihrer Hand und eine Open-Source-Roadmap für Entwickler.", "Über das Projekt"],
     ],
@@ -69,7 +69,7 @@ const S = {
       ["Entiende cualquier documento antes de firmar", "Contratos, facturas y cartas oficiales en texto, PDF o foto: importes, plazos y riesgos legales en lenguaje simple, en seis idiomas.", "Empezar el análisis"],
       ["Centro de detección de intrusiones", "Para móviles, bancos y organismos públicos: síntomas ponderados, escaneo de pruebas en tu dispositivo y plan de contención de los primeros 60 minutos.", "Abrir el Escudo"],
       ["Detector de estafas y phishing", "Pega cualquier mensaje sospechoso y conoce las señales, qué hacer y qué no hacer nunca, antes de tocar un enlace.", "Revisar un mensaje"],
-      ["Cartas oficiales y avisos de plazos", "Cancelación, objeción y prórroga en el formato de tu país, además de plazos ordenados con recordatorios de calendario.", "Abrir la Bóveda"],
+      ["Cartas oficiales y avisos de plazos", "Cancelación, objeción y prórroga en el formato de tu país, además de plazos ordenados con recordatorios de calendario.", "Bóveda del propietario"],
       ["Consejo de agentes y simulador de futuro", "Cinco agentes especialistas y un equipo rojo en tu contra, más el coste de tu decisión tras 1, 3 y 5 años.", "Probar las herramientas"],
       ["Gratuito y sin fines de lucro; tus datos no se venden", "Sin precios ni anuncios. Bóveda solo para el propietario, borrado total en tus manos y hoja de ruta de código abierto para desarrolladores.", "Conocer el proyecto"],
     ],
@@ -85,7 +85,7 @@ const S = {
       ["Comprenez tout document avant de signer", "Contrats, factures et courriers officiels en texte, PDF ou photo : montants, délais et risques juridiques en langage simple, en six langues.", "Commencer l'analyse"],
       ["Centre de détection d'intrusion", "Pour téléphones, banques et administrations : symptômes pondérés, analyse des preuves sur votre appareil et plan de confinement des 60 premières minutes.", "Ouvrir le Bouclier"],
       ["Détecteur d'arnaques et de phishing", "Collez un message suspect et découvrez les signaux d'alerte, quoi faire et ne jamais faire, avant de toucher un lien.", "Vérifier un message"],
-      ["Courriers officiels et alertes de délais", "Résiliation, opposition et prolongation au format de votre pays, plus des délais triés avec rappels calendrier.", "Ouvrir le Coffre"],
+      ["Courriers officiels et alertes de délais", "Résiliation, opposition et prolongation au format de votre pays, plus des délais triés avec rappels calendrier.", "Coffre du propriétaire"],
       ["Conseil d'agents et simulateur d'avenir", "Cinq agents spécialistes et une équipe rouge contre vous, plus le coût de votre décision après 1, 3 et 5 ans.", "Essayer les outils"],
       ["Gratuit et non lucratif, vos données ne sont pas à vendre", "Aucun prix, aucune publicité. Coffre réservé au propriétaire, suppression totale entre vos mains et feuille de route open source pour développeurs.", "Découvrir le projet"],
     ],
@@ -101,7 +101,7 @@ const S = {
       ["İmzalamadan önce her belgeyi anlayın", "Metin, PDF veya fotoğraf olarak sözleşmeler, faturalar ve resmi yazılar: tutarlar, süreler ve hukuki riskler sade dille, altı dilde.", "Analize başla"],
       ["İhlal Tespit Merkezi", "Telefonlar, bankalar ve kamu kurumları için: ağırlıklı belirtiler, cihazınızda kanıt taraması ve ilk 60 dakika sınırlama planı.", "Kalkanı aç"],
       ["Dolandırıcılık ve kimlik avı dedektörü", "Şüpheli mesajı yapıştırın; bir bağlantıya dokunmadan önce işaretleri, ne yapacağınızı ve asla yapmayacağınızı öğrenin.", "Mesajı kontrol et"],
-      ["Resmi yazılar ve süre uyarıları", "Ülkenizin biçiminde fesih, itiraz ve süre uzatma; ayrıca takvim hatırlatmalı sıralı süreler.", "Kasayı aç"],
+      ["Resmi yazılar ve süre uyarıları", "Ülkenizin biçiminde fesih, itiraz ve süre uzatma; ayrıca takvim hatırlatmalı sıralı süreler.", "Sahibin Kasası"],
       ["Ajan Konseyi ve Gelecek Simülatörü", "Beş uzman ajan ve size karşı çıkan bir Kırmızı Takım; ayrıca kararınızın 1, 3 ve 5 yıl sonraki maliyeti.", "Araçları dene"],
       ["Ücretsiz ve kâr amacı gütmez; verileriniz satılık değil", "Fiyat yok, reklam yok. Yalnızca sahibine özel kasa, tamamen silme sizin elinizde ve geliştiriciler için açık kaynak yol haritası.", "Projeyi tanı"],
     ],
@@ -143,7 +143,7 @@ const SYRIA_STAR =
 
 export function SyriaFlag() {
   return (
-    <svg className="bv-syria-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+    <svg className="bv-syria-flag" viewBox="0 0 30 20" role="img" aria-label="Syria — green, white and black with three red stars" data-flag="syria-three-red-stars" focusable="false">
       <rect width="30" height="20" fill="#ffffff" />
       <rect width="30" height="6.67" fill="#007a3d" />
       <rect y="13.33" width="30" height="6.67" fill="#000000" />

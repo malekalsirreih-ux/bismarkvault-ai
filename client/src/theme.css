@@ -4586,3 +4586,59 @@ html, body, .bv-main { overflow-anchor: none; }
 .bv-wordmark-ai { margin-inline-start: .22em; letter-spacing: .02em; }
 /* Lazy view placeholder keeps page height so footer navigation lands top. */
 .bv-view-loading { min-height: 70vh; }
+
+/* Preview fifteen-defect repair: one page column, unclipped headings,
+   compact cards, readable example, legal bidi, weather skeleton. */
+.bv-main, .bv-main.bv-main-wide {
+  max-width: 1180px !important; width: 100% !important; margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 32px); box-sizing: border-box;
+}
+.bv-syria-flag { width: 1.9em; height: 1.27em; box-shadow: 0 0 0 1.5px rgba(0,0,0,.35); }
+.bv-wordmark-ai { margin-inline-start: 0 !important; letter-spacing: .02em; }
+.bv-main h1, .bv-main h2, .bv-main h3, .bv-main h4 {
+  padding-inline-start: .18rem; overflow: visible;
+}
+.bv-main h1 > svg, .bv-main h2 > svg, .bv-main h3 > svg, .bv-main h4 > svg,
+.bv-page-heading-icon { flex: 0 0 auto; overflow: visible; }
+.bv-dashboard-grid { align-items: start !important; gap: clamp(12px,2vw,20px); }
+.bv-dashboard-grid > .bv-dash-cell { height: auto !important; min-height: 0 !important; align-self: start; }
+.bv-trust-contact { min-height: 0 !important; height: auto !important; padding: 18px !important; }
+.bv-shield-hero { padding-block: clamp(14px,2.5vw,24px) !important; min-height: 0 !important; }
+.bv-shield-hero h2 { margin-top: 10px !important; }
+.bv-shield-hero > p { margin-top: 8px !important; }
+.bv-scene-index {
+  position: relative !important; inset: auto !important; transform: none !important;
+  width: min(100%, 1120px); margin: 14px auto 0; padding-inline: clamp(14px,3vw,32px);
+  box-sizing: border-box;
+}
+.bv-percent, .bv-date { margin-inline: 0 !important; }
+.bv-doc-title {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; white-space: normal;
+}
+.bv-hero-doc, .bv-proof-doc { min-width: 0; overflow: visible !important; }
+.bv-hero-doc-line, .bv-proof-line {
+  white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; overflow-wrap: anywhere; min-width: 0;
+}
+[dir="rtl"] .bv-proof-doc, [dir="rtl"] .bv-hero-doc { transform: none !important; }
+.bv-proof-grid, .bv-hero-grid { min-width: 0; }
+.bv-proof-grid > *, .bv-hero-grid > * { min-width: 0; }
+.bv-legal-p { unicode-bidi: plaintext; }
+.bv-legal-p bdi { unicode-bidi: isolate; }
+.bv-weather-skeleton { min-height: 112px; }
+.bv-weather-loading { min-height: 52px; }
+@media (max-width: 640px) {
+  .bv-main, .bv-main.bv-main-wide { padding-inline: 14px; }
+  .bv-hero-doc, .bv-proof-doc { transform: none !important; }
+  .bv-scene-index { margin-top: 10px; padding-inline: 2px; }
+}
+@media (max-width: 640px) {
+  .bv-topbar-inner { gap: 4px !important; padding-inline: 8px !important; flex-wrap: nowrap !important; }
+  .bv-brand { min-width: 0; flex: 0 1 auto; }
+  .bv-brand .bv-wordmark { font-size: .92rem; white-space: nowrap; }
+  .bv-topbar .bv-lang { flex: 0 1 auto; min-width: 0; gap: 1px !important; margin-inline-start: auto; }
+  .bv-topbar .bv-lang button { min-width: 32px !important; width: 32px; padding-inline: 2px !important; }
+  .bv-topbar .bv-lang button > span:last-child { display: none !important; }
+  .bv-topbar .bv-syria-flag { width: 1.65em; height: 1.1em; }
+}

@@ -14,8 +14,8 @@ test("zod is at or above the GHSA-mrhx-c7xc-m3w5 fix", () => {
 test("saving is opt-in by default for privacy in six languages", () => {
   assert.match(app, /const \[save, setSave\] = useState\(false\); \/\/ Privacy first: saving is opt-in\./);
   assert.equal((app.match(/saveHint:/g) ?? []).length, 6);
-  assert.match(app, /Off by default for privacy/);
-  assert.match(app, /غير مفعّل افتراضيًا للخصوصية/);
+  assert.match(app, /Owner-only and off by default/);
+  assert.match(app, /للمالك فقط وغير مفعّل افتراضيًا/);
 });
 
 test("known result labels relabel after a UI language switch", () => {

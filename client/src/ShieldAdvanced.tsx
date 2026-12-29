@@ -44,7 +44,7 @@ interface AdvStrings {
   calcSavings: string; calcNote: string; perYear: string;
   weatherTitle: string; weatherSub: string; weatherUpdated: string;
   weatherRefresh: string; weatherRefreshing: string; weatherError: string;
-  weatherSnapshot: string; weatherStale: string; weatherOwnerOnly: string;
+  weatherSnapshot: string; weatherStale: string; weatherStaleShort: string; weatherLoading: string; weatherOldestSource: string; weatherOwnerOnly: string;
   weatherAction: string; weatherSource: string;
   categories: Record<ThreatSeed["category"], string>;
   severity: Record<"low" | "medium" | "high", string>;
@@ -60,7 +60,7 @@ const S: Record<AdvLang, AdvStrings> = {
     labSub: "المهاجم يحتاج ثغرة واحدة، والمدافع يجب أن يكون محقًا دائمًا. لذلك لا نطارد المهاجم بالسرعة، بل نعيد تصميم الدفاع: سطح هجوم أصغر، هويات قصيرة العمر، عزل، وتحقق مستمر. خمس أدوات عملية لهذه المخاوف، دفاعية فقط ولأصولك أنت.",
     principles: ["تقليص سطح الهجوم", "إلغاء كلمات المرور والمفاتيح الدائمة", "هويات قصيرة ومحدودة الصلاحية", "عزل الأنظمة", "تحقق مستمر", "أقل صلاحية للوكلاء"],
     scanTitle: "1) فاحص سطح الهجوم",
-    scanSub: "افحص نطاقك أنت: سجلات DNS العامة (SPF وDMARC وDKIM)، شهادة HTTPS وتاريخ انتهائها، وترويسات الأمان. لا نمسح منافذ ولا نفحص أطرافًا ثالثة.",
+    scanSub: "افحص نطاقك أنت: سجلات DNS العامة (SPF و DMARC و DKIM)، شهادة HTTPS وتاريخ انتهائها، وترويسات الأمان. لا نمسح منافذ ولا نفحص أطرافًا ثالثة.",
     scanPlaceholder: "نطاقك، مثال: bismarkvault.org",
     consent: "هذا نطاقي أو لديّ إذن صريح بفحصه",
     scanBtn: "افحص نطاقي", scanBusy: "جارٍ الفحص…", rescan: "إعادة فحص فورية",
@@ -74,7 +74,7 @@ const S: Record<AdvLang, AdvStrings> = {
     certExpires: "انتهاء الشهادة", evidence: "الدليل",
     status: { pass: "سليم", warn: "يحتاج تحسينًا", fail: "مشكلة", info: "معلومة" },
     findings: {
-      https: { title: "HTTPS يعمل", fix: "فعّل شهادة TLS على الخادم واجعل الموقع يرد عبر HTTPS فقط." },
+      https: { title: "فحص HTTPS", fix: "فعّل شهادة TLS على الخادم واجعل الموقع يرد عبر HTTPS فقط." },
       cert: { title: "شهادة HTTPS وصلاحيتها", fix: "جدّد الشهادة قبل انتهائها وفعّل التجديد التلقائي (Let's Encrypt أو مزودك) مع تنبيه قبل 30 يومًا." },
       httpRedirect: { title: "تحويل HTTP إلى HTTPS", fix: "اجعل كل طلب HTTP يتحول فورًا إلى HTTPS (301) حتى لا تسافر البيانات مكشوفة." },
       hsts: { title: "HSTS — إجبار المتصفح على HTTPS", fix: "أضف ترويسة Strict-Transport-Security بقيمة max-age=31536000; includeSubDomains بعد التأكد أن كل النطاقات الفرعية تعمل بـHTTPS." },
@@ -123,7 +123,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "لوحة تهديدات مؤرخة بمصدر لكل بند وإجراء وقائي. إذا تجاوز تاريخها سبعة أيام تظهر كنسخة قديمة، لا كتحديث حالي.",
     weatherUpdated: "آخر تحديث", weatherRefresh: "حدّث من المصادر الآن",
     weatherRefreshing: "جارٍ جمع المصادر…", weatherError: "تعذّر التحديث الآن؛ المعروض آخر نسخة موثقة.",
-    weatherSnapshot: "أحدث مصدر في هذه النسخة المنسقة", weatherStale: "تنبيه: هذه النسخة قديمة وليست تحديثًا حيًا؛ تحقق من المصادر قبل الاعتماد عليها.", weatherOwnerOnly: "التحديث من المصادر للمالك فقط؛ الزائر يرى آخر نسخة موثقة بتاريخها.",
+    weatherSnapshot: "أقدم مصدر في هذه النسخة المنسقة", weatherStale: "تنبيه: هذه النسخة قديمة وليست تحديثًا حيًا؛ تحقق من المصادر قبل الاعتماد عليها.", weatherStaleShort: "نسخة قديمة", weatherLoading: "جارٍ تحميل طقس التهديدات…", weatherOldestSource: "أقدم مصدر", weatherOwnerOnly: "التحديث من المصادر للمالك فقط؛ الزائر يرى آخر نسخة موثقة بتاريخها.",
     weatherAction: "افعل هذا الأسبوع", weatherSource: "المصدر",
     categories: { phishing: "تصيد بالذكاء الاصطناعي", ransomware: "برامج فدية", supply_chain: "هجمات سلسلة الإمداد" },
     severity: { low: "هادئ", medium: "متقلب", high: "عاصف" },
@@ -199,7 +199,7 @@ const S: Record<AdvLang, AdvStrings> = {
     certExpires: "Certificate expires", evidence: "Evidence",
     status: { pass: "Good", warn: "Improve", fail: "Problem", info: "Info" },
     findings: {
-      https: { title: "HTTPS works", fix: "Enable a TLS certificate and serve the site over HTTPS only." },
+      https: { title: "HTTPS check", fix: "Enable a TLS certificate and serve the site over HTTPS only." },
       cert: { title: "HTTPS certificate & validity", fix: "Renew before expiry and enable auto-renewal (Let's Encrypt or your provider) with a 30-day warning." },
       httpRedirect: { title: "HTTP redirects to HTTPS", fix: "Redirect every HTTP request to HTTPS (301) so data never travels exposed." },
       hsts: { title: "HSTS — force browsers to HTTPS", fix: "Add Strict-Transport-Security: max-age=31536000; includeSubDomains once every subdomain works over HTTPS." },
@@ -248,7 +248,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "A dated threat panel with a source and a protective action per item. Older than seven days it is labelled old, never presented as current.",
     weatherUpdated: "Updated", weatherRefresh: "Refresh from sources now",
     weatherRefreshing: "Gathering sources…", weatherError: "Refresh failed just now; showing the last verified panel.",
-    weatherSnapshot: "Latest source in this curated panel", weatherStale: "Note: this panel is old and is not a live update; check the sources before relying on it.", weatherOwnerOnly: "Refreshing from sources is owner-only; visitors see the last verified panel with its date.",
+    weatherSnapshot: "Oldest source in this curated panel", weatherStale: "Note: this panel is old and is not a live update; check the sources before relying on it.", weatherStaleShort: "Old panel", weatherLoading: "Loading threat weather…", weatherOldestSource: "Oldest source", weatherOwnerOnly: "Refreshing from sources is owner-only; visitors see the last verified panel with its date.",
     weatherAction: "Do this week", weatherSource: "Source",
     categories: { phishing: "AI phishing", ransomware: "Ransomware", supply_chain: "Supply-chain attacks" },
     severity: { low: "Calm", medium: "Unsettled", high: "Storm" },
@@ -324,7 +324,7 @@ const S: Record<AdvLang, AdvStrings> = {
     certExpires: "Zertifikat läuft ab", evidence: "Beleg",
     status: { pass: "Gut", warn: "Verbessern", fail: "Problem", info: "Info" },
     findings: {
-      https: { title: "HTTPS funktioniert", fix: "TLS-Zertifikat aktivieren und die Seite nur über HTTPS ausliefern." },
+      https: { title: "HTTPS-Prüfung", fix: "TLS-Zertifikat aktivieren und die Seite nur über HTTPS ausliefern." },
       cert: { title: "HTTPS-Zertifikat & Gültigkeit", fix: "Vor Ablauf erneuern und Auto-Erneuerung aktivieren (Let's Encrypt oder Anbieter) mit Warnung 30 Tage vorher." },
       httpRedirect: { title: "HTTP leitet auf HTTPS um", fix: "Jede HTTP-Anfrage sofort auf HTTPS umleiten (301), damit Daten nie offen reisen." },
       hsts: { title: "HSTS – Browser zu HTTPS zwingen", fix: "Strict-Transport-Security: max-age=31536000; includeSubDomains setzen, sobald alle Subdomains per HTTPS laufen." },
@@ -373,7 +373,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Eine datierte Bedrohungstafel mit Quelle und Schutzmaßnahme je Eintrag. Älter als sieben Tage wird sie als alt gekennzeichnet, nie als aktuell dargestellt.",
     weatherUpdated: "Aktualisiert", weatherRefresh: "Jetzt aus Quellen aktualisieren",
     weatherRefreshing: "Quellen werden gesammelt…", weatherError: "Aktualisierung fehlgeschlagen; letzte geprüfte Fassung wird gezeigt.",
-    weatherSnapshot: "Neueste Quelle in dieser kuratierten Fassung", weatherStale: "Hinweis: Diese Fassung ist alt und kein Live-Update; prüfen Sie die Quellen, bevor Sie sich darauf verlassen.", weatherOwnerOnly: "Aktualisieren aus Quellen ist nur für den Eigentümer; Besucher sehen die letzte geprüfte Fassung mit Datum.",
+    weatherSnapshot: "Älteste Quelle in dieser kuratierten Fassung", weatherStale: "Hinweis: Diese Fassung ist alt und kein Live-Update; prüfen Sie die Quellen, bevor Sie sich darauf verlassen.", weatherStaleShort: "Alte Fassung", weatherLoading: "Bedrohungswetter wird geladen…", weatherOldestSource: "Älteste Quelle", weatherOwnerOnly: "Aktualisieren aus Quellen ist nur für den Eigentümer; Besucher sehen die letzte geprüfte Fassung mit Datum.",
     weatherAction: "Diese Woche tun", weatherSource: "Quelle",
     categories: { phishing: "KI-Phishing", ransomware: "Ransomware", supply_chain: "Lieferketten-Angriffe" },
     severity: { low: "Ruhig", medium: "Unbeständig", high: "Sturm" },
@@ -449,7 +449,7 @@ const S: Record<AdvLang, AdvStrings> = {
     certExpires: "El certificado caduca", evidence: "Evidencia",
     status: { pass: "Bien", warn: "Mejorar", fail: "Problema", info: "Info" },
     findings: {
-      https: { title: "HTTPS funciona", fix: "Active un certificado TLS y sirva el sitio solo por HTTPS." },
+      https: { title: "Comprobación HTTPS", fix: "Active un certificado TLS y sirva el sitio solo por HTTPS." },
       cert: { title: "Certificado HTTPS y validez", fix: "Renuévelo antes de caducar y active la renovación automática (Let's Encrypt o su proveedor) con aviso de 30 días." },
       httpRedirect: { title: "HTTP redirige a HTTPS", fix: "Redirija toda petición HTTP a HTTPS (301) para que los datos nunca viajen expuestos." },
       hsts: { title: "HSTS — forzar HTTPS en navegadores", fix: "Añada Strict-Transport-Security: max-age=31536000; includeSubDomains cuando todo subdominio funcione por HTTPS." },
@@ -498,7 +498,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Panel de amenazas fechado, con fuente y acción protectora por punto. Con más de siete días se marca como antiguo, nunca como actual.",
     weatherUpdated: "Actualizado", weatherRefresh: "Actualizar desde fuentes ahora",
     weatherRefreshing: "Recogiendo fuentes…", weatherError: "La actualización falló; se muestra el último panel verificado.",
-    weatherSnapshot: "Fuente más reciente de este panel seleccionado", weatherStale: "Nota: este panel es antiguo y no es una actualización en vivo; compruebe las fuentes antes de confiar en él.", weatherOwnerOnly: "Actualizar desde fuentes es solo para el propietario; los visitantes ven el último panel verificado con su fecha.",
+    weatherSnapshot: "Fuente más antigua de este panel seleccionado", weatherStale: "Nota: este panel es antiguo y no es una actualización en vivo; compruebe las fuentes antes de confiar en él.", weatherStaleShort: "Panel antiguo", weatherLoading: "Cargando el clima de amenazas…", weatherOldestSource: "Fuente más antigua", weatherOwnerOnly: "Actualizar desde fuentes es solo para el propietario; los visitantes ven el último panel verificado con su fecha.",
     weatherAction: "Haga esta semana", weatherSource: "Fuente",
     categories: { phishing: "Phishing con IA", ransomware: "Ransomware", supply_chain: "Ataques a la cadena de suministro" },
     severity: { low: "Calma", medium: "Inestable", high: "Tormenta" },
@@ -574,7 +574,7 @@ const S: Record<AdvLang, AdvStrings> = {
     certExpires: "Expiration du certificat", evidence: "Preuve",
     status: { pass: "Bon", warn: "À améliorer", fail: "Problème", info: "Info" },
     findings: {
-      https: { title: "HTTPS fonctionne", fix: "Activez un certificat TLS et servez le site uniquement en HTTPS." },
+      https: { title: "Vérification HTTPS", fix: "Activez un certificat TLS et servez le site uniquement en HTTPS." },
       cert: { title: "Certificat HTTPS et validité", fix: "Renouvelez avant expiration et activez le renouvellement automatique (Let's Encrypt ou fournisseur) avec alerte à 30 jours." },
       httpRedirect: { title: "HTTP redirige vers HTTPS", fix: "Redirigez toute requête HTTP vers HTTPS (301) pour que les données ne voyagent jamais exposées." },
       hsts: { title: "HSTS — forcer HTTPS dans les navigateurs", fix: "Ajoutez Strict-Transport-Security: max-age=31536000; includeSubDomains quand chaque sous-domaine marche en HTTPS." },
@@ -623,7 +623,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Panneau de menaces daté, avec source et action protectrice par point. Au-delà de sept jours, il est marqué ancien, jamais présenté comme actuel.",
     weatherUpdated: "Mis à jour", weatherRefresh: "Actualiser depuis les sources",
     weatherRefreshing: "Collecte des sources…", weatherError: "Actualisation échouée ; dernier panneau vérifié affiché.",
-    weatherSnapshot: "Source la plus récente de ce panneau sélectionné", weatherStale: "Note : ce panneau est ancien et n’est pas une mise à jour en direct ; vérifiez les sources avant de vous y fier.", weatherOwnerOnly: "L’actualisation depuis les sources est réservée au propriétaire ; les visiteurs voient le dernier panneau vérifié avec sa date.",
+    weatherSnapshot: "Source la plus ancienne de ce panneau sélectionné", weatherStale: "Note : ce panneau est ancien et n’est pas une mise à jour en direct ; vérifiez les sources avant de vous y fier.", weatherStaleShort: "Ancien panneau", weatherLoading: "Chargement de la météo des menaces…", weatherOldestSource: "Source la plus ancienne", weatherOwnerOnly: "L’actualisation depuis les sources est réservée au propriétaire ; les visiteurs voient le dernier panneau vérifié avec sa date.",
     weatherAction: "À faire cette semaine", weatherSource: "Source",
     categories: { phishing: "Phishing par IA", ransomware: "Rançongiciels", supply_chain: "Attaques de chaîne d'approvisionnement" },
     severity: { low: "Calme", medium: "Instable", high: "Tempête" },
@@ -699,7 +699,7 @@ const S: Record<AdvLang, AdvStrings> = {
     certExpires: "Sertifika bitişi", evidence: "Kanıt",
     status: { pass: "İyi", warn: "İyileştir", fail: "Sorun", info: "Bilgi" },
     findings: {
-      https: { title: "HTTPS çalışıyor", fix: "TLS sertifikasını etkinleştirin ve siteyi yalnızca HTTPS ile sunun." },
+      https: { title: "HTTPS kontrolü", fix: "TLS sertifikasını etkinleştirin ve siteyi yalnızca HTTPS ile sunun." },
       cert: { title: "HTTPS sertifikası ve geçerlilik", fix: "Bitmeden yenileyin, otomatik yenilemeyi (Let's Encrypt veya sağlayıcı) 30 gün uyarısıyla açın." },
       httpRedirect: { title: "HTTP, HTTPS'e yönlendiriyor", fix: "Her HTTP isteğini hemen HTTPS'e yönlendirin (301), veri asla açık yol almasın." },
       hsts: { title: "HSTS — tarayıcıları HTTPS'e zorla", fix: "Her alt alan HTTPS ile çalışınca Strict-Transport-Security: max-age=31536000; includeSubDomains ekleyin." },
@@ -748,7 +748,7 @@ const S: Record<AdvLang, AdvStrings> = {
     weatherSub: "Her madde için kaynak ve koruyucu eylem içeren tarihli tehdit paneli. Yedi günden eskiyse güncel gibi sunulmaz, eski olarak işaretlenir.",
     weatherUpdated: "Güncellendi", weatherRefresh: "Şimdi kaynaklardan güncelle",
     weatherRefreshing: "Kaynaklar toplanıyor…", weatherError: "Güncelleme başarısız; son doğrulanmış panel gösteriliyor.",
-    weatherSnapshot: "Bu seçilmiş paneldeki en yeni kaynak", weatherStale: "Not: Bu panel eskidir ve canlı güncelleme değildir; güvenmeden önce kaynakları kontrol edin.", weatherOwnerOnly: "Kaynaklardan güncelleme yalnızca sahibine özeldir; ziyaretçiler tarihiyle son doğrulanmış paneli görür.",
+    weatherSnapshot: "Bu seçilmiş paneldeki en eski kaynak", weatherStale: "Not: Bu panel eskidir ve canlı güncelleme değildir; güvenmeden önce kaynakları kontrol edin.", weatherStaleShort: "Eski panel", weatherLoading: "Tehdit havası yükleniyor…", weatherOldestSource: "En eski kaynak", weatherOwnerOnly: "Kaynaklardan güncelleme yalnızca sahibine özeldir; ziyaretçiler tarihiyle son doğrulanmış paneli görür.",
     weatherAction: "Bu hafta yapın", weatherSource: "Kaynak",
     categories: { phishing: "Yapay zekâ kimlik avı", ransomware: "Fidye yazılımı", supply_chain: "Tedarik zinciri saldırıları" },
     severity: { low: "Sakin", medium: "Değişken", high: "Fırtına" },
@@ -1008,10 +1008,17 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   });
   const livePanel: ThreatPanel | null = weatherQuery.data?.panel ?? null;
   const canRefreshWeather = weatherQuery.data?.canRefresh === true;
-  const weatherItems = livePanel ? livePanel.items : t.seed;
-  const seedLatestSource = t.seed.map((item) => item.sourceDate).filter(Boolean).sort().at(-1) ?? "2026-12-15";
-  const weatherDate = livePanel ? livePanel.updatedAt : `${seedLatestSource}T00:00:00.000Z`;
-  const weatherIsStale = Date.now() - Date.parse(weatherDate) > 7 * 86400000;
+  const rawWeatherItems = livePanel ? livePanel.items : t.seed;
+  const seenWeather = new Set<string>();
+  const weatherItems = rawWeatherItems.filter((item) => {
+    const key = `${item.category}|${item.title.trim().toLowerCase()}|${item.summary.trim().toLowerCase()}`;
+    if (seenWeather.has(key) || [...seenWeather].some((k) => k.startsWith(`${item.category}|`))) return false;
+    seenWeather.add(key); return true;
+  });
+  const validSourceDates = weatherItems.map((item) => item.sourceDate).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(`${d}T00:00:00Z`))).sort();
+  const oldestSource = validSourceDates[0] ?? "";
+  const weatherDate = oldestSource ? `${oldestSource}T00:00:00.000Z` : (livePanel?.updatedAt ?? "2026-12-15T00:00:00.000Z");
+  const weatherIsStale = !oldestSource || validSourceDates.length < weatherItems.length || !Number.isFinite(Date.parse(weatherDate)) || Date.now() - Date.parse(weatherDate) > 7 * 86400000;
 
   // 5) Zero-trust blueprint checklist
   const [bpChecks, setBpChecks] = useLocalList("bv-shield-zerotrust", 10, false);
@@ -1057,16 +1064,10 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
             {t.consent}
           </label>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => submitScan(false)} disabled={scanMut.isPending}
+            <button type="button" onClick={() => submitScan(Boolean(scanResult))} disabled={scanMut.isPending} data-testid="bv-scan-domain"
               className="flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-base font-bold text-[var(--on-accent)] disabled:opacity-60">
-              <Radar size={18} aria-hidden /> {scanMut.isPending ? t.scanBusy : t.scanBtn}
+              {scanResult ? <RefreshCw size={18} aria-hidden /> : <Radar size={18} aria-hidden />} {scanMut.isPending ? t.scanBusy : scanResult ? t.rescan : t.scanBtn}
             </button>
-            {scanResult && (
-              <button type="button" onClick={() => submitScan(true)} disabled={scanMut.isPending}
-                className="flex items-center gap-2 rounded-full border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--dim)] disabled:opacity-60">
-                <RefreshCw size={15} aria-hidden /> {t.rescan}
-              </button>
-            )}
           </div>
           <p className="text-xs leading-relaxed text-[var(--dim)]">{t.scanNote}</p>
           {scanError && <p className="text-sm font-semibold text-[var(--danger)]">{scanError}</p>}
@@ -1237,7 +1238,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
       <section aria-label={t.weatherTitle} className={sectionCls}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className={h3Cls}><CloudLightning size={20} className="text-[var(--accent)]" aria-hidden /> {t.weatherTitle}</h3>
-          {weatherIsStale && <span className="rounded-full border border-[var(--warn)] px-2.5 py-1 text-[11px] font-bold text-[var(--warn)]">{t.weatherStale}</span>}
+          {!weatherQuery.isPending && weatherIsStale && <span className="rounded-full border border-[var(--warn)] px-2.5 py-1 text-[11px] font-bold text-[var(--warn)]">{t.weatherStaleShort}</span>}
           {canRefreshWeather && (
             <button type="button" onClick={() => weatherMut.mutate()} disabled={weatherMut.isPending}
               className="flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] disabled:opacity-60">
@@ -1247,10 +1248,14 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
         </div>
         <p className={subCls}>{t.weatherSub}</p>
         <ModuleNote id="threatWeather" lang={lang} />
-        <p className="mt-1 text-xs text-[var(--dim)]">{livePanel ? t.weatherUpdated : t.weatherSnapshot}: <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>
-        {weatherIsStale && <p role="alert" className="mt-2 rounded-xl border-2 border-[var(--warn)] p-3 text-sm font-bold text-[var(--warn)]">{t.weatherStale} · <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></p>}
+        {weatherQuery.isPending ? (
+          <p role="status" aria-busy="true" className="bv-weather-loading mt-3 rounded-xl border border-[var(--border)] p-3 text-sm font-semibold text-[var(--dim)]">{t.weatherLoading}</p>
+        ) : (
+          <>
+        <p className="mt-1 text-xs text-[var(--dim)]">{livePanel ? <>{t.weatherUpdated}: <span dir="ltr">{dateFmt.format(new Date(livePanel.updatedAt))}</span> · {t.weatherOldestSource}: <span dir="ltr">{oldestSource ? dateFmt.format(new Date(weatherDate)) : "—"}</span></> : <>{t.weatherSnapshot}: <span dir="ltr">{dateFmt.format(new Date(weatherDate))}</span></>}</p>
+        {weatherIsStale && <p role="alert" className="mt-2 rounded-xl border-2 border-[var(--warn)] p-3 text-sm font-bold text-[var(--warn)]">{t.weatherStale}</p>}
         {!canRefreshWeather && <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">{t.weatherOwnerOnly}</p>}
-        {weatherError && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">{weatherError}</p>}
+        {(weatherError || weatherQuery.isError) && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">{weatherError || t.weatherError}</p>}
         <div className="mt-4 grid gap-3 lg:grid-cols-3">
           {weatherItems.map((item) => (
             <article key={item.category} className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4">
@@ -1267,14 +1272,16 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                 {t.weatherSource}:{" "}
                 {item.sourceUrl ? (
                   <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-[var(--accent)] underline">
-                    {item.sourceName} <ExternalLink size={11} className="inline" aria-hidden />
+                    <bdi>{item.sourceName}</bdi> <ExternalLink size={11} className="inline" aria-hidden />
                   </a>
-                ) : item.sourceName}
-                {item.sourceDate ? <> · <span dir="ltr">{dateFmt.format(new Date(`${item.sourceDate}T00:00:00Z`))}</span></> : null}
+                ) : <bdi>{item.sourceName}</bdi>}
+                {/^\d{4}-\d{2}-\d{2}$/.test(item.sourceDate) && Number.isFinite(Date.parse(`${item.sourceDate}T00:00:00Z`)) ? <> · <span dir="ltr">{dateFmt.format(new Date(`${item.sourceDate}T00:00:00Z`))}</span></> : null}
               </p>
             </article>
           ))}
         </div>
+          </>
+        )}
       </section>
 
       {/* 5) Zero-trust home blueprint */}

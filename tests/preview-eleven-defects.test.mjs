@@ -106,7 +106,7 @@ test("8 canonical path links replace duplicate hash view links", () => {
 
 test("9 threat weather shows actual source date, stale warning, owner-only refresh", () => {
   assert.doesNotMatch(adv, /2026-12-20T00:00:00\.000Z/);
-  assert.match(adv, /seedLatestSource/);
+  assert.match(adv, /oldestSource/);
   assert.match(adv, /weatherIsStale/);
   assert.match(adv, /canRefreshWeather/);
   assert.match(adv, /weatherOwnerOnly/);
