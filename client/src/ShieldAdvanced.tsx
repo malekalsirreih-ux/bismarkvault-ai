@@ -1018,7 +1018,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const validSourceDates = weatherItems.map((item) => item.sourceDate).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(`${d}T00:00:00Z`))).sort();
   const oldestSource = validSourceDates[0] ?? "";
   const weatherDate = oldestSource ? `${oldestSource}T00:00:00.000Z` : (livePanel?.updatedAt ?? "2026-12-15T00:00:00.000Z");
-  const weatherIsStale = !oldestSource || validSourceDates.length < weatherItems.length || !Number.isFinite(Date.parse(weatherDate)) || Date.now() - Date.parse(weatherDate) > 7 * 86400000;
+  const weatherIsStale = !oldestSource || validSourceDates.length < weatherItems.length || !Number.isFinite(Date.parse(weatherDate)) || Date.now() - Date.parse(weatherDate) > 7 * 86400000 || validSourceDates.some((d) => Date.parse(`${d}T00:00:00Z`) > Date.now() + 86400000);
 
   // 5) Zero-trust blueprint checklist
   const [bpChecks, setBpChecks] = useLocalList("bv-shield-zerotrust", 10, false);
@@ -1256,7 +1256,10 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
         {weatherIsStale && <p role="alert" className="mt-2 rounded-xl border-2 border-[var(--warn)] p-3 text-sm font-bold text-[var(--warn)]">{t.weatherStale}</p>}
         {!canRefreshWeather && <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">{t.weatherOwnerOnly}</p>}
         {(weatherError || weatherQuery.isError) && <p className="mt-2 text-sm font-semibold text-[var(--warn)]">{weatherError || t.weatherError}</p>}
-        <div className="mt-4 grid gap-3 lg:grid-cols-3">
+        {weatherIsStale ? (
+          <details className="bv-threat-stale-details mt-3">
+            <summary className="min-h-11 cursor-pointer rounded-xl border border-[var(--warn)] px-3 py-2 text-sm font-bold text-[var(--warn)]">{t.weatherStaleShort} · {oldestSource ? dateFmt.format(new Date(weatherDate)) : "—"}</summary>
+            <div className="mt-4 grid gap-3 lg:grid-cols-3">
           {weatherItems.map((item) => (
             <article key={item.category} className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4">
               <p className="flex flex-wrap items-center gap-2">
@@ -1279,7 +1282,24 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
               </p>
             </article>
           ))}
-        </div>
+            </div>
+          </details>
+        ) : (
+          <div className="mt-4 grid gap-3 lg:grid-cols-3">
+            {weatherItems.map((item) => (
+              <article key={item.category} className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="bv-threat-category text-xs font-bold uppercase tracking-wide">{t.categories[item.category]}</span>
+                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${SEV_STYLE[item.severity]}`}>{t.severity[item.severity]}</span>
+                </p>
+                <h4 className="mt-2 text-base font-bold leading-snug">{spacePercents(item.title)}</h4>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--dim)]">{spacePercents(item.summary)}</p>
+                <p className="mt-3 rounded-xl bg-[var(--surface)] p-2.5 text-sm leading-relaxed"><strong>{t.weatherAction}:</strong> {spacePercents(item.action)}</p>
+                <p className="mt-3 text-xs text-[var(--dim)]">{t.weatherSource}: {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-[var(--accent)] underline"><bdi>{item.sourceName}</bdi> <ExternalLink size={11} className="inline" aria-hidden /></a> : <bdi>{item.sourceName}</bdi>}{/^\d{4}-\d{2}-\d{2}$/.test(item.sourceDate) ? <> · <span dir="ltr">{dateFmt.format(new Date(`${item.sourceDate}T00:00:00Z`))}</span></> : null}</p>
+              </article>
+            ))}
+          </div>
+        )}
           </>
         )}
       </section>

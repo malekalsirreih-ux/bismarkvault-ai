@@ -48,6 +48,13 @@ export function spacePercents(value: string): string {
   out = out.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
   out = out.replace(/(\d)\s*€/g, "$1 €").replace(/€\s*(\d)/g, "$1 €");
   out = out.replace(/([\u0600-\u06FF])\/(?=[\u0600-\u06FF])/g, "$1 / ");
+  out = out.replace(/([\u0600-\u06FF])\/(?=[A-Za-z0-9])/g, "$1 / ");
+  out = out.replace(/([A-Za-z0-9])\/(?=[\u0600-\u06FF])/g, "$1 / ");
+  out = out.replace(/([\p{L}\d])—(?=[\p{L}\d])/gu, "$1 — ");
+  out = out.replace(/([\p{L}\d])–(?=[\p{L}])/gu, "$1 – ");
+  out = out.replace(/(بـ)(?=[A-Za-z0-9])/g, "$1 ");
+  out = out.replace(/([،؛])(?=\S)/g, "$1 ");
+  out = out.replace(/\s+([،؛؟])/g, "$1");
   out = out.replace(/(?<=[\p{L}]);(?=[\p{L}])/gu, "; ");
   out = out.replace(/([\p{L}])(\d{2}\.\d{2}\.20\d{2})/gu, "$1 $2");
   out = out.replace(/(\d{2}\.\d{2}\.20\d{2})([\p{L}])/gu, "$1 $2");

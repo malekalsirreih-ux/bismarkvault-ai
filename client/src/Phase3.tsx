@@ -375,20 +375,20 @@ const S: Record<Lang, Strings> = { ar, en, de, es, fr, tr };
 
 const inputCls = "mt-1 w-full min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-base";
 const labelCls = "block text-sm font-semibold";
-const cardCls = "rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6";
+const cardCls = "bv-card rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6";
 const btnCls = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-40";
 const ghostCls = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2 text-sm font-semibold disabled:opacity-40";
 const chipCls = "min-h-11 rounded-full border px-4 py-2 text-sm font-semibold";
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "SAR", "AED", "TRY"] as const;
 type Currency = (typeof CURRENCIES)[number];
 
-function Shell({ lang, icon: Icon, title, sub, notice, onNavigate, children }: {
+function Shell({ lang, icon: Icon, title, sub, notice, onNavigate, pageClass = "", children }: {
   lang: Lang; icon: typeof Briefcase; title: string; sub: string; notice: string;
-  onNavigate: (v: BvView) => void; children: React.ReactNode;
+  onNavigate: (v: BvView) => void; pageClass?: string; children: React.ReactNode;
 }) {
   const t = S[lang];
   return (
-    <div className="py-6">
+    <div className={`bv-module-page ${pageClass} py-6`}>
       <section className="text-center">
         <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
           <Icon size={14} aria-hidden /> BismarkVault AI
@@ -514,7 +514,7 @@ export function Business({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvV
   };
 
   return (
-    <Shell lang={lang} icon={Briefcase} title={t.bizTitle} sub={t.bizSub} notice={notice} onNavigate={onNavigate}>
+    <Shell pageClass="bv-business-page" lang={lang} icon={Briefcase} title={t.bizTitle} sub={t.bizSub} notice={notice} onNavigate={onNavigate}>
       {q.isLoading && <p className="text-center text-[var(--dim)]">{t.loading}</p>}
       {data && !data.isOwner && <OwnerGate lang={lang} />}
       {data?.isOwner && (
@@ -796,7 +796,7 @@ export function Operations({ lang, onNavigate }: { lang: Lang; onNavigate: (v: B
   };
 
   return (
-    <Shell lang={lang} icon={ListChecks} title={t.opsTitle} sub={t.opsSub} notice={notice} onNavigate={onNavigate}>
+    <Shell pageClass="bv-operations-page" lang={lang} icon={ListChecks} title={t.opsTitle} sub={t.opsSub} notice={notice} onNavigate={onNavigate}>
       {q.isLoading && <p className="text-center text-[var(--dim)]">{t.loading}</p>}
       {data && !data.isOwner && <OwnerGate lang={lang} />}
       {data?.isOwner && (

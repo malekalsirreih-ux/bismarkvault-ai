@@ -27,6 +27,13 @@ test("sitemap lists only final direct URLs (no www, http, or .html)", () => {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.deepEqual(locs, [
     "https://bismarkvault.org/",
+    "https://bismarkvault.org/shield",
+    "https://bismarkvault.org/tools",
+    "https://bismarkvault.org/control",
+    "https://bismarkvault.org/sentinel",
+    "https://bismarkvault.org/trust",
+    "https://bismarkvault.org/developers",
+    "https://bismarkvault.org/about",
     "https://bismarkvault.org/impressum",
     "https://bismarkvault.org/datenschutz",
     "https://bismarkvault.org/agb",

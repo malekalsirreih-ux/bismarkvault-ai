@@ -45,7 +45,7 @@ const S = {
   de: {
     menu: "Menü", close: "Menü schließen", sections: "Bereiche der Seite", quick: "Schnellwerkzeuge",
     language: "Sprache", tour: "Geführte Tour", free: "Kostenloses gemeinnütziges Projekt",
-    nav: { control: ["Kontroll- & Bremszentrum", "Agentenberechtigungen, Zustimmung, Notstopp"], analyze: ["Analyse", "Vertrag, Rechnung oder Behördenbrief analysieren"], shield: ["Schild", "Einbruchserkennung und Kontoschutz"], money: ["Geld", "Rechnungen, Abos, Schulden, Monatsbudget"], legal: ["Recht & Verwaltung", "Behördenbriefe, Fristen, Widerspruch, nächster Schritt"], family: ["Familie", "Private Bereiche mit Code und Zustimmung"], business: ["Unternehmen", "Verträge, Rechnungen, Mitarbeiter, Risiken, Berichte"], operations: ["Operations", "Aufgaben, Kunden, Entwürfe mit Zustimmung, Tagesbericht"], tools: ["Werkzeuge", "Betrug, Vergleich, einfache Sprache, Sparen"], history: ["Tresor", "Tresor nur für Eigentümer: gespeicherte Analysen und Fristen"], developers: ["Entwickler", "API und Agenten — die Roadmap"], sentinel: ["BismarkShield Sentinel", "Lokaler Link-/Datei-Scan, Schutz-Checkliste, Release-Status"], trust: ["Vertrauensnetzwerk", "Unternehmen, Links, Rechnungen prüfen; anonyme Meldungen"], about: ["Vertrauen", "Projekt, Datenschutz und Rechtliches"] },
+    nav: { control: ["Kontroll- & Bremszentrum", "Agentenberechtigungen, Zustimmung, Notstopp"], analyze: ["Analyse", "Vertrag, Rechnung oder Behördenbrief analysieren"], shield: ["Schild", "Einbruchserkennung und Kontoschutz"], money: ["Geld", "Rechnungen, Abos, Schulden, Monatsbudget"], legal: ["Recht & Verwaltung", "Behördenbriefe, Fristen, Widerspruch, nächster Schritt"], family: ["Familie", "Private Bereiche mit Code und Zustimmung"], business: ["Unternehmen", "Verträge, Rechnungen, Mitarbeiter, Risiken, Berichte"], operations: ["Abläufe", "Aufgaben, Kunden, Entwürfe mit Zustimmung, Tagesbericht"], tools: ["Werkzeuge", "Betrug, Vergleich, einfache Sprache, Sparen"], history: ["Tresor", "Tresor nur für Eigentümer: gespeicherte Analysen und Fristen"], developers: ["Entwickler", "API und Agenten — die Roadmap"], sentinel: ["BismarkShield Sentinel", "Lokaler Link-/Datei-Scan, Schutz-Checkliste, Release-Status"], trust: ["Vertrauensnetzwerk", "Unternehmen, Links, Rechnungen prüfen; anonyme Meldungen"], about: ["Vertrauen", "Projekt, Datenschutz und Rechtliches"] },
     quickItems: ["Betrugs- und Phishing-Erkennung", "Alten und neuen Vertrag vergleichen", "Briefe in einfacher Sprache", "Abo- und Sparfinder", "Zentrum zur Einbruchserkennung"],
     sliderLabel: "Was BismarkVault AI kann", prev: "Vorherige Folie", next: "Nächste Folie",
     slideOf: (a: number, b: number) => `Folie ${a} von ${b}`, goSlide: (a: number) => `Zu Folie ${a}`,
@@ -93,7 +93,7 @@ const S = {
   tr: {
     menu: "Menü", close: "Menüyü kapat", sections: "Site bölümleri", quick: "Hızlı araçlar",
     language: "Dil", tour: "Rehberli tur", free: "Ücretsiz kâr amacı gütmeyen proje",
-    nav: { control: ["Kontrol ve Fren Merkezi", "Ajan izinleri, onaylar, acil durdurma"], analyze: ["Analiz", "Sözleşme, fatura veya resmi yazıyı analiz et"], shield: ["Kalkan", "İhlal tespiti ve hesap koruması"], money: ["Para", "Faturalar, abonelikler, borçlar, aylık bütçe"], legal: ["Hukuk ve İdare", "Resmi yazılar, süreler, itiraz, sonraki adım"], family: ["Aile", "Kod ve onayla özel üye alanları"], business: ["İşletme", "Sözleşmeler, faturalar, çalışanlar, riskler, raporlar"], operations: ["Operasyon", "Görevler, müşteriler, onaylı taslaklar, günlük rapor"], tools: ["Araçlar", "Dolandırıcılık, karşılaştırma, sade dil, tasarruf"], history: ["Kasa", "Yalnızca sahibe ait kasa: kayıtlı analizler ve süreler"], developers: ["Geliştiriciler", "API ve ajanlar — yol haritası"], sentinel: ["BismarkShield Sentinel", "Yerel bağlantı/dosya taraması ve koruma listesi"], trust: ["Güven Ağı", "Şirket, bağlantı, fatura kontrolü; anonim bildirimler"], about: ["Güven", "Proje, gizlilik ve yasal bilgiler"] },
+    nav: { control: ["Kontrol ve Fren Merkezi", "Ajan izinleri, onaylar, acil durdurma"], analyze: ["Analiz", "Sözleşme, fatura veya resmi yazıyı analiz et"], shield: ["Kalkan", "İhlal tespiti ve hesap koruması"], money: ["Para", "Faturalar, abonelikler, borçlar, aylık bütçe"], legal: ["Hukuk ve İdare", "Resmi yazılar, süreler, itiraz, sonraki adım"], family: ["Aile", "Kod ve onayla özel üye alanları"], business: ["İşletme", "Sözleşmeler, faturalar, çalışanlar, riskler, raporlar"], operations: ["Operasyonlar", "Görevler, müşteriler, onaylı taslaklar, günlük rapor"], tools: ["Araçlar", "Dolandırıcılık, karşılaştırma, sade dil, tasarruf"], history: ["Kasa", "Yalnızca sahibe ait kasa: kayıtlı analizler ve süreler"], developers: ["Geliştiriciler", "API ve ajanlar — yol haritası"], sentinel: ["BismarkShield Sentinel", "Yerel bağlantı/dosya taraması ve koruma listesi"], trust: ["Güven Ağı", "Şirket, bağlantı, fatura kontrolü; anonim bildirimler"], about: ["Güven", "Proje, gizlilik ve yasal bilgiler"] },
     quickItems: ["Dolandırıcılık ve kimlik avı dedektörü", "Eski ve yeni sözleşmeyi karşılaştır", "Sade dille resmi yazılar", "Abonelik ve tasarruf bulucu", "İhlal Tespit Merkezi"],
     sliderLabel: "BismarkVault AI neler yapabilir", prev: "Önceki slayt", next: "Sonraki slayt",
     slideOf: (a: number, b: number) => `${b} slayttan ${a}. slayt`, goSlide: (a: number) => `${a}. slayta git`,
@@ -183,13 +183,14 @@ export function MenuButton({ lang, open, onClick }: { lang: Lang; open: boolean;
 }
 
 export function MenuDrawer({
-  lang, view, historyBadge, onClose, onNavigate, onLang, onTour,
+  lang, view, historyBadge, onClose, onNavigate, onPreload, onLang, onTour,
 }: {
   lang: Lang;
   view: BvView;
   historyBadge: string;
   onClose: () => void;
   onNavigate: (v: BvView) => void;
+  onPreload?: (v: BvView) => void;
   onLang: (l: Lang) => void;
   onTour: () => void;
 }) {
@@ -235,6 +236,9 @@ export function MenuDrawer({
                 key={v}
                 type="button"
                 aria-pressed={view === v}
+                onMouseEnter={() => onPreload?.(v)}
+                onFocus={() => onPreload?.(v)}
+                onTouchStart={() => onPreload?.(v)}
                 onClick={() => go(v)}
                 className={`bv-drawer-item${view === v ? " is-active" : ""}`}
               >
@@ -257,7 +261,7 @@ export function MenuDrawer({
           {QUICK.map((q, i) => {
             const Icon = q.icon;
             return (
-              <button key={i} type="button" onClick={() => go(q.view)} className="bv-drawer-quick">
+              <button key={i} type="button" onMouseEnter={() => onPreload?.(q.view)} onFocus={() => onPreload?.(q.view)} onTouchStart={() => onPreload?.(q.view)} onClick={() => go(q.view)} className="bv-drawer-quick">
                 <Icon size={16} aria-hidden /> {s.quickItems[i]}
               </button>
             );

@@ -3008,6 +3008,11 @@ function normalizeDisplayText(value: string, lang: Lang): string {
   out = out.replace(/\)([\p{L}\d])/gu, ") $1");
   out = out.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
   out = out.replace(/([\u0600-\u06FF])\/(?=[\u0600-\u06FF])/g, "$1 / ");
+  out = out.replace(/([\u0600-\u06FF])\/(?=[A-Za-z0-9])/g, "$1 / ");
+  out = out.replace(/([A-Za-z0-9])\/(?=[\u0600-\u06FF])/g, "$1 / ");
+  out = out.replace(/([\p{L}\d])—(?=[\p{L}\d])/gu, "$1 — ");
+  out = out.replace(/([\p{L}\d])–(?=[\p{L}])/gu, "$1 – ");
+  out = out.replace(/(بـ)(?=[A-Za-z0-9])/g, "$1 ");
   out = out.replace(/(?<=[\p{L}]);(?=[\p{L}])/gu, "; ");
   out = out.replace(/([\p{L}])(\d{2}\.\d{2}\.20\d{2})/gu, "$1 $2");
   out = out.replace(/(\d{2}\.\d{2}\.20\d{2})([\p{L}])/gu, "$1 $2");
@@ -3040,18 +3045,19 @@ function renderIsolatedText(value: string, lang: Lang) {
   });
 }
 
-function LegalText({ text }: { text: string }) {
+function LegalText({ text, lang }: { text: string; lang: Lang }) {
+  const dir = lang === "ar" ? "rtl" : "ltr";
   return (
-    <>
+    <div lang={lang} dir={dir}>
       {text.split(/\n\n+/).map((para, i) => (
         <p key={i} className="bv-legal-p mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">
-          {para.split(/(contact@bismarkvault\.org|Malek Alsirreih|BismarkVault AI|OpenRouter|Turso \(EU West\)|AGPL-3\.0|\(Impressum\)|\(AGB\))/g).map((part, j) =>
-            /^(contact@|Malek |BismarkVault|OpenRouter|Turso|AGPL|\()/.test(part)
+          {para.split(/(contact@bismarkvault\.org|https?:\/\/[^\s]+|Malek Alsirreih|BismarkVault AI|OpenRouter|Turso \(EU West\)|EU West|EEA|EWR|AGPL-3\.0|\(Impressum\)|\(AGB\)|\b\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?\b)/g).map((part, j) =>
+            /^(contact@|https?:|Malek |BismarkVault|OpenRouter|Turso|EU |EEA|EWR|AGPL|\(|\d)/.test(part)
               ? <bdi key={j} dir="ltr">{part}</bdi>
               : <span key={j}>{part}</span>)}
         </p>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -3239,6 +3245,41 @@ function ratedKey(current: { id: number | null; title: string; sourceText: strin
   return `bv-rated:h${h.toString(36)}`;
 }
 
+
+const VIEW_LOADING: Record<Lang, string> = {
+  ar: "جارٍ تحميل هذه الصفحة…", en: "Loading this page…", de: "Diese Seite wird geladen…",
+  es: "Cargando esta página…", fr: "Chargement de cette page…", tr: "Bu sayfa yükleniyor…",
+};
+function ViewLoading({ lang }: { lang: Lang }) {
+  return (
+    <section className="bv-view-loading" role="status" aria-busy="true" aria-live="polite">
+      <p className="bv-view-loading-label">{VIEW_LOADING[lang]}</p>
+      <div className="bv-view-skeleton" aria-hidden>
+        <span className="bv-skeleton-line is-title" />
+        <span className="bv-skeleton-line" />
+        <span className="bv-skeleton-card" />
+        <span className="bv-skeleton-card" />
+      </div>
+    </section>
+  );
+}
+const VIEW_PRELOAD: Partial<Record<BvView, () => Promise<unknown>>> = {
+  shield: () => import("./Shield"),
+  developers: () => import("./Developers"),
+  control: () => import("./ControlCenter"),
+  money: () => import("./Phase2"),
+  legal: () => import("./Phase2"),
+  family: () => import("./Phase2"),
+  business: () => import("./Phase3"),
+  operations: () => import("./Phase3"),
+  sentinel: () => import("./Phase4"),
+  trust: () => import("./Phase4"),
+};
+function preloadView(view: BvView) {
+  const load = VIEW_PRELOAD[view];
+  if (load) void load().catch(() => { /* navigation will retry */ });
+}
+
 function ModeToggle({ lang, animeMode, setAnimeMode }: { lang: Lang; animeMode: boolean; setAnimeMode: (v: boolean) => void }) {
   return (
     <div className="bv-mode-toggle" role="group" aria-label={ANIME_TEXT[lang].label}>
@@ -3396,6 +3437,8 @@ export function App() {
     const cancel = () => { cancelled = true; };
     window.addEventListener("wheel", cancel, { passive: true, once: true });
     window.addEventListener("touchmove", cancel, { passive: true, once: true });
+    window.addEventListener("keydown", cancel, { once: true });
+    window.addEventListener("pointerdown", cancel, { passive: true, once: true });
     const timers = [120, 380, 900, 1600].map((ms) =>
       window.setTimeout(() => { if (!cancelled) toTop(); }, ms));
     return () => {
@@ -3403,6 +3446,8 @@ export function App() {
       timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener("wheel", cancel);
       window.removeEventListener("touchmove", cancel);
+      window.removeEventListener("keydown", cancel);
+      window.removeEventListener("pointerdown", cancel);
     };
   }, [view]);
   function goAnalyze() {
@@ -3417,8 +3462,11 @@ export function App() {
   }
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => { void import("./Shield"); }, 600);
-    return () => window.clearTimeout(id);
+    const timers: number[] = [];
+    timers.push(window.setTimeout(() => preloadView("shield"), 600));
+    (["control", "developers", "money", "business", "sentinel"] as BvView[])
+      .forEach((v, i) => timers.push(window.setTimeout(() => preloadView(v), 2400 + i * 250)));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, []);
   // Glass top bar condenses into an icon rail once the reader scrolls.
   const [barCompact, setBarCompact] = useState(false);
@@ -4185,9 +4233,9 @@ export function App() {
                 aria-label={label}
                 aria-current={view === v ? "page" : undefined}
                 onClick={(e) => { e.preventDefault(); if (v === "analyze") goAnalyze(); else setView(v); }}
-                onMouseEnter={() => { if (v === "shield") void import("./Shield"); }}
-                onFocus={() => { if (v === "shield") void import("./Shield"); }}
-                onTouchStart={() => { if (v === "shield") void import("./Shield"); }}
+                onMouseEnter={() => preloadView(v)}
+                onFocus={() => preloadView(v)}
+                onTouchStart={() => preloadView(v)}
                 className={`bv-nav-link${view === v ? " is-active" : ""}`}
               >
                 <NavIcon size={17} aria-hidden className="bv-nav-icon" />
@@ -4219,6 +4267,7 @@ export function App() {
           historyBadge={openDeadlineCount ? String(openDeadlineCount) : stats.total ? String(stats.total) : ""}
           onClose={() => setMenuOpen(false)}
           onNavigate={(v) => (v === "analyze" ? goAnalyze() : setView(v))}
+          onPreload={preloadView}
           onLang={changeLanguage}
           onTour={() => setTourStep(0)}
         />
@@ -4353,7 +4402,7 @@ export function App() {
                   <p className="bv-anime-stop-title">{ANIME_TEXT[lang].emergency}</p>
                   <p className="bv-anime-stop-sub">{ANIME_TEXT[lang].emergencySub}</p>
                 </div>
-                <button type="button" onClick={() => setView("control")}>{ANIME_TEXT[lang].stop}</button>
+                <button type="button" onMouseEnter={() => preloadView("control")} onFocus={() => preloadView("control")} onTouchStart={() => preloadView("control")} onClick={() => setView("control")}>{ANIME_TEXT[lang].stop}</button>
               </div>
             )}
             <div data-guide="proof" className="bv-scene bv-scene-proof">
@@ -5699,7 +5748,7 @@ export function App() {
           </section>
         )}
 
-        {view === "control" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><ControlCenter lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "control" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><ControlCenter lang={lang} onNavigate={setView} /></Suspense></>)}
 
         {view === "shield" && (
           <>
@@ -5716,17 +5765,17 @@ export function App() {
           </>
         )}
 
-        {view === "money" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Money lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "money" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Money lang={lang} onNavigate={setView} /></Suspense></>)}
 
-        {view === "legal" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Legal lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "legal" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Legal lang={lang} onNavigate={setView} /></Suspense></>)}
 
-        {view === "family" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Family lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "family" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Family lang={lang} onNavigate={setView} /></Suspense></>)}
 
-        {view === "business" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Business lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "business" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Business lang={lang} onNavigate={setView} /></Suspense></>)}
 
-        {view === "operations" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Operations lang={lang} onNavigate={setView} /></Suspense>}
-        {view === "sentinel" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Sentinel lang={lang} onNavigate={setView} /></Suspense>}
-        {view === "trust" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><TrustNetwork lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "operations" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Operations lang={lang} onNavigate={setView} /></Suspense></>)}
+        {view === "sentinel" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Sentinel lang={lang} onNavigate={setView} /></Suspense></>)}
+        {view === "trust" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><TrustNetwork lang={lang} onNavigate={setView} /></Suspense></>)}
 
         {view === "history" && (
           <section data-guide="vault" className="bv-vault-page py-6" aria-label={t.historyTitle}>
@@ -6134,10 +6183,11 @@ export function App() {
           </section>
         )}
 
-        {view === "developers" && <Suspense fallback={<section className="bv-view-loading" aria-busy="true" />}><Developers lang={lang} onNavigate={setView} /></Suspense>}
+        {view === "developers" && (<><ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} /><Suspense fallback={<ViewLoading lang={lang} />}><Developers lang={lang} onNavigate={setView} /></Suspense></>)}
 
         {view === "about" && (
-          <section data-guide="trust" className="py-6" aria-label={t.aboutTitle}>
+          <section data-guide="trust" className="bv-about-page py-6" aria-label={t.aboutTitle}>
+            <ModeToggle lang={lang} animeMode={animeMode} setAnimeMode={setAnimeMode} />
             <h2 className="text-2xl font-bold">{t.aboutTitle}</h2>
             <p className="mt-3 leading-relaxed text-[var(--dim)]">{t.aboutBody}</p>
             <ModuleNote id="trust" lang={lang} />
@@ -6266,13 +6316,13 @@ export function App() {
 
             <h3 id="privacy" className="mt-8 text-lg font-bold">{t.privacyTitle}</h3>
             <ModuleNote id="privacy" lang={lang} />
-            <LegalText text={LEGAL_TEXTS[lang].privacy} />
+            <LegalText text={LEGAL_TEXTS[lang].privacy} lang={lang} />
 
             <h3 id="impressum" className="mt-8 text-lg font-bold">{t.legalTitle}</h3>
             <ModuleNote id="legal" lang={lang} />
             <p className="mt-2 whitespace-pre-line leading-relaxed text-[var(--dim)]">{t.legalBody}</p>
             <h3 id="terms" className="mt-8 text-lg font-bold">{LEGAL_TEXTS[lang].termsTitle}</h3>
-            <LegalText text={LEGAL_TEXTS[lang].terms} />
+            <LegalText text={LEGAL_TEXTS[lang].terms} lang={lang} />
             <p className="mt-2 font-semibold">{t.ownerLine}</p>
             <p className="mt-2 font-semibold">{t.addressLabel}</p>
             <address dir="ltr" className="mt-0.5 inline-block text-left not-italic leading-relaxed text-[var(--dim)]">
@@ -6300,17 +6350,17 @@ export function App() {
           <div className="bv-footer-cols">
             <nav aria-label="Main" className="bv-footer-col">
               <button type="button" onClick={goAnalyze}>{t.navAnalyze}</button>
-              <button type="button" onClick={() => setView("control")}>{{ ar: "مركز السيطرة والكبح", en: "Control & Brake Center", de: "Kontroll- & Bremszentrum", es: "Centro de control y freno", fr: "Centre de contrôle et de freinage", tr: "Kontrol ve Fren Merkezi" }[lang]}</button>
-              <button type="button" onClick={() => setView("shield")}>{{ ar: "الدرع", en: "Shield", de: "Schild", es: "Escudo", fr: "Bouclier", tr: "Kalkan" }[lang]}</button>
-              <button type="button" onClick={() => setView("money")}>{{ ar: "المال", en: "Money", de: "Geld", es: "Dinero", fr: "Argent", tr: "Para" }[lang]}</button>
-              <button type="button" onClick={() => setView("legal")}>{{ ar: "القانون والإدارة", en: "Legal & Admin", de: "Recht & Verwaltung", es: "Legal y administración", fr: "Droit et administration", tr: "Hukuk ve İdare" }[lang]}</button>
-              <button type="button" onClick={() => setView("family")}>{{ ar: "العائلة", en: "Family", de: "Familie", es: "Familia", fr: "Famille", tr: "Aile" }[lang]}</button>
-              <button type="button" onClick={() => setView("business")}>{{ ar: "الأعمال", en: "Business", de: "Unternehmen", es: "Empresas", fr: "Entreprises", tr: "İşletme" }[lang]}</button>
-              <button type="button" onClick={() => setView("operations")}>{{ ar: "العمليات", en: "Operations", de: "Operations", es: "Operaciones", fr: "Opérations", tr: "Operasyon" }[lang]}</button>
-              <button type="button" onClick={() => setView("tools")}>{t.navTools}</button>
-              <button type="button" onClick={() => setView("history")}>{t.navHistory}</button>
-              <button type="button" onClick={() => setView("developers")}>{{ ar: "المطورون", en: "Developers", de: "Entwickler", es: "Desarrolladores", fr: "Développeurs", tr: "Geliştiriciler" }[lang]}</button>
-              <button type="button" onClick={() => setView("about")}>{{ ar: "الثقة", en: "Trust", de: "Vertrauen", es: "Confianza", fr: "Confiance", tr: "Güven" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("control")} onFocus={() => preloadView("control")} onTouchStart={() => preloadView("control")} onClick={() => setView("control")}>{{ ar: "مركز السيطرة والكبح", en: "Control & Brake Center", de: "Kontroll- & Bremszentrum", es: "Centro de control y freno", fr: "Centre de contrôle et de freinage", tr: "Kontrol ve Fren Merkezi" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("shield")} onFocus={() => preloadView("shield")} onTouchStart={() => preloadView("shield")} onClick={() => setView("shield")}>{{ ar: "الدرع", en: "Shield", de: "Schild", es: "Escudo", fr: "Bouclier", tr: "Kalkan" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("money")} onFocus={() => preloadView("money")} onTouchStart={() => preloadView("money")} onClick={() => setView("money")}>{{ ar: "المال", en: "Money", de: "Geld", es: "Dinero", fr: "Argent", tr: "Para" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("legal")} onFocus={() => preloadView("legal")} onTouchStart={() => preloadView("legal")} onClick={() => setView("legal")}>{{ ar: "القانون والإدارة", en: "Legal & Admin", de: "Recht & Verwaltung", es: "Legal y administración", fr: "Droit et administration", tr: "Hukuk ve İdare" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("family")} onFocus={() => preloadView("family")} onTouchStart={() => preloadView("family")} onClick={() => setView("family")}>{{ ar: "العائلة", en: "Family", de: "Familie", es: "Familia", fr: "Famille", tr: "Aile" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("business")} onFocus={() => preloadView("business")} onTouchStart={() => preloadView("business")} onClick={() => setView("business")}>{{ ar: "الأعمال", en: "Business", de: "Unternehmen", es: "Empresas", fr: "Entreprises", tr: "İşletme" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("operations")} onFocus={() => preloadView("operations")} onTouchStart={() => preloadView("operations")} onClick={() => setView("operations")}>{{ ar: "العمليات", en: "Operations", de: "Abläufe", es: "Operaciones", fr: "Opérations", tr: "Operasyonlar" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("tools")} onFocus={() => preloadView("tools")} onTouchStart={() => preloadView("tools")} onClick={() => setView("tools")}>{t.navTools}</button>
+              <button type="button" onMouseEnter={() => preloadView("history")} onFocus={() => preloadView("history")} onTouchStart={() => preloadView("history")} onClick={() => setView("history")}>{t.navHistory}</button>
+              <button type="button" onMouseEnter={() => preloadView("developers")} onFocus={() => preloadView("developers")} onTouchStart={() => preloadView("developers")} onClick={() => setView("developers")}>{{ ar: "المطورون", en: "Developers", de: "Entwickler", es: "Desarrolladores", fr: "Développeurs", tr: "Geliştiriciler" }[lang]}</button>
+              <button type="button" onMouseEnter={() => preloadView("about")} onFocus={() => preloadView("about")} onTouchStart={() => preloadView("about")} onClick={() => setView("about")}>{{ ar: "الثقة", en: "Trust", de: "Vertrauen", es: "Confianza", fr: "Confiance", tr: "Güven" }[lang]}</button>
             </nav>
             <div className="bv-footer-col">
               <p className="bv-footer-head">{t.contactTitle}</p>

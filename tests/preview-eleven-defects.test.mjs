@@ -60,11 +60,11 @@ test("4 scanner input is reduced to a real host only", () => {
   assert.match(adv, /function normalizeScanHost\(raw: string\)/);
 });
 
-test("5 subdomain: DMARC/DS/CAA inherit, SPF/DKIM/MX exact-host only", () => {
+test("5 subdomain: organizational records inherit with owner named", () => {
   assert.match(server, /function registrableDomain\(domain: string\)/);
   assert.match(server, /"co\.uk"/);
   assert.match(server, /organizationalDomain = registrableDomain\(domain\)/);
-  assert.match(server, /const dkimOwners = \[domain\]/); assert.doesNotMatch(server, /spfExact \?\? spfOrg/);
+  assert.match(server, /dkimOwners = organizationalDomain === domain/); assert.match(server, /exactSpf\.length > 0 \? exactSpf : orgSpf/); assert.match(server, /mxExact\.length > 0 \? mxExact : mxOrg/);
   assert.match(server, /dmarcExact \?\? dmarcOrg/);
   assert.match(server, /parentDomains\(domain, organizationalDomain\)/);
   assert.match(server, /inherited from \$\{owner\}/);

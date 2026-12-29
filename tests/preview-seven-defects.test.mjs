@@ -43,8 +43,8 @@ test("percent and narrative dates unified and isolated", () => {
   assert.match(css, /\.bv-percent, \.bv-date \{ unicode-bidi: isolate;/);
 });
 
-test("Formal/Storm toggle on home, Shield, Tools and Vault", () => {
-  assert.equal((app.match(/<ModeToggle lang=\{lang\}/g) ?? []).length, 4);
+test("Formal/Storm toggle on every view", () => {
+  assert.equal((app.match(/<ModeToggle lang=\{lang\}/g) ?? []).length, 14);
   assert.match(app, /bv-tools-page[\s\S]{0,200}<ModeToggle/);
   assert.match(app, /view === "shield"[\s\S]{0,200}<ModeToggle/);
   assert.match(app, /bv-vault-page[\s\S]{0,200}<ModeToggle/);
@@ -54,7 +54,7 @@ test("Vault wider and Shield never blank while loading", () => {
   assert.match(css, /main:has\(\.bv-vault-page\) \{ max-width: 1440px; \}/);
   assert.doesNotMatch(app, /<Suspense fallback=\{null\}><Shield/);
   assert.match(app, /bv-shield-loading/);
-  assert.match(app, /void import\("\.\/Shield"\)/);
+  assert.match(app, /shield: \(\) => import\("\.\/Shield"\)/); assert.match(app, /preloadView\("shield"\)/);
   assert.match(css, /\.bv-shield-loading \{\s*min-height: 420px;/);
 });
 

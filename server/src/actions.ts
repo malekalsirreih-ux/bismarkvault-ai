@@ -1338,7 +1338,7 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   const organizationalDomain = registrableDomain(domain);
   const inherited = (owner: string, evidence: string) =>
     owner === domain ? evidence : `inherited from ${owner} · ${evidence}`;
-  const [aRec, , txtRec, , dmarcRec, orgDmarcRec, mxRec, , dsRec] = await Promise.all([
+  const [aRec, , txtRec, orgTxtRec, dmarcRec, orgDmarcRec, mxRec, orgMxRec, dsRec] = await Promise.all([
     doh(domain, "A"), doh(domain, "AAAA"), doh(domain, "TXT"),
     organizationalDomain === domain ? Promise.resolve({ answers: [] as DohAnswer[], ad: false }) : doh(organizationalDomain, "TXT"),
     doh(`_dmarc.${domain}`, "TXT"),
@@ -1456,11 +1456,14 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   headerCheck("permissions", "permissions-policy", (v) => v.length > 0);
 
   // Email authentication: SPF / DMARC / DKIM (common selectors) / MX.
-  const spfRecords = txtRecords(txtRec.answers).filter((t) => t.toLowerCase().startsWith("v=spf1"));
+  const exactSpf = txtRecords(txtRec.answers).filter((t) => t.toLowerCase().startsWith("v=spf1"));
+  const orgSpf = organizationalDomain === domain ? [] :
+    txtRecords(orgTxtRec.answers).filter((t) => t.toLowerCase().startsWith("v=spf1"));
+  const spfRecords = exactSpf.length > 0 ? exactSpf : orgSpf;
   const spf = spfRecords[0];
-  const spfOwner = domain;
-  if (spfRecords.length > 1) add("spf", "fail", `multiple SPF records at ${domain} (permerror)`);
-  else if (!spf) add("spf", organizationalDomain === domain ? "fail" : "warn", `no SPF record at ${domain}`);
+  const spfOwner = exactSpf.length > 0 ? domain : organizationalDomain;
+  if (spfRecords.length > 1) add("spf", "fail", `multiple SPF records at ${spfOwner} (permerror)`);
+  else if (!spf) add("spf", "fail", `no SPF record at ${domain} or ${organizationalDomain}`);
   else if (/(^|\s)-all(\s|$)/.test(spf)) add("spf", "pass", inherited(spfOwner, spf));
   else if (/(^|\s)~all(\s|$)/.test(spf)) add("spf", "warn", inherited(spfOwner, spf));
   else if (/(^|\s)\+all(\s|$)/.test(spf)) add("spf", "fail", inherited(spfOwner, spf));
@@ -1481,7 +1484,7 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   }
 
   const selectors = ["google", "selector1", "selector2", "default", "k1", "mail", "dkim", "s1", "s2", "s1-ionos", "s2-ionos", "zoho", "protonmail", "protonmail2", "fm1", "mesmtp", "strato", "mailjet", "sendgrid", "ses"];
-  const dkimOwners = [domain];
+  const dkimOwners = organizationalDomain === domain ? [domain] : [domain, organizationalDomain];
   const dkimResults = await Promise.all(dkimOwners.flatMap((owner) => selectors.map(async (sel) => {
     const rec = await doh(`${sel}._domainkey.${owner}`, "TXT");
     const found = txtRecords(rec.answers).some((t) => /p=[a-z0-9+/=]{20,}/i.test(t));
@@ -1493,13 +1496,16 @@ async function runAttackSurfaceScan(domain: string): Promise<ScanOut> {
   add("dkim", dkimSelectors.length > 0 ? "pass" : "warn",
     dkimSelectors.length > 0
       ? inherited(dkimInheritedOnly ? organizationalDomain : domain, `selectors: ${dkimSelectors.join(", ")}`)
-      : `no common selector found at ${domain} (custom selector possible)`);
+      : `no common selector found at ${domain} or ${organizationalDomain} (custom selector possible)`);
 
   const mxExact = mxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
-  const mx = mxExact;
+  const mxOrg = organizationalDomain === domain ? [] :
+    orgMxRec.answers.filter((x) => x.type === 15).map((x) => x.data);
+  const mx = mxExact.length > 0 ? mxExact : mxOrg;
+  const mxOwner = mxExact.length > 0 ? domain : organizationalDomain;
   add("mx", "info", mx.length > 0
-    ? mx.slice(0, 3).join(" · ")
-    : `no MX record at ${domain} (domain may not receive mail)`);
+    ? inherited(mxOwner, mx.slice(0, 3).join(" · "))
+    : `no MX record at ${domain} or ${organizationalDomain} (domain may not receive mail)`);
 
   // CAA inherits from parent domains: walk from the host up to the
   // organizational domain and use the first record set found.
@@ -1849,6 +1855,12 @@ function brandImpersonationHost(host: string): string | null {
     // Full label or hyphen segment only: tracking.dhl.de is not "ing",
     // booking.com is not ING, pineapple.com is not Apple.
     if (new RegExp(`(^|[.-])${brand}([.-]|$)`).test(h)) return brand;
+  }
+  // Compound look-alikes that glue the brand to a parcel/login word:
+  // dhlpaket.de, dhlservice.example, deutschepost-dhl.example.
+  if (/(^|[.-])(dhlpaket|dhlservice|dhlversand|deutschepost|postdhl)([.-]|$)/.test(h)) return "dhl";
+  if (/(^|[.-])(hermespaket|dpdpaket|glspaket|upsservice|fedexservice)([.-]|$)/.test(h)) {
+    return h.includes("hermes") ? "hermes" : h.includes("dpd") ? "dpd" : h.includes("ups") ? "ups" : "fedex";
   }
   if (/(^|[.-])volksbank([.-]|$)/.test(h)) return "volksbank";
   return null;
@@ -2592,8 +2604,26 @@ export const Actions = {
       for (const host of hosts) {
         if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) floor = Math.max(floor, 75);
         if (["bit.ly","tinyurl.com","t.co","rb.gy","cutt.ly"].some((d) => host === d || host.endsWith(`.${d}`))) floor = Math.max(floor, 40);
-        const brand = brandImpersonationHost(host) ?? claimedBrandMismatch(args.text, host);
+        const hostBrand = brandImpersonationHost(host);
+        const claimed = claimedBrandMismatch(args.text, host);
+        // A message that also links to the brand's real domain is not
+        // impersonation merely because it mentions another domain; a
+        // brand-like host still is.
+        const hasOfficialForClaimed = claimed !== null && hosts.some((h) => isOfficialBrandHost(claimed, h));
+        const brand = hostBrand ?? (hasOfficialForClaimed ? null : claimed);
         if (brand) { impersonated = brand; floor = Math.max(floor, lowerText.includes(brand) ? 85 : 75); }
+      }
+      // Brand named + payment/code demand but no official link at all:
+      // never let the model file impersonation under "looks legit".
+      if (!impersonated) {
+        for (const brand of Object.keys(OFFICIAL_BRAND_DOMAINS)) {
+          const named = new RegExp(`(^|[^a-z0-9])${brand}([^a-z0-9]|$)`).test(lowerText);
+          const demand = /(pay|payment|fee|zoll|gebühr|zahlung|zahlen|code|pin|tan|password|passwort|verify|bestätig|ادفع|رسوم|رمز|كلمة المرور)/i.test(args.text);
+          const hasOfficial = hosts.some((h) => isOfficialBrandHost(brand, h));
+          if (named && demand && !hasOfficial) {
+            impersonated = brand; floor = Math.max(floor, 70); break;
+          }
+        }
       }
       if (floor === 0) return result;
       const score = Math.max(result.score, floor);
@@ -3540,7 +3570,7 @@ export const Actions = {
         const sig = detail[args.language] ?? detail.en!;
         return { host: host || raw.slice(0, 80), ...result, score, verdict, legitSignals: [], signals: [{ title: sig.title, detail: sig.detail, severity: "high" as const }, ...result.signals] };
       }
-      return { host: host || raw.slice(0, 80), ...result, score, verdict, legitSignals: floor >= 70 ? [] : result.legitSignals };
+      return { host: host || raw.slice(0, 80), ...result, score, verdict, legitSignals: floor >= 40 ? [] : result.legitSignals };
     },
   }),
 

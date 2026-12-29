@@ -4655,3 +4655,119 @@ html, body, .bv-main { overflow-anchor: none; }
   .bv-brand .bv-wordmark { display: inline !important; font-size: .82rem; }
   .bv-topbar .bv-lang button { min-width: 29px !important; width: 29px; }
 }
+
+/* === Preview repair f8dd76b: every page, both modes ===
+   Storm cards can never stay white with pale text (Control/Operations
+   included); Formal cards keep explicit dark text; mode toggle and
+   lazy skeleton appear on every view; gaps/icons/logo stay unclipped. */
+.bv-main { padding-top: 0 !important; }
+.bv-main > .bv-mode-toggle { margin: 10px auto 14px !important; }
+.bv-module-page, .bv-about-page, .bv-developers-page, .bv-tools-page, .bv-vault-page {
+  width: 100%; max-width: 1180px; margin-inline: auto; box-sizing: border-box;
+}
+.bv-module-page.py-6, .bv-about-page.py-6, .bv-developers-page.py-6,
+.bv-tools-page.py-6, .bv-vault-page.py-6 { padding-block: 10px 22px !important; }
+.bv-module-page > section, .bv-about-page > section { margin-top: 16px; }
+.bv-module-page > section:first-child, .bv-about-page > .bv-mode-toggle + h2 { margin-top: 0; }
+.bv-main .bv-card, .bv-main section[class*="rounded"], .bv-main article[class*="rounded"],
+.bv-main div[class*="rounded"][class*="border"], .bv-main p[class*="rounded"][class*="border"],
+.bv-main li[class*="rounded"][class*="border"] { overflow-wrap: break-word; }
+.bv-app:not(.bv-anime) .bv-main .bv-card,
+.bv-app:not(.bv-anime) .bv-main section[class*="bg-[var(--surface)]"],
+.bv-app:not(.bv-anime) .bv-main div[class*="bg-[var(--surface)]"],
+.bv-app:not(.bv-anime) .bv-main p[class*="bg-[var(--surface)]"],
+.bv-app:not(.bv-anime) .bv-main li[class*="bg-[var(--surface)]"] {
+  background-color: #ffffff !important; color: #171410 !important;
+}
+.bv-app.bv-anime .bv-main .bv-card,
+.bv-app.bv-anime .bv-main section:not(.bv-hero):not(.bv-scene):not(.bv-news-ticker), .bv-app.bv-anime .bv-main article,
+.bv-app.bv-anime .bv-main div[class*="bg-"], .bv-app.bv-anime .bv-main p[class*="bg-"],
+.bv-app.bv-anime .bv-main li[class*="bg-"], .bv-app.bv-anime .bv-main label[class*="bg-"],
+.bv-app.bv-anime .bv-main [class*="bg-white"], .bv-app.bv-anime .bv-main [class*="bg-red-50"],
+.bv-app.bv-anime .bv-main [class*="bg-amber-50"], .bv-app.bv-anime .bv-main [class*="bg-emerald-50"] {
+  background-color: #121826 !important; background-image: none !important;
+  color: #f7f2e4 !important; border-color: rgba(243,210,122,.42) !important;
+}
+.bv-app.bv-anime .bv-main .bg-\[var\(--accent-soft\)\] {
+  background-color: #2a2110 !important; color: #fff3c4 !important;
+}
+.bv-app.bv-anime .bv-main .bg-\[var\(--accent\)\] {
+  background-color: #f3d27a !important; color: #171410 !important;
+}
+.bv-app.bv-anime .bv-main .bg-red-700, .bv-app.bv-anime .bv-main .bg-red-600 {
+  background-color: #b42318 !important; color: #ffffff !important;
+}
+.bv-app.bv-anime .bv-main h1, .bv-app.bv-anime .bv-main h2,
+.bv-app.bv-anime .bv-main h3, .bv-app.bv-anime .bv-main h4,
+.bv-app.bv-anime .bv-main strong { color: #ffffff !important; }
+.bv-app.bv-anime .bv-main p, .bv-app.bv-anime .bv-main li,
+.bv-app.bv-anime .bv-main label, .bv-app.bv-anime .bv-main span { color: inherit; }
+.bv-app.bv-anime .bv-main .text-\[var\(--dim\)\] { color: #e8dfc2 !important; }
+.bv-app.bv-anime .bv-main .text-\[var\(--accent\)\] { color: #ffd968 !important; }
+.bv-app.bv-anime .bv-main .text-red-700 { color: #ffb4a2 !important; }
+.bv-app.bv-anime .bv-main input, .bv-app.bv-anime .bv-main textarea,
+.bv-app.bv-anime .bv-main select, .bv-app.bv-anime .bv-main pre, .bv-app.bv-anime .bv-main code {
+  background-color: #0d111c !important; color: #ffffff !important;
+  border-color: rgba(243,210,122,.45) !important;
+}
+.bv-app.bv-anime .bv-main button:not(:disabled):not(.bg-\[var\(--accent\)\]):not(.bg-red-700) {
+  color: #f7f2e4;
+}
+.bv-app.bv-anime .bv-main button[class*="border"]:not(:disabled) {
+  background-color: #1a2133 !important; border-color: rgba(243,210,122,.5) !important;
+}
+/* Icons and headings: never shrunk, clipped or overlapped. */
+.bv-main h1, .bv-main h2, .bv-main h3, .bv-main h4 {
+  overflow: visible !important; text-overflow: clip !important;
+}
+.bv-main h1 > svg, .bv-main h2 > svg, .bv-main h3 > svg, .bv-main h4 > svg,
+.bv-main button > svg, .bv-main a > svg, .bv-drawer svg, .bv-topbar svg {
+  flex: 0 0 auto !important; overflow: visible !important; vertical-align: middle;
+}
+/* Logo: whole mark visible, one real space before AI, phone included. */
+.bv-brand { gap: 8px !important; min-width: 0; }
+.bv-brand-mark, .bv-brand-logo {
+  flex: 0 0 auto !important; width: 34px !important; height: 44px !important;
+  overflow: visible !important; background: transparent !important; border: 0 !important;
+  box-shadow: none !important; padding: 0 !important;
+}
+.bv-brand-logo img, .bv-footer-brand img {
+  width: 100% !important; height: 100% !important; object-fit: contain !important;
+  display: block;
+}
+.bv-app.bv-anime .bv-brand-logo {
+  background: radial-gradient(circle, #fff3c4, #d4a017) !important;
+  border: 1px solid #f3d27a !important; border-radius: 10px !important; padding: 2px !important;
+}
+.bv-wordmark { white-space: nowrap !important; overflow: visible !important; }
+.bv-wordmark-ai { margin-inline-start: 0 !important; }
+.bv-footer-brand img { width: 22px !important; height: 32px !important; flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .bv-brand-mark, .bv-brand-logo { width: 28px !important; height: 38px !important; }
+  .bv-brand .bv-wordmark { display: inline !important; font-size: .86rem !important; }
+  .bv-module-page.py-6, .bv-about-page.py-6, .bv-developers-page.py-6 { padding-block: 8px 18px !important; }
+}
+/* Lazy views: labelled skeleton with stable height, no blank jump. */
+.bv-view-loading {
+  min-height: min(72vh, 720px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; text-align: center;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); padding: 32px 20px; margin-top: 8px;
+}
+.bv-app.bv-anime .bv-view-loading { background: #10141f !important; color: #f7f2e4 !important; }
+.bv-view-loading-label { font-weight: 750; }
+.bv-view-skeleton { width: min(680px, 100%); display: grid; gap: 12px; }
+.bv-skeleton-line, .bv-skeleton-card {
+  display: block; border-radius: 14px; background: var(--surface2);
+  border: 1px solid var(--border); min-height: 18px;
+}
+.bv-skeleton-line.is-title { min-height: 34px; width: 62%; margin-inline: auto; }
+.bv-skeleton-card { min-height: 104px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bv-skeleton-line, .bv-skeleton-card { animation: bv-skeleton-pulse 1.2s ease-in-out infinite alternate; }
+}
+@keyframes bv-skeleton-pulse { from { opacity: .55; } to { opacity: 1; } }
+/* Legal text: language direction, wrapping and isolated Latin terms. */
+.bv-legal-p { unicode-bidi: plaintext; overflow-wrap: break-word; }
+.bv-legal-p bdi { unicode-bidi: isolate; }
+.bv-about-page address { unicode-bidi: isolate; }

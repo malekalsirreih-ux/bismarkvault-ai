@@ -117,7 +117,8 @@ header .bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;gap:14
 .brand img{width:26px;height:39px;object-fit:contain}.brand .ai{color:#8a6d1f}
 .site-nav,.lang-nav{display:flex;gap:12px;flex-wrap:wrap}.site-nav a,.lang-nav a{text-decoration:none}
 .lang-nav{margin-inline-start:auto;font-size:.9rem}footer{margin-top:40px;border-top:1px solid #e7ddc4;padding-top:16px}
-@media(max-width:640px){main{padding-top:22px}h1{font-size:1.65rem}.lang-nav{margin-inline-start:0}}`;
+@media(max-width:640px){main{padding-top:22px}h1{font-size:1.65rem}.lang-nav{margin-inline-start:0}header .bar{gap:8px;padding:10px 14px}.site-nav,.lang-nav{gap:8px;font-size:.92rem}.brand{font-size:1rem}}
+@media(prefers-color-scheme:dark){body{background:#05070d;color:#f7f2e4}header{background:#05070d;border-bottom-color:rgba(243,210,122,.45)}.brand{color:#fff}h2,a{color:#f3d27a}footer{border-top-color:rgba(243,210,122,.45)}}`;
 
 function legalPage({ file, path, title, description, bodyDe, bodyOther }) {
   const html = `<!doctype html>
@@ -125,7 +126,7 @@ function legalPage({ file, path, title, description, bodyDe, bodyOther }) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="only light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="${esc(description)}" />
     <meta name="robots" content="index,follow" />
@@ -185,12 +186,16 @@ legalPage({
 });
 
 // --- sitemap: final direct URLs only, nothing that redirects ---
+const SITEMAP_PATHS = [
+  ["/", "weekly", "1.0"], ["/shield", "weekly", "0.9"], ["/tools", "weekly", "0.9"],
+  ["/control", "monthly", "0.7"], ["/sentinel", "monthly", "0.7"],
+  ["/trust", "monthly", "0.7"], ["/developers", "monthly", "0.7"],
+  ["/about", "monthly", "0.6"], ["/impressum", "monthly", "0.5"],
+  ["/datenschutz", "monthly", "0.5"], ["/agb", "monthly", "0.5"],
+];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${ORIGIN}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>${ORIGIN}/impressum</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>${ORIGIN}/datenschutz</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>${ORIGIN}/agb</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+${SITEMAP_PATHS.map(([path, freq, prio]) => `  <url><loc>${ORIGIN}${path}</loc><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`).join("\n")}
 </urlset>
 `;
 writeFileSync("dist/sitemap.xml", sitemap);
@@ -198,9 +203,32 @@ writeFileSync("dist/sitemap.xml", sitemap);
 // --- app view pages: physical files so /shield /tools /vault … resolve
 // on Vercel even where cleanUrls + rewrites to /index.html 404. The app
 // reads the path and opens the matching view; hash links keep working.
-for (const view of ["analyze", "vault", "history", "tools", "shield", "about",
-  "developers", "control", "money", "legal", "family", "business",
-  "operations", "sentinel", "trust"]) {
-  copyFileSync("dist/index.html", `dist/${view}.html`);
+const VIEW_META = {
+  analyze: ["Analyze", "Analyze a contract, invoice or official letter with BismarkVault AI."],
+  vault: ["Vault", "Owner-only BismarkVault AI vault."],
+  history: ["Vault", "Owner-only BismarkVault AI vault."],
+  tools: ["Tools", "Free BismarkVault AI tools for scams, comparison and plain language."],
+  shield: ["Shield", "BismarkShield breach detection and account protection."],
+  about: ["Trust", "About BismarkVault AI, privacy and legal details."],
+  developers: ["Developers", "BismarkVault AI developers, sandbox keys and API roadmap."],
+  control: ["Control & Brake Center", "Human control, agent permissions, approvals and emergency stop."],
+  money: ["Money", "Owner-only money workspace in BismarkVault AI."],
+  legal: ["Law & Administration", "Owner-only legal and administration workspace."],
+  family: ["Family", "Private family spaces in BismarkVault AI."],
+  business: ["Business", "Owner-only business workspace in BismarkVault AI."],
+  operations: ["Operations", "Owner-only operations workspace in BismarkVault AI."],
+  sentinel: ["Sentinel", "BismarkShield Sentinel local link and file checking."],
+  trust: ["Trust Network", "Check companies, links and invoices with BismarkVault AI."],
+};
+for (const [view, [title, description]] of Object.entries(VIEW_META)) {
+  const path = view === "analyze" ? "/" : `/${view}`;
+  const html = index
+    .replace(`<link rel="canonical" href="${ORIGIN}/" />`, `<link rel="canonical" href="${ORIGIN}${path}" />`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} — BismarkVault AI</title>`)
+    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(description)}" />`)
+    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(title)} — BismarkVault AI" />`)
+    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(description)}" />`)
+    .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${ORIGIN}${path}" />`);
+  writeFileSync(`dist/${view}.html`, html);
 }
 console.log("prerender: homepage static text + /impressum /datenschutz /agb + sitemap written");

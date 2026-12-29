@@ -12,8 +12,8 @@ test("view paths are physical files and rewrites avoid /index.html", () => {
   assert.ok(vercel.rewrites.length > 0);
   for (const r of vercel.rewrites) assert.equal(r.destination, "/");
   const prerender = read("scripts/prerender.mjs");
-  for (const view of ["shield", "tools", "vault"]) assert.match(prerender, new RegExp(`"${view}"`));
-  assert.match(prerender, /copyFileSync\("dist\/index\.html", `dist\/\$\{view\}\.html`\)/);
+  for (const view of ["shield", "tools", "vault"]) assert.match(prerender, new RegExp(`${view}:`));
+  assert.match(prerender, /writeFileSync\(`dist\/\$\{view\}\.html`, html\)/);
 });
 
 test("IP scan is rejected client-side with localized domain message", () => {

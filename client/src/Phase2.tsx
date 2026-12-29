@@ -476,7 +476,7 @@ function Shell({ lang, icon: Icon, title, sub, notice, onNavigate, children }: {
 }) {
   const t = S[lang];
   return (
-    <div className="py-6">
+    <div className="bv-module-page py-6">
       <section className="text-center">
         <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
           <Icon size={14} aria-hidden /> BismarkVault AI

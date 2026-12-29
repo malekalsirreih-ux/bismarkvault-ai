@@ -255,7 +255,7 @@ function Shell({ lang, icon: Icon, title, sub, notice, onNavigate, children }: {
 }) {
   const t = S[lang];
   return (
-    <div className="py-6">
+    <div className="bv-module-page py-6">
       <section className="text-center">
         <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
           <Icon size={14} aria-hidden /> BismarkVault AI
@@ -302,12 +302,13 @@ function scanUrlLocal(raw: string): LocalResult {
     const official = OFFICIAL.some((d) => registrable === d || host === d || host.endsWith(`.${d}`))
       || /^(?:volksbank|sparkasse)[a-z-]*\.de$/.test(registrable)
       || /^dhl\.[a-z]{2}$/.test(registrable);
-    if (brand && !official) { signals.push("brand_lookalike"); score -= 55; }
+    const compoundBrand = /(^|[.-])(dhlpaket|dhlservice|dhlversand|deutschepost|postdhl|hermespaket|dpdpaket)([.-]|$)/.test(host);
+    if ((brand || compoundBrand) && !official) { signals.push("brand_lookalike"); score -= 55; }
     const pathBrand = /(^|[/._-])(paypal|apple|microsoft|amazon|dhl|google|sparkasse|postbank|commerzbank|telekom|finanzamt|revolut|netflix|hermes|dpd|ups|fedex)([/._-]|$)/.test(url.pathname.toLowerCase());
     if (pathBrand && !official && !signals.includes("brand_lookalike")) { signals.push("brand_lookalike"); score -= 55; }
     // Trust-word bait in host or path (login/verify/secure…) on a domain
     // that is not the official one is a classic phishing shape.
-    if (!official && /(login|verify|secure|account|update|confirm|support|banking|signin|auth)/.test(host + url.pathname.toLowerCase()) && (brand || host.includes("-"))) {
+    if (!official && /(login|verify|secure|account|update|confirm|support|banking|signin|auth)/.test(host + url.pathname.toLowerCase()) && (brand || compoundBrand || host.includes("-"))) {
       if (!signals.includes("brand_lookalike")) signals.push("brand_lookalike");
       score -= 20;
     }
@@ -341,6 +342,13 @@ function scanTextLocal(name: string, text: string): LocalResult {
       if (inner.verdict === "danger") score -= 45;
       else if (inner.verdict === "caution") score -= 20;
     }
+  }
+  // Claimed brand in the text + a link that is not that brand's official
+  // domain (generic host included) is impersonation, never a safe signal.
+  if (urls.length && /(pay|zahlung|gebühr|fee|password|passwort|code|verify|verifiz|confirm|bestätig|login|anmeld|urgent|sofort|ادفع|رسوم|كلمة المرور|رمز|تحقق|تأكيد)/.test(lower)
+      && /(^|[^a-z0-9])(dhl|paypal|amazon|sparkasse|postbank|telekom|finanzamt)([^a-z0-9]|$)/.test(lower)
+      && !urls.some((u) => { const inner = scanUrlLocal(u.replace(/[).,;]+$/, "")); return !inner.signals.includes("brand_lookalike") && /(dhl\.de|dhl\.com|paypal\.com|amazon\.de|amazon\.com|sparkasse\.de|postbank\.de|telekom\.de|finanzamt\.de)$/.test(inner.label); })) {
+    if (!signals.includes("brand_lookalike")) { signals.push("brand_lookalike"); score -= 45; }
   }
   if (/(password|passwort|كلمة المرور|verification code|رمز التحقق|tan\b|otp\b)/.test(lower)) { signals.push("credential_words"); score -= 25; }
   if (/(sofort zahlen|pay immediately|ادفع فورًا|urgent payment)/.test(lower)) { signals.push("payment_pressure"); score -= 20; }

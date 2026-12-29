@@ -100,7 +100,7 @@ test("legal pages have site header, language anchors, logo and bidi isolation", 
   assert.match(prerender, /unicode-bidi:plaintext/);
   assert.match(prerender, /<bdi dir="ltr">/);
   assert.match(app, /function LegalText/);
-  assert.match(app, /<LegalText text=\{LEGAL_TEXTS\[lang\]\.privacy\} \/>/);
+  assert.match(app, /<LegalText text=\{LEGAL_TEXTS\[lang\]\.privacy\} lang=\{lang\} \/>/);
 });
 
 test("no visitor save promise remains", () => {
@@ -120,9 +120,9 @@ test("scanner has one dynamic button and neutral HTTPS title", () => {
 
 test("DHL impersonation clears legit signals, including generic claimed-brand hosts", () => {
   assert.match(server, /function claimedBrandMismatch/);
-  assert.match(server, /brandImpersonationHost\(host\) \?\? claimedBrandMismatch\(args\.text, host\)/);
+  assert.match(server, /claimedBrandMismatch\(args\.text, host\)/);
   assert.match(server, /claimedBrandMismatch\(args\.claimedSender, h\)/);
-  assert.match(server, /legitSignals: \[\], signals:/);
+  assert.match(server, /legitSignals: floor >= 40 \? \[\] : result\.legitSignals/);
   assert.match(server, /dhl: \["dhl\.com", "dhl\.de", "deutschepost\.de"\]/);
 });
 
