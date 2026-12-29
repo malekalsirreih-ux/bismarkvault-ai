@@ -2945,8 +2945,8 @@ function renderIsolatedText(value: string, lang: Lang) {
     const isPercent = /^\d+(?:\.\d+)?%$/.test(part);
     const isDate = /^\d{2}\.\d{2}\.20\d{2}$/.test(part);
     if (isIban) return <span key={i} dir="ltr" className="bv-iban">{part.replace(/ /g, "\u00a0")}</span>;
-    if (isPercent) return <span key={i} dir="ltr" className="bv-percent">{part}</span>;
-    if (isDate) return <span key={i} dir="ltr" className="bv-date">{part}</span>;
+    if (isPercent) return <span key={i}>{" "}<span dir="ltr" className="bv-percent">{part}</span>{" "}</span>;
+    if (isDate) return <span key={i}>{" "}<span dir="ltr" className="bv-date">{part}</span>{" "}</span>;
     if (isQuote) return <bdi key={i} dir="ltr" className="bv-german-quote">{part}</bdi>;
     return <span key={i}>{part}</span>;
   });

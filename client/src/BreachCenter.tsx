@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { spacePercents } from "./display-text";
 import { useMutation } from "@tanstack/react-query";
 import {
 Radar, Smartphone, Landmark, Building2, ShieldAlert, ShieldCheck, Ban,
@@ -1179,7 +1180,7 @@ export function BreachCenter({ lang }: { lang: BreachLang }) {
                 style={{ width: `${result.confidence}%` }}
               />
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--text)]">{result.summary}</p>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text)]">{spacePercents(result.summary)}</p>
             {result.likelyAttack && (
               <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
                 <span className="font-bold text-[var(--text)]">{t.likelyAttack}:</span> {result.likelyAttack}
@@ -1199,7 +1200,7 @@ export function BreachCenter({ lang }: { lang: BreachLang }) {
                         {t.severities[ind.severity]}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--dim)]">{ind.detail}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--dim)]">{spacePercents(ind.detail)}</p>
                     {ind.evidenceQuote && (
                       <blockquote dir="auto" className="mt-1.5 rounded-xl border border-[var(--border)] p-2 font-mono text-xs leading-relaxed text-[var(--dim)]">
                         {ind.evidenceQuote}

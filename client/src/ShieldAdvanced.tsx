@@ -9,6 +9,7 @@ import { actionFields } from "./runtime-client";
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { ModuleNote } from "./ModuleExplainer";
+import { spacePercents } from "./display-text";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -64,7 +65,7 @@ const S: Record<AdvLang, AdvStrings> = {
     scanBtn: "افحص نطاقي", scanBusy: "جارٍ الفحص…", rescan: "إعادة فحص فورية",
     scanNote: "نقرأ فقط ما هو منشور علنًا: DNS عبر DNS-over-HTTPS، سجلات الشهادات العامة، وصفحة HTTPS الرئيسية. النتيجة تُحفظ 6 ساعات لتخفيف الحمل.",
     scanNeedConsent: "علّم أولًا أن النطاق لك أو لديك إذن بفحصه.",
-    scanNeedDomain: "أدخل نطاقًا صحيحًا مثل example.com.",
+    scanNeedDomain: "أدخل نطاقًا صحيحًا تملكه مثل example.com — عنوان IP وحده لا يكفي لهذا الفحص.",
     scanError: "تعذّر الفحص الآن. تأكد من النطاق وحاول مجددًا.",
     scoreLabel: "نتيجة سطح الهجوم",
     grades: ["قوية", "جيدة مع ثغرات", "تحتاج عملًا", "مكشوفة"],
@@ -188,7 +189,7 @@ const S: Record<AdvLang, AdvStrings> = {
     scanBtn: "Scan my domain", scanBusy: "Scanning…", rescan: "Rescan now",
     scanNote: "We read only what is already public: DNS via DNS-over-HTTPS, public certificate logs, and the HTTPS homepage. Results are cached 6 hours to reduce load.",
     scanNeedConsent: "First confirm the domain is yours or you have permission.",
-    scanNeedDomain: "Enter a valid domain such as example.com.",
+    scanNeedDomain: "Enter a valid domain you own, such as example.com — an IP address alone cannot be scanned here.",
     scanError: "The scan failed just now. Check the domain and try again.",
     scoreLabel: "Attack-surface score",
     grades: ["Strong", "Good with gaps", "Needs work", "Exposed"],
@@ -312,7 +313,7 @@ const S: Record<AdvLang, AdvStrings> = {
     scanBtn: "Meine Domain prüfen", scanBusy: "Prüfung läuft…", rescan: "Jetzt erneut prüfen",
     scanNote: "Wir lesen nur Öffentliches: DNS über DNS-over-HTTPS, öffentliche Zertifikatsprotokolle und die HTTPS-Startseite. Ergebnisse werden 6 Stunden zwischengespeichert.",
     scanNeedConsent: "Bestätigen Sie zuerst, dass die Domain Ihre ist oder Sie Erlaubnis haben.",
-    scanNeedDomain: "Geben Sie eine gültige Domain ein, z. B. example.com.",
+    scanNeedDomain: "Geben Sie eine gültige eigene Domain ein, z. B. example.com — eine IP-Adresse allein kann hier nicht geprüft werden.",
     scanError: "Die Prüfung ist gerade fehlgeschlagen. Domain prüfen und erneut versuchen.",
     scoreLabel: "Angriffsflächen-Wert",
     grades: ["Stark", "Gut mit Lücken", "Braucht Arbeit", "Offen"],
@@ -436,7 +437,7 @@ const S: Record<AdvLang, AdvStrings> = {
     scanBtn: "Escanear mi dominio", scanBusy: "Escaneando…", rescan: "Reescanear ahora",
     scanNote: "Solo leemos lo público: DNS vía DNS-over-HTTPS, registros públicos de certificados y la página principal HTTPS. Resultados en caché 6 horas.",
     scanNeedConsent: "Confirme primero que el dominio es suyo o tiene permiso.",
-    scanNeedDomain: "Introduzca un dominio válido, p. ej. example.com.",
+    scanNeedDomain: "Introduzca un dominio válido suyo, p. ej. example.com: una dirección IP sola no se puede analizar aquí.",
     scanError: "El escaneo falló ahora. Compruebe el dominio e inténtelo de nuevo.",
     scoreLabel: "Puntuación de superficie de ataque",
     grades: ["Fuerte", "Buena con huecos", "Necesita trabajo", "Expuesta"],
@@ -560,7 +561,7 @@ const S: Record<AdvLang, AdvStrings> = {
     scanBtn: "Scanner mon domaine", scanBusy: "Scan en cours…", rescan: "Rescanner maintenant",
     scanNote: "Nous ne lisons que le public : DNS via DNS-over-HTTPS, journaux publics de certificats et page d'accueil HTTPS. Résultats en cache 6 heures.",
     scanNeedConsent: "Confirmez d'abord que le domaine est le vôtre ou que vous avez l'autorisation.",
-    scanNeedDomain: "Entrez un domaine valide, p. ex. example.com.",
+    scanNeedDomain: "Entrez un domaine valide vous appartenant, p. ex. example.com — une adresse IP seule ne peut pas être analysée ici.",
     scanError: "Le scan a échoué. Vérifiez le domaine et réessayez.",
     scoreLabel: "Score de surface d'attaque",
     grades: ["Solide", "Bon avec des failles", "À travailler", "Exposé"],
@@ -684,7 +685,7 @@ const S: Record<AdvLang, AdvStrings> = {
     scanBtn: "Alanımı tara", scanBusy: "Taranıyor…", rescan: "Şimdi yeniden tara",
     scanNote: "Yalnızca herkese açık olanı okuruz: DNS-over-HTTPS ile DNS, herkese açık sertifika günlükleri ve HTTPS ana sayfası. Sonuçlar 6 saat önbellekte.",
     scanNeedConsent: "Önce alanın sizin olduğunu veya izniniz olduğunu onaylayın.",
-    scanNeedDomain: "Geçerli bir alan girin, örn. example.com.",
+    scanNeedDomain: "Size ait geçerli bir alan girin, örn. example.com — tek başına IP adresi burada taranamaz.",
     scanError: "Tarama şu an başarısız oldu. Alanı kontrol edip tekrar deneyin.",
     scoreLabel: "Saldırı yüzeyi puanı",
     grades: ["Güçlü", "Boşluklarla iyi", "Çalışma gerek", "Açıkta"],
@@ -860,11 +861,13 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
   const scanMut = useMutation({
     mutationFn: (refresh: boolean) => api.scanAttackSurface({ domain: domain.trim(), consent: true, refresh }),
     onSuccess: (data) => { setScanResult(data); setScanError(""); },
-    onError: (e) => { setScanResult(null); setScanError(e instanceof Error && e.message ? e.message : t.scanError); },
+    onError: (e) => { setScanResult(null); setScanError(e instanceof Error && /valid domain|نطاقًا صحيحًا/.test(e.message) ? t.scanNeedDomain : t.scanError); },
   });
   function submitScan(refresh: boolean) {
     if (!consent) { setScanError(t.scanNeedConsent); return; }
-    if (domain.trim().length < 4 || !domain.includes(".")) { setScanError(t.scanNeedDomain); return; }
+    const cleaned = domain.trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "").split(/[/?#]/)[0] ?? "";
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(cleaned) || cleaned.includes(":");
+    if (cleaned.length < 4 || !cleaned.includes(".") || isIp || !/[a-z]{2,}$/.test(cleaned.replace(/\.$/, ""))) { setScanError(t.scanNeedDomain); return; }
     setScanError("");
     scanMut.mutate(refresh);
   }
@@ -1222,7 +1225,7 @@ export function ShieldAdvanced({ lang }: { lang: AdvLang }) {
                   className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" />
                 <span>
                   <span className="block text-sm font-bold">{item.title}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{item.detail}</span>
+                  <span className="mt-0.5 block text-sm leading-relaxed text-[var(--dim)]">{spacePercents(item.detail)}</span>
                 </span>
               </label>
             </li>

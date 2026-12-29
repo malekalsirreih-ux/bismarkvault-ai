@@ -20,7 +20,7 @@ test("legal pages are clean final URLs excluded from the SPA rewrite", () => {
   for (const slug of ["impressum", "datenschutz", "agb"]) {
     assert.ok(!vercel.rewrites.some((r) => r.source === `/${slug}` || r.source === `/${slug}/`), slug);
   }
-  assert.ok(vercel.rewrites.some((r) => r.source === "/tools" && r.destination === "/index.html"));
+  assert.ok(vercel.rewrites.some((r) => r.source === "/tools" && r.destination === "/"));
 });
 
 test("sitemap lists only final direct URLs (no www, http, or .html)", () => {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { spacePercents } from "./display-text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, CalendarClock, Check, Copy, FileText, Gauge, Landmark,
@@ -1131,7 +1132,7 @@ export function Legal({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvView
                 <div className="mt-4 rounded-2xl border border-[var(--accent)] p-4">
                   <p className="font-bold" dir="ltr">{aiLetter.subject}</p>
                   <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-relaxed" dir="ltr">{aiLetter.body}</pre>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{aiLetter.explanation}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{spacePercents(aiLetter.explanation)}</p>
                   {aiLetter.checklist.length > 0 && (
                     <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
                       {aiLetter.checklist.map((c, i) => <li key={i}>{c}</li>)}
@@ -1366,7 +1367,7 @@ export function Family({ lang, onNavigate }: { lang: Lang; onNavigate: (v: BvVie
                         <span className="block text-sm text-[var(--dim)]">
                           {t.itemKinds[i.kind]}{i.itemDate ? ` · ${fmtDate(i.itemDate, lang)}` : ""}
                         </span>
-                        {i.detail && <span className="mt-1 block text-sm leading-relaxed">{i.detail}</span>}
+                        {i.detail && <span className="mt-1 block text-sm leading-relaxed">{spacePercents(i.detail)}</span>}
                       </span>
                       <button type="button" className={ghostCls} aria-label={`${t.deleteBtn}: ${i.title}`}
                         disabled={deleteItemMut.isPending} onClick={() => deleteItemMut.mutate(i.id)}>

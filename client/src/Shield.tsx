@@ -13,6 +13,7 @@ import { AiConsentGate, hasAiConsent, useAiConsent } from "./AiConsent";
 import { ShieldAdvanced } from "./ShieldAdvanced";
 import { BreachCenter } from "./BreachCenter";
 import { ModuleNote } from "./ModuleExplainer";
+import { spacePercents } from "./display-text";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -39,7 +40,7 @@ interface ShieldStrings {
   pwShow: string; pwHide: string; pwClear: string; pwStrength: string[];
   pwBits: string; pwCriteria: string[]; pwTip: string; pwEmpty: string;
   linkTitle: string; linkSub: string; linkPlaceholder: string; linkSenderPh: string;
-  linkCheck: string; linkChecking: string; linkNote: string; linkError: string;
+  linkCheck: string; linkChecking: string; linkNote: string; linkError: string; linkNeedConsent: string;
   linkTooShort: string; verdicts: Record<LinkResult["verdict"], string>;
   riskScore: string; signalsTitle: string; legitTitle: string; doNowTitle: string;
   doNotTitle: string; verifyTitle: string; realHost: string;
@@ -150,6 +151,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     linkPlaceholder: "الصق الرابط هنا… مثال: https://example.com/login",
     linkSenderPh: "من يدّعي أنه أرسله؟ (اختياري) مثال: البنك، DHL، Finanzamt",
     linkCheck: "افحص الرابط", linkChecking: "جارٍ الفحص…",
+    linkNeedConsent: "زر الفحص معطّل حتى توافق على إرسال الرابط للتحليل بالذكاء الاصطناعي أعلاه.",
     linkNote: "لا نفتح الرابط ولا نزوره؛ نحلّل شكله ونطاقه فقط. النتيجة تقدير خطر، لا حكم نهائي.",
     linkError: "تعذّر الفحص الآن. لا تضغط الرابط، وحاول مجددًا بعد قليل.",
     linkTooShort: "الصق رابطًا كاملًا أولًا.",
@@ -275,6 +277,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     linkPlaceholder: "Paste the link here… e.g. https://example.com/login",
     linkSenderPh: "Who claims to have sent it? (optional) e.g. bank, DHL, tax office",
     linkCheck: "Check link", linkChecking: "Checking…",
+    linkNeedConsent: "The check button stays disabled until you consent above to sending the link for AI analysis.",
     linkNote: "We never open or visit the link; we analyze its shape and domain only. The result is a risk estimate, not a final verdict.",
     linkError: "The check failed just now. Do not tap the link; try again in a moment.",
     linkTooShort: "Paste a full link first.",
@@ -400,6 +403,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     linkPlaceholder: "Link hier einfügen… z. B. https://example.com/login",
     linkSenderPh: "Wer gibt vor, ihn gesendet zu haben? (optional) z. B. Bank, DHL, Finanzamt",
     linkCheck: "Link prüfen", linkChecking: "Prüfung läuft…",
+    linkNeedConsent: "Die Prüftaste bleibt deaktiviert, bis Sie oben der KI-Analyse des Links zustimmen.",
     linkNote: "Wir öffnen oder besuchen den Link nie; wir analysieren nur Form und Domain. Das Ergebnis ist eine Risikoeinschätzung, kein endgültiges Urteil.",
     linkError: "Die Prüfung ist gerade fehlgeschlagen. Tippen Sie den Link nicht an; versuchen Sie es gleich erneut.",
     linkTooShort: "Fügen Sie zuerst einen vollständigen Link ein.",
@@ -525,6 +529,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     linkPlaceholder: "Pegue el enlace aquí… p. ej. https://example.com/login",
     linkSenderPh: "¿Quién dice haberlo enviado? (opcional) p. ej. banco, DHL, Hacienda",
     linkCheck: "Comprobar enlace", linkChecking: "Comprobando…",
+    linkNeedConsent: "El botón permanece desactivado hasta que aceptes arriba enviar el enlace para su análisis con IA.",
     linkNote: "Nunca abrimos ni visitamos el enlace; solo analizamos su forma y dominio. El resultado es una estimación de riesgo, no un veredicto final.",
     linkError: "La comprobación falló ahora mismo. No toque el enlace; inténtelo de nuevo en un momento.",
     linkTooShort: "Pegue primero un enlace completo.",
@@ -650,6 +655,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     linkPlaceholder: "Collez le lien ici… p. ex. https://example.com/login",
     linkSenderPh: "Qui prétend l'avoir envoyé ? (optionnel) p. ex. banque, DHL, impôts",
     linkCheck: "Vérifier le lien", linkChecking: "Vérification…",
+    linkNeedConsent: "Le bouton reste désactivé jusqu’à votre consentement ci-dessus à l’analyse du lien par IA.",
     linkNote: "Nous n'ouvrons ni ne visitons jamais le lien ; nous analysons seulement sa forme et son domaine. Le résultat est une estimation du risque, pas un verdict final.",
     linkError: "La vérification vient d'échouer. Ne touchez pas au lien ; réessayez dans un instant.",
     linkTooShort: "Collez d'abord un lien complet.",
@@ -775,6 +781,7 @@ const S: Record<ShieldLang, ShieldStrings> = {
     linkPlaceholder: "Bağlantıyı buraya yapıştırın… örn. https://example.com/login",
     linkSenderPh: "Kim gönderdiğini iddia ediyor? (isteğe bağlı) örn. banka, DHL, vergi dairesi",
     linkCheck: "Bağlantıyı kontrol et", linkChecking: "Kontrol ediliyor…",
+    linkNeedConsent: "Kontrol düğmesi, yukarıda bağlantının yapay zekâ ile analizine onay verene kadar devre dışıdır.",
     linkNote: "Bağlantıyı asla açmayız veya ziyaret etmeyiz; yalnızca biçimini ve alanını analiz ederiz. Sonuç bir risk tahminidir, nihai hüküm değil.",
     linkError: "Kontrol şu an başarısız oldu. Bağlantıya dokunmayın; birazdan tekrar deneyin.",
     linkTooShort: "Önce tam bir bağlantı yapıştırın.",
@@ -1278,6 +1285,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
             <ShieldAlert size={18} aria-hidden />
             {linkMut.isPending ? t.linkChecking : t.linkCheck}
           </button>
+          {!aiConsent && <p className="text-sm font-semibold text-[var(--warn)]">{t.linkNeedConsent}</p>}
           <p className="text-xs leading-relaxed text-[var(--dim)]">{t.linkNote}</p>
           {linkError && <p className="text-sm font-semibold text-[var(--danger)]">{linkError}</p>}
         </div>
@@ -1295,7 +1303,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
                   style={{ width: `${linkResult.score}%` }}
                 />
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text)]">{linkResult.summary}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--text)]">{spacePercents(linkResult.summary)}</p>
             </div>
             {linkResult.signals.length > 0 && (
               <div>
@@ -1307,7 +1315,7 @@ export function Shield({ lang }: { lang: ShieldLang }) {
                         {s.title}
                         <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${SEV_STYLE[s.severity]}`}>{t.severity[s.severity]}</span>
                       </p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-[var(--dim)]">{s.detail}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-[var(--dim)]">{spacePercents(s.detail)}</p>
                     </li>
                   ))}
                 </ul>

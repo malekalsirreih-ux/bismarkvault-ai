@@ -5,7 +5,7 @@
 // same root and replaces the static fallback; analysis and vault stay
 // interactive. All copy is read from the existing sources (App.tsx strings
 // and legal-texts.ts) so the static text can never drift from the app.
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { buildSync } from "esbuild";
 
 const ORIGIN = "https://bismarkvault.org";
@@ -175,4 +175,13 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 writeFileSync("dist/sitemap.xml", sitemap);
+
+// --- app view pages: physical files so /shield /tools /vault … resolve
+// on Vercel even where cleanUrls + rewrites to /index.html 404. The app
+// reads the path and opens the matching view; hash links keep working.
+for (const view of ["analyze", "vault", "history", "tools", "shield", "about",
+  "developers", "control", "money", "legal", "family", "business",
+  "operations", "sentinel", "trust"]) {
+  copyFileSync("dist/index.html", `dist/${view}.html`);
+}
 console.log("prerender: homepage static text + /impressum /datenschutz /agb + sitemap written");

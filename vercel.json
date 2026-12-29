@@ -7,123 +7,123 @@
   "rewrites": [
     {
       "source": "/analyze",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/vault",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/history",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/tools",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/shield",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/about",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/developers",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/control",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/money",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/legal",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/family",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/business",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/operations",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/sentinel",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/trust",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/analyze/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/vault/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/history/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/tools/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/shield/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/about/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/developers/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/control/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/money/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/legal/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/family/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/business/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/operations/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/sentinel/",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/trust/",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ],
   "headers": [

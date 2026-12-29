@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { spacePercents } from "./display-text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertOctagon, Briefcase, CalendarClock, Check, Code2, Download, FileSearch, Gauge,
@@ -818,7 +819,7 @@ export function ControlCenter({
     const q = search.trim().toLowerCase();
     return items.filter((i) => {
       if (typeFilter !== "all" && i.docType !== typeFilter) return false;
-      if (q && !`${i.title} ${i.summary}`.toLowerCase().includes(q)) return false;
+      if (q && !`${i.title} ${spacePercents(i.summary)}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [analyses.data, search, typeFilter]);
@@ -1096,13 +1097,13 @@ export function ControlCenter({
                 style={{ width: `${shieldResult.score}%` }}
               />
             </div>
-            <p className="mt-3 leading-relaxed">{shieldResult.summary}</p>
+            <p className="mt-3 leading-relaxed">{spacePercents(shieldResult.summary)}</p>
             {shieldResult.signals.length > 0 && (
               <ul className="mt-3 space-y-2">
                 {shieldResult.signals.map((s, i) => (
                   <li key={i} className="rounded-xl bg-[var(--surface)] p-3 text-sm">
                     <span className="font-bold">{s.title}</span>
-                    <span className="mt-0.5 block text-[var(--dim)]">{s.detail}</span>
+                    <span className="mt-0.5 block text-[var(--dim)]">{spacePercents(s.detail)}</span>
                   </li>
                 ))}
               </ul>
@@ -1180,7 +1181,7 @@ export function ControlCenter({
                   <li key={i.id} className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] p-4">
                     <div className="min-w-0">
                       <p className="truncate font-bold">{i.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-sm text-[var(--dim)]">{i.summary}</p>
+                      <p className="mt-0.5 line-clamp-2 text-sm text-[var(--dim)]">{spacePercents(i.summary)}</p>
                       <p className="mt-1 text-xs text-[var(--dim)]">
                         {t.types[i.docType] ?? i.docType} · {fmtTime(i.createdAt, lang)}
                       </p>

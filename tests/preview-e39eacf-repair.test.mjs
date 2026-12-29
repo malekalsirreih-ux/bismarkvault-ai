@@ -10,7 +10,7 @@ const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.u
 
 test("path deep links rewrite to the app and open the right view", () => {
   for (const v of ["tools", "shield", "vault", "analyze", "developers", "control", "sentinel", "trust"]) {
-    assert.ok(vercel.rewrites.some((r) => r.source === `/${v}` && r.destination === "/index.html"), v);
+    assert.ok(vercel.rewrites.some((r) => r.source === `/${v}` && r.destination === "/"), v);
   }
   assert.match(app, /function viewFromPath\(\)/);
   assert.match(app, /viewFromHash\(\) \?\? viewFromPath\(\) \?\? "analyze"/);

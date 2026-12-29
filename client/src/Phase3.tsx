@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { spacePercents } from "./display-text";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, Briefcase, CalendarClock, Check, Copy, Download, FileText,
@@ -1234,7 +1235,7 @@ export function DevConsole({ lang, onNavigate }: { lang: Lang; onNavigate: (v: B
                 <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-[var(--surface2)] p-3 text-sm">
                   <span dir="ltr" className="font-mono">{r.endpoint}</span>
                   <span className="font-bold">{r.statusCode}</span>
-                  <span className="text-[var(--dim)]">{r.detail}</span>
+                  <span className="text-[var(--dim)]">{spacePercents(r.detail)}</span>
                   <span className="text-[var(--dim)]">{new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "short", timeStyle: "short" }).format(new Date(r.createdAt))}</span>
                 </li>
               ))}

@@ -632,7 +632,7 @@ export function Dashboard({ lang, deadlines }: { lang: DashLang; deadlines: Dash
           </div>
           <div className="mt-2 border-t border-[var(--border)] pt-2.5">
             <p className="text-xs font-bold capitalize text-[var(--dim)]">
-              {selected === todayIso ? `${d.today} · ` : ""}{selectedLabel}
+              {selected === todayIso ? `${d.today} · ${selectedLabel}` : selectedLabel}
             </p>
             {selectedDeadlines.length === 0 ? (
               <p className="mt-1 text-sm text-[var(--dim)]">{d.noDeadlinesDay}</p>
